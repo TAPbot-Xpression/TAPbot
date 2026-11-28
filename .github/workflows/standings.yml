@@ -4,16 +4,18 @@ name: Scrape Standings
 # Scrapes standings, commits docs/standings/data.json, then redeploys the site
 # (which publishes docs/standings/index.html along with everything else in docs/).
 #
-# Runs at 4:05 AM, 11:05 AM and 4:05 PM Central (St. Paul), all year.
+# Scheduled runs: 1:05 PM and 4:05 PM Central Standard Time (UTC-6).
+# The morning refresh comes from nightly.yml, which also scrapes standings.
 #
-# GitHub evaluates the cron in the America/Chicago timezone, so daylight saving
-# is handled automatically. Minute :05 is used instead of :00 because GitHub
-# delays jobs most at the top of the hour.
+# GitHub cron is UTC, so the times below are fixed UTC offsets:
+#   1:05 PM CST = 19:05 UTC
+#   4:05 PM CST = 22:05 UTC
+# During daylight saving time (CDT, UTC-5) these land at 2:05 PM and 5:05 PM Central.
+# Minute :05 is used instead of :00 because GitHub delays jobs most at the top of the hour.
 
 on:
   schedule:
-    - cron: "5 4,11,16 * * *"     # 4:05 AM, 11:05 AM, 4:05 PM Central
-      timezone: "America/Chicago"
+    - cron: "5 19,22 * * *"     # 1:05 PM and 4:05 PM CST
   workflow_dispatch:
   push:
     branches: [main]
