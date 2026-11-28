@@ -800,7 +800,7 @@
 
   function fmtStamp(iso) {
     const d = new Date(iso);
-    if (isNaN(d)) return null;
+    if (isNaN(d.getTime())) return null;
     return {
       text: d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }),
       ageHours: (Date.now() - d.getTime()) / 3600000
@@ -843,11 +843,12 @@
         emoji: getSportEmoji(key, s.name),
         games: (s.games || []).map(normGame),
         opp: {
-          team: opp.team || null,
+          team: opp.team ? parseOpp(opp.team) : null,
           games: (opp.games || []).map(normGame)
         }
       });
     });
+
     return out;
   }
 
@@ -973,11 +974,16 @@
       ? `<span class="badge badge-ok">Next · ${esc(countdownText(daysUntil(next.date)))}</span>`
       : `<span class="badge badge-stale">Completed</span>`;
 
+    const scoutTeamLabel = s.opp.team ? (
+      (s.opp.team.rank ? `<span class="rank-chip" title="Ranked #${esc(s.opp.team.rank)}">#${esc(s.opp.team.rank)}</span>` : '') +
+      `<span class="scout-team">${esc(s.opp.team.name)}</span>`
+    ) : '';
+
     const scout = (s.opp.team && s.opp.games.length) ? `
       <details class="scout" ${OPEN_SCOUT.has(s.uid) ? 'open' : ''} ontoggle="onScoutToggle('${s.uid}', this.open)">
         <summary>
           <span>🔎 Opponent scouting ·</span>
-          <span class="scout-team">${esc(s.opp.team)}</span>
+          ${scoutTeamLabel}
           <span class="scout-count">${s.opp.games.length} game${s.opp.games.length === 1 ? '' : 's'}</span>
         </summary>
         ${scoutTable(s.opp.games)}
