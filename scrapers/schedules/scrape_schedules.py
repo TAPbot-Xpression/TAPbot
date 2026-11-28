@@ -20,17 +20,19 @@ Features:
   5. Config overrides: specify opponent override per sport in config_all.txt (or fallback config.txt).
 
 Optimizations & Safeguards Applied:
-  1. Rate Limiting: Dynamic time sleep to respect the 3 req/sec API limit without wasting idle time.
-  2. Preserves Last-Good Data: If a sport's API fetch fails or errors out, the previous schedule
+  1. Timezone Guard: Calculates 'today' strictly against Central Time (UTC -06:00),
+     preventing evening UTC day-rollover bugs on GitHub Actions runners.
+  2. Rate Limiting: Dynamic time sleep to respect the 3 req/sec API limit without wasting idle time.
+  3. Preserves Last-Good Data: If a sport's API fetch fails or errors out, the previous schedule
      data for that sport is kept instead of being overwritten with empty arrays.
-  3. Dual Timestamps:
+  4. Dual Timestamps:
      - last_scan: advances on every run to confirm scraper execution.
      - last_updated: only updates when games, dates, or opponent schedules change.
      - updated_at / generated_at: maintained for backwards compatibility.
-  4. Run Status: Writes docs/schedulers/last_scan.json with sport, last_scan, last_updated, and teams_updated.
-  5. Out-of-Season Guard: Avoids scanning hundreds of empty daily scoreboards when a sport is well
+  5. Run Status: Writes docs/schedulers/last_scan.json with sport, last_scan, last_updated, and teams_updated.
+  6. Out-of-Season Guard: Avoids scanning hundreds of empty daily scoreboards when a sport is well
      outside its active season window.
-  6. Optimized Game Resolution: Efficient lookup avoiding repeated full-array re-sorting per scanned day.
+  7. Optimized Game Resolution: Efficient lookup avoiding repeated full-array re-sorting per scanned day.
 
 Usage:
     python scrape_schedules.py                 # next 8 games per sport
@@ -63,6 +65,19 @@ TEAM_SEO = "st-thomas-mn"
 TEAM_NAME = "St. Thomas (MN)"
 MAX_GAMES = 8                              # upcoming games to keep PER TEAM, PER SPORT
 DELAY = 0.35                               # public API limit: 3 requests/sec (~0.33s interval)
+
+# Timezone definition (Central Time / UTC -06:00)
+try:
+    from zoneinfo import ZoneInfo
+    CENTRAL = ZoneInfo("America/Chicago")
+except Exception:
+    CENTRAL = timezone(timedelta(hours=-6))
+
+
+def central_today() -> date:
+    """Returns today's date strictly in Central Time (UTC -06:00)."""
+    return datetime.now(CENTRAL).date()
+
 
 # Dynamic paths
 def find_repo_root(start: Path) -> Path:
@@ -146,12 +161,6 @@ OPPONENT_NAMES = {
     "Minnesota St.": "Minnesota St.",
 }
 
-try:
-    from zoneinfo import ZoneInfo
-    CENTRAL = ZoneInfo("America/Chicago")
-except Exception:
-    CENTRAL = timezone(timedelta(hours=-6))
-
 MONTHS = {
     1: "Jan.", 2: "Feb.", 3: "Mar.", 4: "Apr.", 5: "May", 6: "June",
     7: "July", 8: "Aug.", 9: "Sept.", 10: "Oct.", 11: "Nov.", 12: "Dec.",
@@ -232,7 +241,7 @@ def get_json(path: str, retries: int = 3) -> Optional[Dict[str, Any]]:
 
 # ---------- Date & Normalization Helpers ----------
 def default_season(today: Optional[date] = None) -> int:
-    today = today or date.today()
+    today = today or central_today()
     return today.year if today.month >= 6 else today.year - 1
 
 
@@ -672,7 +681,9 @@ def main() -> None:
     ap.add_argument("--scan", action="store_true", help="skip schedule-alt and scan scoreboards")
     args = ap.parse_args()
 
-    today = date.today()
+    today = central_today()
+    logger.info("Current Central Date (UTC-6 baseline): %s", today)
+
     config = load_config()
     results = {}
     for sport in SPORTS:
