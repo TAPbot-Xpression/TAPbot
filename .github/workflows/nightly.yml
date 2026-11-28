@@ -1,16 +1,15 @@
 name: Nightly Scrape All
 
 # Place this file at: .github/workflows/nightly.yml
-# Runs all 6 scrapers sequentially every morning at 3:30 AM Central.
+# Runs all scrapers sequentially every morning at 03:00 AM Central Time (09:00 UTC).
 # One schedule, one browser install, one commit at the end.
-#
-# GitHub scheduled runs are best-effort and can start late. Nothing in this
-# file depends on the exact start time, so a late run still does the full job.
 
 on:
   schedule:
-    - cron: "30 3 * * *"
-      timezone: "America/Chicago"
+    # 09:00 UTC = 3:00 AM Central Standard Time (CST, UTC-6)
+    # (During CDT daylight saving time, 09:00 UTC is 4:00 AM Central)
+    # Uses an off-peak minute (09:07 UTC) to bypass GitHub Actions scheduler queue delays.
+    - cron: "7 9 * * *"
   workflow_dispatch:
 
 permissions:
@@ -38,9 +37,6 @@ jobs:
           cache: pip
           cache-dependency-path: "scrapers/**/requirements.txt"
 
-      # NOTE: These are unpinned, so a new release can change scraper behavior
-      # without warning. Later, move them into a pinned root requirements file
-      # and point cache-dependency-path at it.
       - name: Install shared dependencies
         run: |
           pip install playwright beautifulsoup4 requests lxml
@@ -66,8 +62,7 @@ jobs:
 
       # ── Scrapers ───────────────────────────────────────────────────
       # continue-on-error lets one failure skip nothing else. Each step has
-      # an id so the final check can report failures, and its own timeout so
-      # one hung scraper can't use up the whole job limit.
+      # an id so the final check can report failures, and its own timeout.
 
       # ── 1. Basketball ──────────────────────────────────────────────
       - name: Scrape Basketball
@@ -109,7 +104,7 @@ jobs:
         id: schedules
         continue-on-error: true
         timeout-minutes: 8
-        run: python others/schedulers/schedule_scrape_all.py
+        run: python others/schedulers/scrape_schedules.py
 
       # ── Commit all updated JSONs in one shot ───────────────────────
       # Runs even when a scraper failed, so good data from the others ships.
@@ -130,8 +125,6 @@ jobs:
           git commit -m "chore: nightly stats update [$(date -u '+%Y-%m-%d %H:%M UTC')]"
 
           # -X theirs: if a rebase conflicts, keep the freshly generated JSON
-          # from this run. Abort between attempts so a failed rebase can't
-          # poison the next one.
           for i in 1 2 3 4 5; do
             if git pull --rebase -X theirs origin main && git push origin HEAD:main; then
               echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -146,7 +139,6 @@ jobs:
           exit 1
 
       # ── Report scraper failures ────────────────────────────────────
-      # Without this, the run shows green even if every scraper failed.
       - name: Fail run if any scraper failed
         if: always()
         run: |
@@ -170,8 +162,6 @@ jobs:
 
   deploy:
     needs: scrape-all
-    # !cancelled() lets good data deploy even when the scrape job is red
-    # because one scraper failed. Deploys only when something was pushed.
     if: ${{ !cancelled() && needs.scrape-all.outputs.changed == 'true' }}
     uses: ./.github/workflows/deploy.yml
     permissions:
