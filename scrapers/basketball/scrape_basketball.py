@@ -43,6 +43,7 @@ Optimizations & safeguards applied:
   6. Global run status file (last_scan.json) with last_updated key matching elsewhere.
   7. Empty-scrape & partial-failure safeguards: keeps existing player and team stats.
   8. Clean stat calculation deduplication across Nuxt & HTML parsers.
+  9. Strict disambiguation of counting totals vs per-game averages in Old Style HTML tables.
 """
 
 from __future__ import annotations
@@ -1305,13 +1306,17 @@ def parse_old_style_html_table(soup: BeautifulSoup) -> List[Dict[str, Any]]:
             c_num = clean_number(raw_num)
 
             def get_stat(data_labels: List[str]) -> str:
+                # 1. Exact match pass
                 for lbl in data_labels:
                     if lbl in label_map:
                         v = label_map[lbl].strip()
                         if v and "view bio" not in v.lower() and v.lower() != "null":
                             return v
+                # 2. Strict word match pass (avoiding partial substring pollution)
+                for lbl in data_labels:
                     for k, v in label_map.items():
-                        if lbl in k.split():
+                        k_words = k.split()
+                        if lbl in k_words:
                             clean_v = v.strip()
                             if clean_v and "view bio" not in clean_v.lower() and clean_v.lower() != "null":
                                 return clean_v
@@ -1329,10 +1334,21 @@ def parse_old_style_html_table(soup: BeautifulSoup) -> List[Dict[str, Any]]:
             s_3pt     = get_stat(["3PT%", "3FG PCT", "3P%", "3FG%", "3PT PCT"])
             s_ft      = get_stat(["FT%", "FT PCT", "FTPCT"])
 
+            # Disambiguated Rebound Extraction:
             s_off_reb = get_stat(["REBOUNDS OFF", "OFF REB", "OFF", "O-REB", "OFFENSIVE"])
             s_def_reb = get_stat(["REBOUNDS DEF", "DEF REB", "DEF", "D-REB", "DEFENSIVE"])
-            s_tot_reb = get_stat(["REBOUNDS TOT", "TOTAL REBOUNDS", "TOT REB", "TOTAL", "TOT", "REBOUNDS", "REB"])
-            s_reb_avg = get_stat(["REBOUNDS AVG", "REB/G", "RPG", "REB_AVG", "REBOUNDS/G"])
+            s_tot_reb = get_stat(["REBOUNDS TOT", "TOTAL REBOUNDS", "TOT REB", "TOTAL", "TOT", "REBOUNDS TOTAL"])
+            if not s_tot_reb:
+                # Only use bare 'REBOUNDS' or 'REB' if it is not an OFF/DEF/AVG column
+                for k, v in label_map.items():
+                    k_upper = k.upper()
+                    if ("REBOUND" in k_upper or "REB" in k_upper) and not any(x in k_upper for x in ["OFF", "DEF", "AVG", "/G", "PER"]):
+                        val = v.strip()
+                        if val and "view bio" not in val.lower() and val.lower() != "null":
+                            s_tot_reb = val
+                            break
+
+            s_reb_avg = get_stat(["REBOUNDS AVG", "REB/G", "RPG", "REB_AVG", "REBOUNDS/G", "REBOUNDS PER GAME", "AVG"])
 
             s_ast     = get_stat(["TOTAL AST", "ASSISTS TOTAL", "AST", "ASSISTS"])
             s_ast_avg = get_stat(["AST/G", "APG", "AST_AVG", "ASSISTS/G"])
@@ -1408,6 +1424,19 @@ def parse_old_style_html_table(soup: BeautifulSoup) -> List[Dict[str, Any]]:
                     p["stl_avg"] = f"{float(p['stl']) / gp_val:.1f}"
                 if not p.get("blk_avg") and p.get("blk"):
                     p["blk_avg"] = f"{float(p['blk']) / gp_val:.1f}"
+        except Exception:
+            pass
+
+        # Disambiguate / calculate missing counting rebounds
+        try:
+            off_val = int(clean_stat_int(p.get("off_reb")))
+            def_val = int(clean_stat_int(p.get("def_reb")))
+            tot_val = int(clean_stat_int(p.get("tot_reb")))
+
+            if (tot_val == 0 or tot_val == off_val) and (off_val > 0 or def_val > 0):
+                p["tot_reb"] = str(off_val + def_val)
+            elif tot_val == 0 and float(p.get("reb_avg", "0")) > 0 and float(p.get("gp", "0")) > 0:
+                p["tot_reb"] = str(int(round(float(p["reb_avg"]) * float(p["gp"]))))
         except Exception:
             pass
 
