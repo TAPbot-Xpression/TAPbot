@@ -104,7 +104,7 @@ jobs:
         id: schedules
         continue-on-error: true
         timeout-minutes: 8
-        run: python others/schedulers/scrape_schedules.py
+        run: python scrapers/schedules/scrape_schedules.py
 
       # ── Commit all updated JSONs in one shot ───────────────────────
       # Runs even when a scraper failed, so good data from the others ships.
