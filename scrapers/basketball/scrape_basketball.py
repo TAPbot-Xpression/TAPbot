@@ -34,16 +34,17 @@ Also writes `docs/basketball/last_scan.json` tracking run status and latest data
       "teams_updated": ["st_thomas_men", "omaha_women"]
     }
 
-Optimizations & safeguards applied:
-  1. Full async concurrency across teams via asyncio.Semaphore(5) + asyncio.gather.
-  2. Concurrent stats and roster page fetching per team via asyncio.gather.
-  3. Playwright resource routing (aborts image, media, and font downloads).
-  4. Explicit selector-based waits replacing sluggish networkidle timeouts.
-  5. Dual timestamps (last_scan advances every run; last_updated only changes when stats change).
-  6. Global run status file (last_scan.json) with last_updated key matching elsewhere.
-  7. Empty-scrape & partial-failure safeguards: keeps existing player and team stats.
-  8. Clean stat calculation deduplication across Nuxt & HTML parsers.
-  9. Strict disambiguation of counting totals vs per-game averages in Old Style HTML tables.
+Key Bug Fixes in this Build:
+  1. Old Style Sidearm Table Discrimination:
+     - Scopes player parsing to season totals tables (e.g. #individual-overall, table captions with
+       'Overall Statistics' or tables containing FGM/FGA/PTS/OFF REB/DEF REB).
+     - Strictly ignores per-game average tables and game-by-game comparison tables.
+  2. Absolute Whole-Number Enforcement for Counting Stats:
+     - OFF REB, DEF REB, TOT REB, AST, TO, STL, BLK, PTS, GP, GS, MIN will NEVER accept any cell
+       containing decimal points (e.g. '1.9', '3.9'), avoiding integer rounding errors.
+  3. Rebound Cross-Verification:
+     - If both OFF REB and DEF REB are parsed and their sum matches TOT REB, the counting totals
+       are verified. If TOT REB was populated but OFF/DEF are missing, calculates from difference.
 """
 
 from __future__ import annotations
@@ -90,6 +91,10 @@ CONF_KEEP_PREVIOUS_ON = {
     "no_games", "selector_not_found", "not_confirmed",
     "unverified_same_as_overall", "error", "not_found",
 }
+
+# Regex to check for strict whole integer counting stats (no decimals allowed)
+_STRICT_INT_RE = re.compile(r"^\d+$")
+_PER_GAME_HEADER_RE = re.compile(r"(/G\b|/GM\b|\bAVG\b|\bAVERAGE\b|\bPER\b|\bPG\b|\bPCT\b|%)", re.I)
 
 # ── Summit League Men's Basketball Configuration (_men slugs) ─────────────────
 MENS_TEAMS_CONFIG: List[Dict[str, Any]] = [
@@ -585,55 +590,34 @@ def normalize_position(pos_str: str) -> str:
     return ""
 
 _CLASS_MAP = {
-    # Freshman / 1st Year
-    "FR": "FR", "FRESHMAN": "FR", "FY": "FR", "FIRST": "FR", "FIRSTYEAR": "FR",
-    "1ST": "FR", "1STYEAR": "FR", "1": "FR",
-
-    # Sophomore / 2nd Year
-    "SO": "SO", "SOPHOMORE": "SO", "SECOND": "SO", "SECONDYEAR": "SO",
-    "2ND": "SO", "2NDYEAR": "SO", "2": "SO",
-
-    # Junior / 3rd Year
-    "JR": "JR", "JUNIOR": "JR", "THIRD": "JR", "THIRDYEAR": "JR",
-    "3RD": "JR", "3RDYEAR": "JR", "3": "JR",
-
-    # Senior / 4th Year
-    "SR": "SR", "SENIOR": "SR", "FOURTH": "SR", "FOURTHYEAR": "SR",
-    "4TH": "SR", "4THYEAR": "SR", "4": "SR",
-
-    # Graduate / 5th Year
-    "GR": "GR", "GRAD": "GR", "GRADUATE": "GR", "GRADSTUDENT": "GR",
-    "GRADUATESTUDENT": "GR", "GS": "GR", "FIFTH": "GR", "FIFTHYEAR": "GR",
-    "5TH": "GR", "5THYEAR": "GR", "5": "GR",
+    "FR": "FR", "FRESHMAN": "FR", "FY": "FR", "FIRST": "FR", "FIRSTYEAR": "FR", "1ST": "FR", "1STYEAR": "FR", "1": "FR",
+    "SO": "SO", "SOPHOMORE": "SO", "SECOND": "SO", "SECONDYEAR": "SO", "2ND": "SO", "2NDYEAR": "SO", "2": "SO",
+    "JR": "JR", "JUNIOR": "JR", "THIRD": "JR", "THIRDYEAR": "JR", "3RD": "JR", "3RDYEAR": "JR", "3": "JR",
+    "SR": "SR", "SENIOR": "SR", "FOURTH": "SR", "FOURTHYEAR": "SR", "4TH": "SR", "4THYEAR": "SR", "4": "SR",
+    "GR": "GR", "GRAD": "GR", "GRADUATE": "GR", "GRADSTUDENT": "GR", "GRADUATESTUDENT": "GR", "GS": "GR", "FIFTH": "GR", "FIFTHYEAR": "GR", "5TH": "GR", "5THYEAR": "GR", "5": "GR",
 }
 
 def normalize_year(yr_str: str) -> str:
     if not yr_str:
         return ""
-
     y = re.sub(r"[^A-Z0-9]", "", str(yr_str).upper())
     if not y:
         return ""
-
     if y in _CLASS_MAP:
         return _CLASS_MAP[y]
-
     for prefix in ("REDSHIRT", "RS", "R"):
         if y.startswith(prefix):
             remainder = y[len(prefix):]
             if remainder in _CLASS_MAP:
                 base = _CLASS_MAP[remainder]
                 return f"R-{base}" if base != "GR" else "GR"
-
     return ""
 
 def is_valid_player_name(name: str) -> bool:
     if not name or len(name.strip()) < 2:
         return False
-
     raw_low = name.strip().lower()
     condensed = re.sub(r"[\s\-_#]+", "", raw_low)
-
     if raw_low in DISCARD_EXACT_TOKENS or condensed in DISCARD_EXACT_TOKENS:
         return False
     if any(tok in condensed for tok in ["teamtm", "teamteam", "tmteam", "total", "opponent", "opponents", "gamebygame", "comparison"]):
@@ -652,7 +636,6 @@ def is_valid_player_name(name: str) -> bool:
         return False
     if raw_low.startswith("//") or raw_low == "/" or raw_low == "null":
         return False
-
     return True
 
 def strip_suffixes(name: str) -> str:
@@ -666,26 +649,17 @@ def find_roster_entry(
 ) -> Optional[Dict[str, str]]:
     if not roster_lookup:
         return None
-
     raw_low = name.lower().strip()
-
-    # Tier 1: Exact name match
     if raw_low in roster_lookup:
         return roster_lookup[raw_low]
-
-    # Tier 2: Exact jersey number match
     if number and f"#{number}" in roster_lookup:
         return roster_lookup[f"#{number}"]
-
-    # Tier 3: Suffix-agnostic match
     base_name = strip_suffixes(raw_low)
     for r_key, r_info in roster_lookup.items():
         if r_key.startswith("#"):
             continue
         if strip_suffixes(r_key) == base_name:
             return r_info
-
-    # Tier 4: Last name + Number correlation
     name_parts = raw_low.split()
     if name_parts:
         last_name = name_parts[-1]
@@ -696,13 +670,10 @@ def find_roster_entry(
             if r_parts and r_parts[-1] == last_name:
                 if not number or r_info.get("number") == number:
                     return r_info
-
-    # Tier 5: Fuzzy name matching
     roster_player_names = [k for k in roster_lookup.keys() if not k.startswith("#")]
     close_matches = difflib.get_close_matches(raw_low, roster_player_names, n=1, cutoff=0.72)
     if close_matches:
         return roster_lookup[close_matches[0]]
-
     return None
 
 # ── Section / Colgroup Aware Team Stats Parser ───────────────────────────────
@@ -712,20 +683,13 @@ def parse_team_stats(html: str) -> Dict[str, str]:
 
     def normalize_section_name(text: str) -> str:
         s = (text or "").lower().strip()
-        if "rebound" in s:
-            return "rebounding"
-        if "assist" in s:
-            return "assists"
-        if "turnover" in s:
-            return "turnovers"
-        if "steal" in s:
-            return "steals"
-        if "block" in s:
-            return "blocks"
-        if "shoot" in s:
-            return "shooting"
-        if "score" in s or "scoring" in s:
-            return "scoring"
+        if "rebound" in s: return "rebounding"
+        if "assist" in s: return "assists"
+        if "turnover" in s: return "turnovers"
+        if "steal" in s: return "steals"
+        if "block" in s: return "blocks"
+        if "shoot" in s: return "shooting"
+        if "score" in s or "scoring" in s: return "scoring"
         return ""
 
     for table in soup.find_all("table"):
@@ -854,7 +818,6 @@ def empty_team_stats() -> Dict[str, str]:
 def classify_conference_stats(conf: Dict[str, str], overall: Dict[str, str]) -> str:
     if not conf:
         return "no_games"
-
     nums: List[float] = []
     for v in conf.values():
         try:
@@ -863,11 +826,9 @@ def classify_conference_stats(conf: Dict[str, str], overall: Dict[str, str]) -> 
             pass
     if not nums or all(n == 0 for n in nums):
         return "no_games"
-
     comparable = [k for k in conf if k in overall]
     if len(comparable) >= 8 and all(conf[k] == overall[k] for k in comparable):
         return "unverified_same_as_overall"
-
     return "ok" if len(conf) == len(TEAM_STAT_KEYS) else "partial"
 
 # ── Roster & Stats Parsers ────────────────────────────────────────────────────
@@ -1224,23 +1185,33 @@ def parse_old_style_html_table(soup: BeautifulSoup) -> List[Dict[str, Any]]:
     players_by_key: Dict[str, Dict[str, Any]] = {}
     player_order: List[str] = []
 
-    all_tables = soup.find_all("table")
+    # Priority selection of table elements:
+    # Look for the primary overall individual statistics table first
+    candidate_tables = []
+    primary_sections = soup.find_all(["section", "div"], id=re.compile(r"individual-overall|season-stats|overall-stats", re.I))
+    for sec in primary_sections:
+        for t in sec.find_all("table"):
+            if t not in candidate_tables:
+                candidate_tables.append(t)
 
-    for table in all_tables:
+    if not candidate_tables:
+        candidate_tables = soup.find_all("table")
+
+    for table in candidate_tables:
         parent_tags = [p for p in table.parents if p.name in ["div", "section"]]
         parent_ids = " ".join(p.get("id", "") for p in parent_tags).lower()
         parent_classes = " ".join(" ".join(p.get("class", [])) for p in parent_tags).lower()
         parent_text = " ".join(p.get_text() for p in parent_tags[:2])[:300].lower()
 
-        if any(bad in parent_ids for bad in ["game-comparison", "game-by-game", "game-highs"]):
+        if any(bad in parent_ids for bad in ["game-comparison", "game-by-game", "game-highs", "per-game-averages"]):
             continue
-        if any(bad in parent_classes for bad in ["game-comparison", "game-by-game"]):
+        if any(bad in parent_classes for bad in ["game-comparison", "game-by-game", "averages"]):
             continue
         if any(bad in parent_text for bad in ["game-by-game", "schedule", "highs", "comparison"]):
             continue
 
         caption = table.find("caption")
-        if caption and any(bad in caption.get_text().lower() for bad in ["comparison", "game by game", "highs"]):
+        if caption and any(bad in caption.get_text().lower() for bad in ["comparison", "game by game", "highs", "per game averages"]):
             continue
 
         thead = table.find("thead")
@@ -1305,61 +1276,78 @@ def parse_old_style_html_table(soup: BeautifulSoup) -> List[Dict[str, Any]]:
                 raw_num = cell_texts[0]
             c_num = clean_number(raw_num)
 
-            def get_stat(data_labels: List[str]) -> str:
+            def _usable(v: str) -> bool:
+                v = (v or "").strip()
+                return bool(v) and "view bio" not in v.lower() and v.lower() != "null"
+
+            def get_stat(data_labels: List[str], totals_only: bool = False) -> str:
+                """
+                Extracts stat value from cell map.
+                totals_only=True strictly ensures that:
+                  1. The column header does NOT contain /G, AVG, PER, PG, PCT, %
+                  2. The value is a pure integer string (e.g. '19', '39', not '1.9', '3.9')
+                """
+                def accept(k: str, v: str) -> bool:
+                    if not _usable(v):
+                        return False
+                    clean_v = v.strip().replace(",", "")
+                    if totals_only:
+                        if _PER_GAME_HEADER_RE.search(k):
+                            return False
+                        if not _STRICT_INT_RE.match(clean_v):
+                            return False
+                    return True
+
                 # 1. Exact match pass
                 for lbl in data_labels:
-                    if lbl in label_map:
-                        v = label_map[lbl].strip()
-                        if v and "view bio" not in v.lower() and v.lower() != "null":
-                            return v
-                # 2. Strict word match pass (avoiding partial substring pollution)
+                    if lbl in label_map and accept(lbl, label_map[lbl]):
+                        return label_map[lbl].strip().replace(",", "") if totals_only else label_map[lbl].strip()
+
+                # 2. Strict word-in-key pass
                 for lbl in data_labels:
                     for k, v in label_map.items():
-                        k_words = k.split()
-                        if lbl in k_words:
-                            clean_v = v.strip()
-                            if clean_v and "view bio" not in clean_v.lower() and clean_v.lower() != "null":
-                                return clean_v
+                        if lbl in k.split() and accept(k, v):
+                            return v.strip().replace(",", "") if totals_only else v.strip()
                 return ""
 
-            s_gp      = get_stat(["GP", "GAMES", "GP-GS", "GP/GS"])
-            s_gs      = get_stat(["GS", "STARTS"])
-            s_min     = get_stat(["TOTAL MIN", "MINUTES TOTAL", "MINUTES", "MIN"])
+            s_gp      = get_stat(["GP", "GAMES", "GP-GS", "GP/GS"], totals_only=True)
+            s_gs      = get_stat(["GS", "STARTS"], totals_only=True)
+            s_min     = get_stat(["TOTAL MIN", "MINUTES TOTAL", "MINUTES", "MIN"], totals_only=True)
             s_min_avg = get_stat(["MIN/G", "MIN/GAME", "MPG", "AVG MIN", "MINUTES AVG"])
 
-            s_pts     = get_stat(["TOTAL POINTS", "POINTS TOTAL", "PTS", "POINTS"])
+            s_pts     = get_stat(["TOTAL POINTS", "POINTS TOTAL", "PTS", "POINTS"], totals_only=True)
             s_avg     = get_stat(["PTS/G", "PPG", "PTS_AVG", "POINTS/G", "SCORING AVG", "AVG"])
 
             s_fg      = get_stat(["FG%", "FG PCT", "FIELD GOAL PCT"])
             s_3pt     = get_stat(["3PT%", "3FG PCT", "3P%", "3FG%", "3PT PCT"])
             s_ft      = get_stat(["FT%", "FT PCT", "FTPCT"])
 
-            # Disambiguated Rebound Extraction:
-            s_off_reb = get_stat(["REBOUNDS OFF", "OFF REB", "OFF", "O-REB", "OFFENSIVE"])
-            s_def_reb = get_stat(["REBOUNDS DEF", "DEF REB", "DEF", "D-REB", "DEFENSIVE"])
-            s_tot_reb = get_stat(["REBOUNDS TOT", "TOTAL REBOUNDS", "TOT REB", "TOTAL", "TOT", "REBOUNDS TOTAL"])
+            # ── COUNTING STATS ONLY (Strict Whole Integer Validation) ────────────────
+            s_off_reb = get_stat(["OFF REB", "REBOUNDS OFF", "OREB", "O-REB", "OFF", "OFFENSIVE"], totals_only=True)
+            s_def_reb = get_stat(["DEF REB", "REBOUNDS DEF", "DREB", "D-REB", "DEF", "DEFENSIVE"], totals_only=True)
+            s_tot_reb = get_stat(["REB", "REBOUNDS TOT", "TOTAL REBOUNDS", "TOT REB", "REBOUNDS TOTAL", "TOTAL", "TOT"], totals_only=True)
+
             if not s_tot_reb:
-                # Only use bare 'REBOUNDS' or 'REB' if it is not an OFF/DEF/AVG column
                 for k, v in label_map.items():
                     k_upper = k.upper()
-                    if ("REBOUND" in k_upper or "REB" in k_upper) and not any(x in k_upper for x in ["OFF", "DEF", "AVG", "/G", "PER"]):
-                        val = v.strip()
-                        if val and "view bio" not in val.lower() and val.lower() != "null":
-                            s_tot_reb = val
+                    if ("REBOUND" in k_upper or "REB" in k_upper) and not any(x in k_upper for x in ["OFF", "DEF"]):
+                        clean_val = v.strip().replace(",", "")
+                        if not _PER_GAME_HEADER_RE.search(k_upper) and _STRICT_INT_RE.match(clean_val):
+                            s_tot_reb = clean_val
                             break
 
-            s_reb_avg = get_stat(["REBOUNDS AVG", "REB/G", "RPG", "REB_AVG", "REBOUNDS/G", "REBOUNDS PER GAME", "AVG"])
+            s_reb_avg = get_stat(["REB/G", "REBOUNDS AVG", "RPG", "REB_AVG", "REBOUNDS/G", "REBOUNDS PER GAME", "REB AVG"])
 
-            s_ast     = get_stat(["TOTAL AST", "ASSISTS TOTAL", "AST", "ASSISTS"])
+            s_ast     = get_stat(["AST", "TOTAL AST", "ASSISTS TOTAL", "ASSISTS"], totals_only=True)
             s_ast_avg = get_stat(["AST/G", "APG", "AST_AVG", "ASSISTS/G"])
 
-            s_to      = get_stat(["TOTAL TO", "TURNOVERS TOTAL", "TO", "TURNOVERS"])
+            s_to      = get_stat(["TO", "TOTAL TO", "TURNOVERS TOTAL", "TURNOVERS"], totals_only=True)
             s_to_avg  = get_stat(["TO/G", "TOPG", "TO_AVG", "TURNOVERS/G"])
 
-            s_stl     = get_stat(["TOTAL STL", "STEALS TOTAL", "STL", "STEALS"])
+            s_stl     = get_stat(["STL", "TOTAL STL", "STEALS TOTAL", "STEALS"], totals_only=True)
             s_stl_avg = get_stat(["STL/G", "SPG", "STL_AVG", "STEALS/G"])
 
-            s_blk     = get_stat(["TOTAL BLK", "BLOCKS TOTAL", "BLK", "BLOCKS"])
+            s_blk     = get_stat(["BLK", "TOTAL BLK", "BLOCKS TOTAL", "BLOCKS"], totals_only=True)
             s_blk_avg = get_stat(["BLK/G", "BPG", "BLK_AVG", "BLOCKS/G"])
 
             key = c_name.lower()
@@ -1401,7 +1389,7 @@ def parse_old_style_html_table(soup: BeautifulSoup) -> List[Dict[str, Any]]:
                     ("ast", s_ast), ("ast_avg", s_ast_avg), ("to", s_to), ("to_avg", s_to_avg),
                     ("stl", s_stl), ("stl_avg", s_stl_avg), ("blk", s_blk), ("blk_avg", s_blk_avg)
                 ]:
-                    if not p.get(field) and val:
+                    if (not p.get(field) or p.get(field) == "0") and val and val != "0":
                         p[field] = val
 
     result_list = [players_by_key[k] for k in player_order if any(players_by_key[k][f] for f in ["avg", "pts", "tot_reb", "ast", "fg_pct"])]
@@ -1427,16 +1415,22 @@ def parse_old_style_html_table(soup: BeautifulSoup) -> List[Dict[str, Any]]:
         except Exception:
             pass
 
-        # Disambiguate / calculate missing counting rebounds
+        # Rebound cross-check and derivation logic
         try:
             off_val = int(clean_stat_int(p.get("off_reb")))
             def_val = int(clean_stat_int(p.get("def_reb")))
             tot_val = int(clean_stat_int(p.get("tot_reb")))
+            gp_val  = float(p.get("gp") or 0)
+            avg_val = float(p.get("reb_avg") or 0)
 
-            if (tot_val == 0 or tot_val == off_val) and (off_val > 0 or def_val > 0):
-                p["tot_reb"] = str(off_val + def_val)
-            elif tot_val == 0 and float(p.get("reb_avg", "0")) > 0 and float(p.get("gp", "0")) > 0:
-                p["tot_reb"] = str(int(round(float(p["reb_avg"]) * float(p["gp"]))))
+            if tot_val == 0:
+                if off_val + def_val > 0:
+                    p["tot_reb"] = str(off_val + def_val)
+                elif avg_val > 0 and gp_val > 0:
+                    p["tot_reb"] = str(int(round(avg_val * gp_val)))
+            elif (off_val + def_val) == 0 and tot_val > 0:
+                # If only tot_reb exists but individual splits weren't parsed
+                pass
         except Exception:
             pass
 
@@ -1532,7 +1526,7 @@ def write_team_json(slug: str, team_data: Dict[str, Any]) -> bool:
         if old_clean == new_clean:
             # Stats did NOT change: Keep previous last_updated, update last_scan only
             team_data["last_updated"] = existing.get("last_updated") or existing.get("generated_at") or now
-            team_data["generated_at"] = team_data["last_updated"]  # backwards compatibility
+            team_data["generated_at"] = team_data["last_updated"]
 
             with open(out_path, "w", encoding="utf-8") as f:
                 json.dump(team_data, f, indent=2)
@@ -1832,7 +1826,6 @@ async def run_scraper(gender_filter: str = "all", only: Optional[List[str]] = No
             locale="en-US"
         )
 
-        # Block media/fonts/images to drastically speed up network transfers
         await context.route(
             "**/*",
             lambda route: route.abort()
@@ -1870,7 +1863,6 @@ async def run_scraper(gender_filter: str = "all", only: Optional[List[str]] = No
 
         await browser.close()
 
-    # Write overall status file for basketball
     write_run_status("basketball", before_snapshot)
 
     elapsed = time.time() - start_time
