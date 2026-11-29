@@ -1,8 +1,14 @@
 {
   "sport": "hockey",
-  "last_scan": "2026-11-29T02:00:28.424706+00:00",
-  "last_updated": "2026-11-29T01:59:51.313239+00:00",
+  "last_scan": "2026-11-29T16:35:55.464544+00:00",
+  "last_updated": "2026-11-29T16:35:55.341274+00:00",
   "teams_updated": [
-    "denver_mhockey"
+    "colorado_college_mhockey",
+    "miami_oh_mhockey",
+    "non_conf_mhockey",
+    "north_dakota_mhockey",
+    "omaha_mhockey",
+    "st_cloud_state_mhockey",
+    "st_thomas_mhockey"
   ]
 }

@@ -2,9 +2,9 @@
   "team": "Kansas City",
   "slug": "kansas_city_women",
   "gender": "women",
-  "last_scan": "2026-11-29T01:07:02.498655+00:00",
-  "last_updated": "2026-11-27T17:14:07.237069+00:00",
-  "generated_at": "2026-11-27T17:14:07.237069+00:00",
+  "last_scan": "2026-11-29T16:34:13.950559+00:00",
+  "last_updated": "2026-11-29T16:34:13.950559+00:00",
+  "generated_at": "2026-11-29T16:34:13.950559+00:00",
   "team_stats_status": "ok",
   "team_stats_missing": [],
   "team_stats": {
@@ -26,7 +26,7 @@
     "stl_per_game": "12.1",
     "blk_per_game": "3.1"
   },
-  "conference_team_stats_status": "no_games",
+  "conference_team_stats_status": "selector_not_found",
   "conference_team_stats_missing": [
     "ppg",
     "opp_ppg",
