@@ -12,24 +12,15 @@ Site styles ("style" in TEAMS_CONFIG):
 
 Output (repo-relative, resolved from this script's location):
   docs/hockey/<slug>.json
-  docs/hockey/non_conf_mhockey.json
-  docs/hockey/non_conf_whockey.json
+  docs/hockey/st_thomas_mhockey_roster.xlsx  (Excel export matching TEAM ROSTERS format)
+  docs/hockey/st_thomas_whockey_roster.xlsx  (Excel export matching TEAM ROSTERS format)
   docs/hockey/last_scan.json
   debug/<slug>_*.html|png   (only with --debug, only when a goalie step fails)
 
-Optimizations & Features:
-  1. Async concurrency across teams bounded by asyncio.Semaphore(5).
-  2. Every team gets its OWN isolated browser context (no shared focus/state between
-     concurrent pages - dropdown menus on Sidearm close when another page steals focus).
-  3. Concurrent stats page loading & roster fetching per team via asyncio.create_task.
-  4. Playwright resource routing to abort heavy images, media, and fonts.
-  5. New Style goalie switch: waits for Vue hydration, retries up to 3x, and VERIFIES the
-     swap (dropdown reads "Goaltenders" AND goalie column headers are on screen) before parsing.
-  6. Decimals for team percentage metrics (e.g. .257 instead of 25.7%).
-  7. Tracks both Goals Per Game and Goals Against Per Game.
-  8. Dual-timestamp tracking (last_scan refreshed on each run, last_updated updated only when data changes).
-  9. Run status tracking: outputs docs/hockey/last_scan.json tracking latest last_scan, last_updated, and updated teams.
- 10. Empty-scrape fallback safeguards (players, team stats, goalies).
+Excel Export Format (TEAM ROSTERS sheet):
+  - Home roster in A:H: jersey slots 1-99 (rows 3-101), purple banner (#510C76).
+  - Away rosters in K:R: every other team in the same league, stacked top to bottom,
+    green banner (#00B050) per team, with blank gap rows between teams.
 """
 
 from __future__ import annotations
@@ -67,8 +58,10 @@ MIN_ROSTER_ENTRIES = 8
 GOALIE_SWITCH_ATTEMPTS = 3
 DEBUG_MODE = False
 
-USER_AGENT = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-              "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
+USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+)
 
 # ── Teams Registry ───────────────────────────────────────────────────────────
 TEAMS_CONFIG: List[Dict[str, Any]] = [
@@ -165,7 +158,6 @@ TEAMS_CONFIG: List[Dict[str, Any]] = [
     },
 
     # ═════════════════════════ WCHA WOMEN'S HOCKEY ═════════════════════════
-    # New Style
     {
         "name": "St. Thomas",
         "slug": "st_thomas_whockey",
@@ -211,7 +203,6 @@ TEAMS_CONFIG: List[Dict[str, Any]] = [
         "stats_url": "https://scsuhuskies.com/sports/womens-ice-hockey/stats/2026-27",
         "roster_url": "https://scsuhuskies.com/sports/womens-ice-hockey/roster/print",
     },
-    # Old Style
     {
         "name": "Bemidji State",
         "slug": "bemidji_state_whockey",
@@ -449,6 +440,156 @@ def load_non_conf_config() -> List[Dict[str, Any]]:
     except Exception as e:
         logger.warning(f"Could not load {path}: {e}")
         return []
+
+# ── Excel Export (TEAM ROSTERS format: Home + Stacked Away) ───────────────────
+EXCEL_HOME_SLUGS = {"men": "st_thomas_mhockey", "women": "st_thomas_whockey"}
+EXCEL_HEADERS = ["NUM", "NAME", "POS", "YEAR", "GOALS/GAA", "STAT 2/SV%", "STAT 3/REC", "STAT 4/SO"]
+EXCEL_COL_WIDTHS = [8.0, 39.3, 8.0, 8.0, 12.0, 12.0, 12.0, 13.0]
+HOME_FIRST_COL = 1           # Column A (A:H)
+AWAY_FIRST_COL = 11          # Column K (K:R)
+AWAY_TEAM_GAP_ROWS = 2       # Blank rows between stacked away teams
+
+def _jersey_sort_key(p: Dict[str, Any]) -> Tuple[int, int]:
+    n = str(p.get("number") or "").strip()
+    return (0, int(n)) if n.isdigit() else (1, 0)
+
+def _roster_stat_values(p: Dict[str, Any]) -> List[Any]:
+    """[stat1..stat4]. Skaters: goals only. Goalies: GAA, SV%, record, shutouts."""
+    if _is_goalie_record(p):
+        try:
+            sho = int(p.get("sho") or 0)
+        except (TypeError, ValueError):
+            sho = 0
+        return [
+            str(p.get("gaa") or "0.00"),
+            str(p.get("sv_pct") or ".000"),
+            str(p.get("w_l_t") or "0-0-0"),
+            sho,
+        ]
+    return [str(p.get("g") or "0"), None, None, None]
+
+def _away_year(y: Any) -> str:
+    y = str(y or "").strip()
+    return f"{y.title()}." if y else ""
+
+def export_st_thomas_workbooks(all_teams: List[Dict[str, Any]], gender_filter: str = "all") -> None:
+    """
+    Builds docs/hockey/<st_thomas_slug>_roster.xlsx (TEAM ROSTERS sheet) from the JSON files on disk.
+      - Home roster in A:H: jersey slots 1-99 (rows 3-101), purple banner (#510C76).
+      - Away rosters in K:R: every other team in the same league, stacked top to bottom,
+        green banner (#00B050) per team, AWAY_TEAM_GAP_ROWS blank rows between teams.
+    """
+    try:
+        import openpyxl
+        from openpyxl.styles import Alignment, Font, PatternFill
+        from openpyxl.utils import get_column_letter
+    except ImportError:
+        logger.warning("openpyxl is not installed - skipping Excel export (pip install openpyxl)")
+        return
+
+    def banner(ws, row: int, col: int, text: str, color: str):
+        ws.merge_cells(start_row=row, start_column=col, end_row=row, end_column=col + 7)
+        c = ws.cell(row=row, column=col, value=text)
+        c.font = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
+        c.fill = PatternFill(start_color=color, end_color=color, fill_type="solid")
+        c.alignment = Alignment(horizontal="center", vertical="center")
+
+    def headers(ws, row: int, col: int):
+        for i, h in enumerate(EXCEL_HEADERS):
+            c = ws.cell(row=row, column=col + i, value=h)
+            c.font = Font(name="Calibri", size=11, bold=False)
+            c.alignment = Alignment(horizontal="left" if i == 1 else "center", vertical="center")
+
+    def put_player(ws, row: int, col: int, p: Dict[str, Any], away: bool):
+        name = str(p.get("name") or "")
+        pos = str(p.get("position") or "")
+        year = str(p.get("year") or "")
+
+        ws.cell(row=row, column=col + 1, value=name if away else name.upper())
+        ws.cell(row=row, column=col + 2, value=pos.upper())
+        ws.cell(row=row, column=col + 3, value=_away_year(year) if away else year.upper())
+
+        for i, v in enumerate(_roster_stat_values(p)):
+            if v is None:
+                continue
+            c = ws.cell(row=row, column=col + 4 + i, value=v)
+            if isinstance(v, str):
+                c.number_format = "@"
+
+    for gender, home_slug in EXCEL_HOME_SLUGS.items():
+        if gender_filter not in ("all", gender):
+            continue
+
+        home = read_existing_json(home_slug)
+        home_players = home.get("players") or []
+        if not home_players:
+            logger.warning(f"[{home_slug}] no players in JSON - skipping Excel export")
+            continue
+
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "TEAM ROSTERS"
+
+        # ── HOME (A:H) ───────────────────────────────────────────────────────
+        banner(ws, 1, HOME_FIRST_COL, "HOME TEAM ROSTER", "510C76")
+        headers(ws, 2, HOME_FIRST_COL)
+
+        grid: Dict[int, Dict[str, Any]] = {}
+        skipped: List[str] = []
+        for p in home_players:
+            n = str(p.get("number") or "").strip()
+            if n.isdigit() and 1 <= int(n) <= 99:
+                grid[int(n)] = p
+            else:
+                skipped.append(str(p.get("name") or "?"))
+        if skipped:
+            logger.warning(f"[{home_slug}] not placed in home grid (no jersey 1-99): {', '.join(skipped)}")
+
+        for jersey in range(1, 100):
+            row = jersey + 2
+            ws.cell(row=row, column=HOME_FIRST_COL, value=jersey)
+            if jersey in grid:
+                put_player(ws, row, HOME_FIRST_COL, grid[jersey], away=False)
+
+        # ── AWAY (K:R), stacked with a gap between teams ─────────────────────
+        away_cfgs = [t for t in all_teams if t.get("gender") == gender and t["slug"] != home_slug]
+        away_cfgs.sort(key=lambda t: (t.get("conference") == "Non-Conference", t["name"].lower()))
+
+        row = 1
+        for cfg in away_cfgs:
+            players = [
+                p for p in (read_existing_json(cfg["slug"]).get("players") or [])
+                if str(p.get("name") or "").strip()
+            ]
+            if not players:
+                logger.warning(f"[{cfg['slug']}] no roster data - left off the away section")
+                continue
+
+            banner(ws, row, AWAY_FIRST_COL, f"AWAY TEAM ROSTER - {cfg['name'].upper()}", "00B050")
+            row += 1
+            headers(ws, row, AWAY_FIRST_COL)
+            row += 1
+
+            for p in sorted(players, key=_jersey_sort_key):
+                n = str(p.get("number") or "").strip()
+                ws.cell(row=row, column=AWAY_FIRST_COL, value=int(n) if n.isdigit() else n)
+                put_player(ws, row, AWAY_FIRST_COL, p, away=True)
+                row += 1
+
+            row += AWAY_TEAM_GAP_ROWS
+
+        # Column widths
+        for first_col in (HOME_FIRST_COL, AWAY_FIRST_COL):
+            for i, w in enumerate(EXCEL_COL_WIDTHS):
+                ws.column_dimensions[get_column_letter(first_col + i)].width = w
+
+        out_path = OUT_DIR / f"{home_slug}_roster.xlsx"
+        try:
+            OUT_DIR.mkdir(parents=True, exist_ok=True)
+            wb.save(out_path)
+            logger.info(f"✓ Exported {out_path.name}: home roster + {len(away_cfgs)} away team slot(s)")
+        except Exception as e:
+            logger.error(f"[{home_slug}] could not save {out_path}: {e}")
 
 # ── Output Helpers & Safeguards ───────────────────────────────────────────────
 def read_existing_json(slug: str) -> Dict[str, Any]:
@@ -1677,6 +1818,7 @@ async def run_scraper(gender_filter: str, only: Optional[List[str]], debug: bool
     semaphore = asyncio.Semaphore(CONCURRENCY_LIMIT)
 
     teams = list(TEAMS_CONFIG) + load_non_conf_config()
+    all_teams = list(teams)
 
     if gender_filter != "all":
         teams = [t for t in teams if t.get("gender") == gender_filter]
@@ -1705,6 +1847,9 @@ async def run_scraper(gender_filter: str, only: Optional[List[str]], debug: bool
 
     # Write overall status file for hockey
     write_run_status("hockey", before_snapshot)
+
+    # Build St. Thomas roster workbooks (home + all away teams)
+    export_st_thomas_workbooks(all_teams, gender_filter)
 
     logger.info(f"Finished in {time.time() - start:.1f}s")
 
