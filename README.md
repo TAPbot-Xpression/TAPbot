@@ -36,7 +36,7 @@ JSON files sit next to each dashboard, for example `/hockey/st_thomas_mhockey.js
 | Volleyball | Summit League women (8 programs), plus a Non-Conf slot | `docs/volleyball/` | `scrapers/volleyball/scrape_volleyball.py` |
 | Diamond Sports | Summit League baseball (6 programs) and softball (7 programs), plus Non-Conf slots | `docs/diamondsports/` | `scrapers/diamondsports/scrape_diamond_sports.py` |
 | Standings & Polls | Summit League, PFL, NCHC and WCHA standings, plus USCHO men's and women's polls | `docs/standings/` | `scrapers/standings/scrape_standings.py` |
-| Schedules | All St. Thomas sports next 8 games | `docs/schedulers/` | `others/schedulers/schedule_scrape_all.py` |
+| Schedules | All St. Thomas sports next 8 games | `docs/schedulers/` | `scrapers/schedules/scrape_schedules.py` |
 
 Live game scores are handled by a separate local tool. See [Live Scores](#live-scores).
 
