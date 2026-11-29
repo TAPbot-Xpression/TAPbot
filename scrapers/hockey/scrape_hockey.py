@@ -17,10 +17,12 @@ Output (repo-relative, resolved from this script's location):
   docs/hockey/last_scan.json
   debug/<slug>_*.html|png   (only with --debug, only when a goalie step fails)
 
-Excel Export Format (TEAM ROSTERS sheet):
-  - Home roster in A:H: jersey slots 1-99 (rows 3-101), purple banner (#510C76).
-  - Away rosters in K:R: every other team in the same league, stacked top to bottom,
-    green banner (#00B050) per team, with blank gap rows between teams.
+Excel Export Format (TEAM ROSTERS sheet - Horizontal / Side-by-Side):
+  - Fixed 1-99 jersey row grid across rows 3-101 (freeze panes at A3).
+  - Home roster in A:H: jersey slots 1-99, purple banner (#510C76).
+  - Away rosters shifted horizontally to the right (K:R, U:AB, AE:AL, etc.):
+    each team has an 8-column block with a 2-column gap between teams, green banner (#00B050),
+    and exact 1-99 jersey row alignment matching the home team.
 """
 
 from __future__ import annotations
@@ -441,17 +443,12 @@ def load_non_conf_config() -> List[Dict[str, Any]]:
         logger.warning(f"Could not load {path}: {e}")
         return []
 
-# ── Excel Export (TEAM ROSTERS format: Home + Stacked Away) ───────────────────
+# ── Excel Export (TEAM ROSTERS: Home + Side-by-Side Away on 1-99 Grid) ────────
 EXCEL_HOME_SLUGS = {"men": "st_thomas_mhockey", "women": "st_thomas_whockey"}
 EXCEL_HEADERS = ["NUM", "NAME", "POS", "YEAR", "GOALS/GAA", "STAT 2/SV%", "STAT 3/REC", "STAT 4/SO"]
 EXCEL_COL_WIDTHS = [8.0, 39.3, 8.0, 8.0, 12.0, 12.0, 12.0, 13.0]
-HOME_FIRST_COL = 1           # Column A (A:H)
-AWAY_FIRST_COL = 11          # Column K (K:R)
-AWAY_TEAM_GAP_ROWS = 2       # Blank rows between stacked away teams
-
-def _jersey_sort_key(p: Dict[str, Any]) -> Tuple[int, int]:
-    n = str(p.get("number") or "").strip()
-    return (0, int(n)) if n.isdigit() else (1, 0)
+SECTION_COL_WIDTH = 8
+AWAY_GAP_COLS = 2
 
 def _roster_stat_values(p: Dict[str, Any]) -> List[Any]:
     """[stat1..stat4]. Skaters: goals only. Goalies: GAA, SV%, record, shutouts."""
@@ -472,49 +469,66 @@ def _away_year(y: Any) -> str:
     y = str(y or "").strip()
     return f"{y.title()}." if y else ""
 
-def export_st_thomas_workbooks(all_teams: List[Dict[str, Any]], gender_filter: str = "all") -> None:
-    """
-    Builds docs/hockey/<st_thomas_slug>_roster.xlsx (TEAM ROSTERS sheet) from the JSON files on disk.
-      - Home roster in A:H: jersey slots 1-99 (rows 3-101), purple banner (#510C76).
-      - Away rosters in K:R: every other team in the same league, stacked top to bottom,
-        green banner (#00B050) per team, AWAY_TEAM_GAP_ROWS blank rows between teams.
-    """
-    try:
-        import openpyxl
-        from openpyxl.styles import Alignment, Font, PatternFill
-        from openpyxl.utils import get_column_letter
-    except ImportError:
-        logger.warning("openpyxl is not installed - skipping Excel export (pip install openpyxl)")
-        return
+def _write_team_section(ws: Any, c0: int, title: str, players: List[Dict[str, Any]], color: str, away: bool) -> None:
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter
 
-    def banner(ws, row: int, col: int, text: str, color: str):
-        ws.merge_cells(start_row=row, start_column=col, end_row=row, end_column=col + 7)
-        c = ws.cell(row=row, column=col, value=text)
-        c.font = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
-        c.fill = PatternFill(start_color=color, end_color=color, fill_type="solid")
-        c.alignment = Alignment(horizontal="center", vertical="center")
+    # Banner Header (Row 1)
+    ws.merge_cells(start_row=1, start_column=c0, end_row=1, end_column=c0 + SECTION_COL_WIDTH - 1)
+    t = ws.cell(row=1, column=c0, value=title)
+    t.fill = PatternFill(start_color=color, end_color=color, fill_type="solid")
+    t.font = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
+    t.alignment = Alignment(horizontal="center", vertical="center")
 
-    def headers(ws, row: int, col: int):
-        for i, h in enumerate(EXCEL_HEADERS):
-            c = ws.cell(row=row, column=col + i, value=h)
-            c.font = Font(name="Calibri", size=11, bold=False)
-            c.alignment = Alignment(horizontal="left" if i == 1 else "center", vertical="center")
+    # Column Headers (Row 2)
+    for i, h in enumerate(EXCEL_HEADERS):
+        c = ws.cell(row=2, column=c0 + i, value=h)
+        c.font = Font(name="Calibri", size=11, bold=True)
+        c.alignment = Alignment(horizontal="left" if i == 1 else "center", vertical="center")
+        ws.column_dimensions[get_column_letter(c0 + i)].width = EXCEL_COL_WIDTHS[i]
 
-    def put_player(ws, row: int, col: int, p: Dict[str, Any], away: bool):
+    # Pre-fill NUM column with jersey numbers 1-99
+    for n in range(1, 100):
+        ws.cell(row=n + 2, column=c0, value=n)
+
+    # Place players by jersey number
+    extra_row = 103
+    for p in players:
+        num_str = str(p.get("number") or "").strip()
+        if num_str.isdigit() and 1 <= int(num_str) <= 99 and not ws.cell(row=int(num_str) + 2, column=c0 + 1).value:
+            r = int(num_str) + 2
+        else:
+            r = extra_row
+            extra_row += 1
+            ws.cell(row=r, column=c0, value=int(num_str) if num_str.isdigit() else num_str)
+
         name = str(p.get("name") or "")
         pos = str(p.get("position") or "")
         year = str(p.get("year") or "")
 
-        ws.cell(row=row, column=col + 1, value=name if away else name.upper())
-        ws.cell(row=row, column=col + 2, value=pos.upper())
-        ws.cell(row=row, column=col + 3, value=_away_year(year) if away else year.upper())
+        ws.cell(row=r, column=c0 + 1, value=name if away else name.upper())
+        ws.cell(row=r, column=c0 + 2, value=pos.upper())
+        ws.cell(row=r, column=c0 + 3, value=_away_year(year) if away else year.upper())
 
-        for i, v in enumerate(_roster_stat_values(p)):
-            if v is None:
+        for idx, val in enumerate(_roster_stat_values(p)):
+            if val is None:
                 continue
-            c = ws.cell(row=row, column=col + 4 + i, value=v)
-            if isinstance(v, str):
-                c.number_format = "@"
+            stat_cell = ws.cell(row=r, column=c0 + 4 + idx, value=val)
+            if isinstance(val, str):
+                stat_cell.number_format = "@"
+
+def export_st_thomas_workbooks(all_teams: List[Dict[str, Any]], gender_filter: str = "all") -> None:
+    """
+    Builds docs/hockey/<st_thomas_slug>_roster.xlsx (TEAM ROSTERS sheet).
+      - Fixed 1-99 jersey row grid across rows 3-101 (freeze panes at A3).
+      - Home roster in cols A:H (#510C76).
+      - Each away team shifted horizontally to the right (K:R, U:AB, AE:AL...) (#00B050).
+    """
+    try:
+        import openpyxl
+    except ImportError:
+        logger.warning("openpyxl is not installed - skipping Excel export (pip install openpyxl)")
+        return
 
     for gender, home_slug in EXCEL_HOME_SLUGS.items():
         if gender_filter not in ("all", gender):
@@ -530,64 +544,33 @@ def export_st_thomas_workbooks(all_teams: List[Dict[str, Any]], gender_filter: s
         ws = wb.active
         ws.title = "TEAM ROSTERS"
 
-        # ── HOME (A:H) ───────────────────────────────────────────────────────
-        banner(ws, 1, HOME_FIRST_COL, "HOME TEAM ROSTER", "510C76")
-        headers(ws, 2, HOME_FIRST_COL)
+        # 1. HOME TEAM ROSTER (Cols A:H -> c0=1)
+        _write_team_section(ws, c0=1, title="HOME TEAM ROSTER", players=home_players, color="510C76", away=False)
 
-        grid: Dict[int, Dict[str, Any]] = {}
-        skipped: List[str] = []
-        for p in home_players:
-            n = str(p.get("number") or "").strip()
-            if n.isdigit() and 1 <= int(n) <= 99:
-                grid[int(n)] = p
-            else:
-                skipped.append(str(p.get("name") or "?"))
-        if skipped:
-            logger.warning(f"[{home_slug}] not placed in home grid (no jersey 1-99): {', '.join(skipped)}")
-
-        for jersey in range(1, 100):
-            row = jersey + 2
-            ws.cell(row=row, column=HOME_FIRST_COL, value=jersey)
-            if jersey in grid:
-                put_player(ws, row, HOME_FIRST_COL, grid[jersey], away=False)
-
-        # ── AWAY (K:R), stacked with a gap between teams ─────────────────────
+        # 2. AWAY TEAM ROSTERS (Shifted horizontally: K:R -> c0=11, U:AB -> c0=21, etc.)
         away_cfgs = [t for t in all_teams if t.get("gender") == gender and t["slug"] != home_slug]
         away_cfgs.sort(key=lambda t: (t.get("conference") == "Non-Conference", t["name"].lower()))
 
-        row = 1
-        for cfg in away_cfgs:
-            players = [
-                p for p in (read_existing_json(cfg["slug"]).get("players") or [])
-                if str(p.get("name") or "").strip()
-            ]
-            if not players:
-                logger.warning(f"[{cfg['slug']}] no roster data - left off the away section")
-                continue
+        for k, cfg in enumerate(away_cfgs):
+            away_data = read_existing_json(cfg["slug"])
+            away_players = [p for p in (away_data.get("players") or []) if str(p.get("name") or "").strip()]
+            c0 = (SECTION_COL_WIDTH + AWAY_GAP_COLS) + 1 + k * (SECTION_COL_WIDTH + AWAY_GAP_COLS)  # 11, 21, 31...
+            _write_team_section(
+                ws,
+                c0=c0,
+                title=f"AWAY TEAM ROSTER - {cfg['name'].upper()}",
+                players=away_players,
+                color="00B050",
+                away=True
+            )
 
-            banner(ws, row, AWAY_FIRST_COL, f"AWAY TEAM ROSTER - {cfg['name'].upper()}", "00B050")
-            row += 1
-            headers(ws, row, AWAY_FIRST_COL)
-            row += 1
-
-            for p in sorted(players, key=_jersey_sort_key):
-                n = str(p.get("number") or "").strip()
-                ws.cell(row=row, column=AWAY_FIRST_COL, value=int(n) if n.isdigit() else n)
-                put_player(ws, row, AWAY_FIRST_COL, p, away=True)
-                row += 1
-
-            row += AWAY_TEAM_GAP_ROWS
-
-        # Column widths
-        for first_col in (HOME_FIRST_COL, AWAY_FIRST_COL):
-            for i, w in enumerate(EXCEL_COL_WIDTHS):
-                ws.column_dimensions[get_column_letter(first_col + i)].width = w
+        ws.freeze_panes = "A3"
 
         out_path = OUT_DIR / f"{home_slug}_roster.xlsx"
         try:
             OUT_DIR.mkdir(parents=True, exist_ok=True)
             wb.save(out_path)
-            logger.info(f"✓ Exported {out_path.name}: home roster + {len(away_cfgs)} away team slot(s)")
+            logger.info(f"✓ Exported {out_path.name}: Home (A:H) + {len(away_cfgs)} Away teams side-by-side on 1-99 grid")
         except Exception as e:
             logger.error(f"[{home_slug}] could not save {out_path}: {e}")
 
@@ -1848,7 +1831,7 @@ async def run_scraper(gender_filter: str, only: Optional[List[str]], debug: bool
     # Write overall status file for hockey
     write_run_status("hockey", before_snapshot)
 
-    # Build St. Thomas roster workbooks (home + all away teams)
+    # Build St. Thomas roster workbooks (Home + All Away teams side-by-side on 1-99 grid)
     export_st_thomas_workbooks(all_teams, gender_filter)
 
     logger.info(f"Finished in {time.time() - start:.1f}s")
