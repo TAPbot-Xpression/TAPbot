@@ -39,7 +39,7 @@ jobs:
 
       - name: Install shared dependencies
         run: |
-          pip install playwright beautifulsoup4 requests lxml
+          pip install playwright beautifulsoup4 requests lxml openpyxl==3.1.5
 
       - name: Get Playwright version
         id: pw
@@ -113,17 +113,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-
           git add docs/
-
           if git diff --cached --quiet; then
             echo "No changes across any sport."
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-
           git commit -m "chore: nightly stats update [$(date -u '+%Y-%m-%d %H:%M UTC')]"
-
           # -X theirs: if a rebase conflicts, keep the freshly generated JSON
           for i in 1 2 3 4 5; do
             if git pull --rebase -X theirs origin main && git push origin HEAD:main; then
@@ -134,7 +130,6 @@ jobs:
             git rebase --abort 2>/dev/null || true
             sleep $((i * 5))
           done
-
           echo "Could not push after 5 attempts."
           exit 1
 
@@ -151,9 +146,7 @@ jobs:
             "standings=${{ steps.standings.outcome }}" \
             "schedules=${{ steps.schedules.outcome }}"; do
             echo "$r"
-            case "$r" in
-              *=failure) bad=1 ;;
-            esac
+            case "$r" in *=failure) bad=1 ;; esac
           done
           if [ -n "$bad" ]; then
             echo "::error::One or more scrapers failed. See the step results above."
