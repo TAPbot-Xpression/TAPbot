@@ -1,15 +1,6 @@
 {
   "sport": "hockey",
-  "last_scan": "2026-11-29T01:44:26.152108+00:00",
+  "last_scan": "2026-11-29T01:48:50.600009+00:00",
   "last_updated": "2026-11-29T01:44:26.073698+00:00",
-  "teams_updated": [
-    "bemidji_state_whockey",
-    "minnesota_duluth_mhockey",
-    "minnesota_whockey",
-    "non_conf_whockey",
-    "omaha_mhockey",
-    "st_cloud_state_whockey",
-    "st_thomas_whockey",
-    "wisconsin_whockey"
-  ]
+  "teams_updated": []
 }
