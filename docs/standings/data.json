@@ -1,7 +1,7 @@
 {
-  "last_scan": "2026-11-30T02:53:53+00:00",
-  "last_updated": "2026-11-30T02:53:53+00:00",
-  "generated_at": "2026-11-30T02:53:53+00:00",
+  "last_scan": "2026-11-30T22:21:54+00:00",
+  "last_updated": "2026-11-30T22:21:54+00:00",
+  "generated_at": "2026-11-30T22:21:54+00:00",
   "sports": {
     "wsoc": {
       "status": "ok",
@@ -74,9 +74,9 @@
           "cpts": "7"
         }
       ],
-      "last_scan": "2026-11-30T02:53:53+00:00",
+      "last_scan": "2026-11-30T22:21:54+00:00",
       "last_updated": "2026-11-26T04:49:06+00:00",
-      "updated_at": "2026-11-30T02:53:53+00:00"
+      "updated_at": "2026-11-30T22:21:54+00:00"
     },
     "msoc": {
       "status": "ok",
@@ -133,9 +133,9 @@
           "cpts": "3"
         }
       ],
-      "last_scan": "2026-11-30T02:53:53+00:00",
+      "last_scan": "2026-11-30T22:21:54+00:00",
       "last_updated": "2026-11-30T02:53:53+00:00",
-      "updated_at": "2026-11-30T02:53:53+00:00"
+      "updated_at": "2026-11-30T22:21:54+00:00"
     },
     "pfl": {
       "status": "ok",
@@ -221,9 +221,9 @@
           "ovr": "1-11"
         }
       ],
-      "last_scan": "2026-11-30T02:53:53+00:00",
+      "last_scan": "2026-11-30T22:21:54+00:00",
       "last_updated": "2026-11-29T02:59:07+00:00",
-      "updated_at": "2026-11-30T02:53:53+00:00"
+      "updated_at": "2026-11-30T22:21:54+00:00"
     },
     "wvball": {
       "status": "ok",
@@ -288,9 +288,9 @@
           "ovr": "6-19"
         }
       ],
-      "last_scan": "2026-11-30T02:53:53+00:00",
+      "last_scan": "2026-11-30T22:21:54+00:00",
       "last_updated": "2026-11-26T04:49:06+00:00",
-      "updated_at": "2026-11-30T02:53:53+00:00"
+      "updated_at": "2026-11-30T22:21:54+00:00"
     },
     "whockey": {
       "status": "ok",
@@ -363,16 +363,16 @@
           "pts": "3"
         }
       ],
-      "last_scan": "2026-11-30T02:53:53+00:00",
+      "last_scan": "2026-11-30T22:21:54+00:00",
       "last_updated": "2026-11-30T01:16:37+00:00",
-      "updated_at": "2026-11-30T02:53:53+00:00"
+      "updated_at": "2026-11-30T22:21:54+00:00"
     },
     "uscho_womens_poll": {
       "status": "ok",
       "id": "uscho_womens_poll",
       "name": "USCHO Women's Division I Ice Hockey Poll",
       "source": "https://www.uscho.com/rankings/d-i-womens-poll",
-      "poll_date": "November 23, 2026",
+      "poll_date": "November 30, 2026",
       "rows": [
         {
           "rank": 1,
@@ -385,134 +385,134 @@
         },
         {
           "rank": 2,
-          "team": "Minnesota",
-          "record": "13-1-0",
-          "pts": "279",
-          "last_poll": "2",
-          "trend": "=",
-          "trend_dir": "same"
+          "team": "Wisconsin",
+          "record": "14-2-0",
+          "pts": "275",
+          "last_poll": "3",
+          "trend": "+1",
+          "trend_dir": "up"
         },
         {
           "rank": 3,
-          "team": "Wisconsin",
-          "record": "12-2-0",
+          "team": "Minnesota",
+          "record": "14-2-0",
           "pts": "261",
-          "last_poll": "3",
-          "trend": "=",
-          "trend_dir": "same"
+          "last_poll": "2",
+          "trend": "-1",
+          "trend_dir": "down"
         },
         {
           "rank": 4,
-          "team": "Northeastern",
-          "record": "12-1-2",
-          "pts": "224",
+          "team": "Princeton",
+          "record": "11-2-0",
+          "pts": "226",
           "last_poll": "5",
           "trend": "+1",
           "trend_dir": "up"
         },
         {
           "rank": 5,
-          "team": "Princeton",
-          "record": "9-1-0",
-          "pts": "215",
-          "last_poll": "4",
-          "trend": "-1",
-          "trend_dir": "down"
+          "team": "Clarkson",
+          "record": "17-3-0",
+          "pts": "216",
+          "last_poll": "6",
+          "trend": "+1",
+          "trend_dir": "up"
         },
         {
           "rank": 6,
-          "team": "Clarkson",
-          "record": "15-3-0",
-          "pts": "211",
-          "last_poll": "8",
+          "team": "Northeastern",
+          "record": "13-2-2",
+          "pts": "212",
+          "last_poll": "4",
+          "trend": "-2",
+          "trend_dir": "down"
+        },
+        {
+          "rank": 7,
+          "team": "Connecticut",
+          "record": "11-4-3",
+          "pts": "170",
+          "last_poll": "9",
           "trend": "+2",
           "trend_dir": "up"
         },
         {
-          "rank": 7,
-          "team": "Quinnipiac",
-          "record": "11-4-1",
-          "pts": "161",
-          "last_poll": "6",
-          "trend": "-1",
-          "trend_dir": "down"
-        },
-        {
           "rank": 8,
           "team": "Penn State",
-          "record": "12-4-0",
-          "pts": "157",
-          "last_poll": "7",
-          "trend": "-1",
-          "trend_dir": "down"
+          "record": "13-5-0",
+          "pts": "154",
+          "last_poll": "8",
+          "trend": "=",
+          "trend_dir": "same"
         },
         {
           "rank": 9,
-          "team": "Connecticut",
-          "record": "9-4-3",
-          "pts": "135",
-          "last_poll": "9",
-          "trend": "=",
-          "trend_dir": "same"
+          "team": "Quinnipiac",
+          "record": "12-5-1",
+          "pts": "146",
+          "last_poll": "7",
+          "trend": "-2",
+          "trend_dir": "down"
         },
         {
           "rank": 10,
           "team": "Cornell",
-          "record": "7-4-1",
-          "pts": "108",
-          "last_poll": "14",
-          "trend": "+4",
-          "trend_dir": "up"
+          "record": "8-5-1",
+          "pts": "131",
+          "last_poll": "10",
+          "trend": "=",
+          "trend_dir": "same"
         },
         {
           "rank": 11,
-          "team": "St. Cloud State",
-          "record": "8-8-0",
-          "pts": "95",
-          "last_poll": "10",
-          "trend": "-1",
-          "trend_dir": "down"
+          "team": "Minnesota Duluth",
+          "record": "8-6-0",
+          "pts": "97",
+          "last_poll": "12",
+          "trend": "+1",
+          "trend_dir": "up"
         },
         {
           "rank": 12,
-          "team": "Minnesota Duluth",
-          "record": "8-6-0",
-          "pts": "90",
-          "last_poll": "12",
-          "trend": "=",
-          "trend_dir": "same"
+          "team": "Yale",
+          "record": "6-4-2",
+          "pts": "65",
+          "last_poll": "13",
+          "trend": "+1",
+          "trend_dir": "up"
         },
         {
           "rank": 13,
-          "team": "Yale",
-          "record": "5-3-2",
-          "pts": "70",
-          "last_poll": "13",
-          "trend": "=",
-          "trend_dir": "same"
+          "team": "Colgate",
+          "record": "10-7-0",
+          "pts": "59",
+          "last_poll": "14",
+          "trend": "+1",
+          "trend_dir": "up"
         },
         {
           "rank": 14,
-          "team": "Colgate",
-          "record": "10-7-0",
-          "pts": "69",
-          "last_poll": "10",
-          "trend": "-4",
-          "trend_dir": "down"
+          "team": "Mercyhurst",
+          "record": "12-5-3",
+          "pts": "35",
+          "last_poll": "15",
+          "trend": "+1",
+          "trend_dir": "up"
         },
         {
           "rank": 15,
-          "team": "Mercyhurst",
-          "record": "10-5-3",
+          "team": "St. Cloud State",
+          "record": "8-10-0",
           "pts": "17",
-          "last_poll": "15",
-          "trend": "=",
-          "trend_dir": "same"
+          "last_poll": "11",
+          "trend": "-4",
+          "trend_dir": "down"
         }
       ],
-      "last_scan": "2026-11-30T02:53:53+00:00",
-      "last_updated": "2026-11-26T04:49:06+00:00",
-      "updated_at": "2026-11-30T02:53:53+00:00"
+      "last_scan": "2026-11-30T22:21:54+00:00",
+      "last_updated": "2026-11-30T22:21:54+00:00",
+      "updated_at": "2026-11-30T22:21:54+00:00"
     },
     "mhockey": {
       "status": "ok",
@@ -621,201 +621,201 @@
           "ow_ol_sw": "0-0-0"
         }
       ],
-      "last_scan": "2026-11-30T02:53:53+00:00",
+      "last_scan": "2026-11-30T22:21:54+00:00",
       "last_updated": "2026-11-29T16:37:05+00:00",
-      "updated_at": "2026-11-30T02:53:53+00:00"
+      "updated_at": "2026-11-30T22:21:54+00:00"
     },
     "uscho_mens_poll": {
       "status": "ok",
       "id": "uscho_mens_poll",
       "name": "USCHO Men's Division I Ice Hockey Poll",
       "source": "https://www.uscho.com/rankings/d-i-mens-poll",
-      "poll_date": "November 23, 2026",
+      "poll_date": "November 30, 2026",
       "rows": [
         {
           "rank": 1,
           "team": "Wisconsin",
-          "record": "10-1-1",
-          "pts": "967 (26)",
-          "last_poll": "2",
-          "trend": "+1",
-          "trend_dir": "up"
+          "record": "12-1-1",
+          "pts": "975 (31)",
+          "last_poll": "1",
+          "trend": "=",
+          "trend_dir": "same"
         },
         {
           "rank": 2,
           "team": "Michigan",
-          "record": "11-2-0",
-          "pts": "965 (20)",
-          "last_poll": "1",
-          "trend": "-1",
-          "trend_dir": "down"
+          "record": "13-2-0",
+          "pts": "959 (14)",
+          "last_poll": "2",
+          "trend": "=",
+          "trend_dir": "same"
         },
         {
           "rank": 3,
-          "team": "Minnesota Duluth",
-          "record": "11-3-2",
-          "pts": "835",
-          "last_poll": "5",
-          "trend": "+2",
+          "team": "Providence",
+          "record": "12-2-0",
+          "pts": "798 (1)",
+          "last_poll": "9",
+          "trend": "+6",
           "trend_dir": "up"
         },
         {
           "rank": 4,
-          "team": "North Dakota",
-          "record": "9-3-1",
-          "pts": "766",
-          "last_poll": "7",
-          "trend": "+3",
+          "team": "Dartmouth",
+          "record": "7-0-1",
+          "pts": "797 (3)",
+          "last_poll": "5",
+          "trend": "+1",
           "trend_dir": "up"
         },
         {
           "rank": 5,
-          "team": "Dartmouth",
-          "record": "6-0-0",
-          "pts": "746 (3)",
-          "last_poll": "6",
-          "trend": "+1",
-          "trend_dir": "up"
+          "team": "Minnesota Duluth",
+          "record": "12-4-2",
+          "pts": "768",
+          "last_poll": "3",
+          "trend": "-2",
+          "trend_dir": "down"
         },
         {
           "rank": 6,
           "team": "Augustana",
           "record": "11-0-3",
-          "pts": "699 (1)",
-          "last_poll": "10",
-          "trend": "+4",
-          "trend_dir": "up"
-        },
-        {
-          "rank": 7,
-          "team": "Denver",
-          "record": "9-3-2",
-          "pts": "693",
-          "last_poll": "3",
-          "trend": "-4",
-          "trend_dir": "down"
-        },
-        {
-          "rank": 8,
-          "team": "Quinnipiac",
-          "record": "9-3-1",
-          "pts": "658",
-          "last_poll": "8",
+          "pts": "757 (1)",
+          "last_poll": "6",
           "trend": "=",
           "trend_dir": "same"
         },
         {
+          "rank": 7,
+          "team": "Denver",
+          "record": "10-4-2",
+          "pts": "706",
+          "last_poll": "7",
+          "trend": "=",
+          "trend_dir": "same"
+        },
+        {
+          "rank": 8,
+          "team": "North Dakota",
+          "record": "10-4-1",
+          "pts": "656",
+          "last_poll": "4",
+          "trend": "-4",
+          "trend_dir": "down"
+        },
+        {
           "rank": 9,
-          "team": "Providence",
-          "record": "10-2-0",
-          "pts": "655",
-          "last_poll": "11",
-          "trend": "+2",
+          "team": "Michigan State",
+          "record": "7-4-1",
+          "pts": "621",
+          "last_poll": "10",
+          "trend": "+1",
           "trend_dir": "up"
         },
         {
           "rank": 10,
-          "team": "Michigan State",
-          "record": "7-4-1",
-          "pts": "634",
-          "last_poll": "9",
-          "trend": "-1",
-          "trend_dir": "down"
+          "team": "Western Michigan",
+          "record": "8-4-1",
+          "pts": "529",
+          "last_poll": "11",
+          "trend": "+1",
+          "trend_dir": "up"
         },
         {
           "rank": 11,
-          "team": "Western Michigan",
-          "record": "8-4-1",
-          "pts": "525",
-          "last_poll": "4",
-          "trend": "-7",
+          "team": "Quinnipiac",
+          "record": "9-4-1",
+          "pts": "515",
+          "last_poll": "8",
+          "trend": "-3",
           "trend_dir": "down"
         },
         {
           "rank": 12,
           "team": "Michigan Tech",
           "record": "9-3-2",
-          "pts": "410",
-          "last_poll": "15",
-          "trend": "+3",
-          "trend_dir": "up"
-        },
-        {
-          "rank": 13,
-          "team": "Boston University",
-          "record": "8-5-1",
-          "pts": "377",
-          "last_poll": "13",
+          "pts": "400",
+          "last_poll": "12",
           "trend": "=",
           "trend_dir": "same"
         },
         {
-          "rank": 14,
+          "rank": 13,
           "team": "Miami",
-          "record": "10-4-0",
-          "pts": "333",
-          "last_poll": "18",
-          "trend": "+4",
-          "trend_dir": "up"
-        },
-        {
-          "rank": 15,
-          "team": "Army",
-          "record": "8-2-0",
-          "pts": "262",
-          "last_poll": "16",
+          "record": "12-4-0",
+          "pts": "393",
+          "last_poll": "14",
           "trend": "+1",
           "trend_dir": "up"
         },
         {
+          "rank": 14,
+          "team": "Boston University",
+          "record": "9-6-1",
+          "pts": "364",
+          "last_poll": "13",
+          "trend": "-1",
+          "trend_dir": "down"
+        },
+        {
+          "rank": 15,
+          "team": "Army",
+          "record": "10-2-0",
+          "pts": "337",
+          "last_poll": "15",
+          "trend": "=",
+          "trend_dir": "same"
+        },
+        {
           "rank": 16,
           "team": "Northeastern",
-          "record": "7-3-0",
-          "pts": "241",
-          "last_poll": "13",
-          "trend": "-3",
-          "trend_dir": "down"
+          "record": "8-3-1",
+          "pts": "292",
+          "last_poll": "16",
+          "trend": "=",
+          "trend_dir": "same"
         },
         {
           "rank": 17,
           "team": "Merrimack",
-          "record": "7-4-2",
-          "pts": "207",
+          "record": "9-4-2",
+          "pts": "233",
           "last_poll": "17",
           "trend": "=",
           "trend_dir": "same"
         },
         {
           "rank": 18,
-          "team": "Colorado College",
-          "record": "7-6-1",
-          "pts": "194",
-          "last_poll": "12",
-          "trend": "-6",
-          "trend_dir": "down"
+          "team": "Omaha",
+          "record": "8-5-1",
+          "pts": "100",
+          "last_poll": "NR",
+          "trend": "NEW",
+          "trend_dir": "new"
         },
         {
           "rank": 19,
-          "team": "Vermont",
-          "record": "7-4-2",
-          "pts": "101",
+          "team": "Minnesota",
+          "record": "7-4-3",
+          "pts": "86",
           "last_poll": "NR",
           "trend": "NEW",
           "trend_dir": "new"
         },
         {
           "rank": 20,
-          "team": "Boston College",
-          "record": "6-5-2",
-          "pts": "57",
-          "last_poll": "NR",
-          "trend": "NEW",
-          "trend_dir": "new"
+          "team": "Vermont",
+          "record": "8-5-2",
+          "pts": "71",
+          "last_poll": "19",
+          "trend": "-1",
+          "trend_dir": "down"
         }
       ],
-      "last_scan": "2026-11-30T02:53:53+00:00",
-      "last_updated": "2026-11-26T04:49:06+00:00",
-      "updated_at": "2026-11-30T02:53:53+00:00"
+      "last_scan": "2026-11-30T22:21:54+00:00",
+      "last_updated": "2026-11-30T22:21:54+00:00",
+      "updated_at": "2026-11-30T22:21:54+00:00"
     },
     "wbball": {
       "status": "ok",
@@ -880,9 +880,9 @@
           "ovr": "3-6"
         }
       ],
-      "last_scan": "2026-11-30T02:53:53+00:00",
+      "last_scan": "2026-11-30T22:21:54+00:00",
       "last_updated": "2026-11-30T01:16:37+00:00",
-      "updated_at": "2026-11-30T02:53:53+00:00"
+      "updated_at": "2026-11-30T22:21:54+00:00"
     },
     "mbball": {
       "status": "ok",
@@ -947,9 +947,9 @@
           "ovr": "3-8"
         }
       ],
-      "last_scan": "2026-11-30T02:53:53+00:00",
+      "last_scan": "2026-11-30T22:21:54+00:00",
       "last_updated": "2026-11-30T02:53:53+00:00",
-      "updated_at": "2026-11-30T02:53:53+00:00"
+      "updated_at": "2026-11-30T22:21:54+00:00"
     },
     "softball": {
       "id": "softball",
@@ -1008,9 +1008,9 @@
           "ovr": "0-0"
         }
       ],
-      "last_scan": "2026-11-30T02:53:53+00:00",
+      "last_scan": "2026-11-30T22:21:54+00:00",
       "last_updated": "2026-11-26T04:49:06+00:00",
-      "updated_at": "2026-11-30T02:53:53+00:00"
+      "updated_at": "2026-11-30T22:21:54+00:00"
     }
   }
 }

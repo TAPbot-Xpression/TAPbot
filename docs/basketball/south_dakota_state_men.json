@@ -2,9 +2,9 @@
   "team": "South Dakota State",
   "slug": "south_dakota_state_men",
   "gender": "men",
-  "last_scan": "2026-11-30T04:32:15.596868+00:00",
-  "last_updated": "2026-11-30T04:32:15.596868+00:00",
-  "generated_at": "2026-11-30T04:32:15.596868+00:00",
+  "last_scan": "2026-11-30T22:19:12.252543+00:00",
+  "last_updated": "2026-11-30T22:19:12.252543+00:00",
+  "generated_at": "2026-11-30T22:19:12.252543+00:00",
   "team_stats_status": "ok",
   "team_stats_missing": [],
   "team_stats": {
@@ -26,7 +26,7 @@
     "stl_per_game": "6.3",
     "blk_per_game": "2.4"
   },
-  "conference_team_stats_status": "selector_not_found",
+  "conference_team_stats_status": "no_games",
   "conference_team_stats_missing": [
     "ppg",
     "opp_ppg",
@@ -443,33 +443,6 @@
       "stl_avg": "0.2",
       "blk": "3",
       "blk_avg": "0.6"
-    },
-    {
-      "number": "42",
-      "name": "Jesse Van Kalsbeek",
-      "position": "F",
-      "year": "JR",
-      "gp": "1",
-      "gs": "0",
-      "min": "0",
-      "min_avg": "0.0",
-      "pts": "0",
-      "avg": "0.0",
-      "fg_pct": ".000",
-      "three_pt_pct": ".000",
-      "ft_pct": ".000",
-      "off_reb": "0",
-      "def_reb": "0",
-      "tot_reb": "0",
-      "reb_avg": "0.0",
-      "ast": "0",
-      "ast_avg": "0.0",
-      "to": "0",
-      "to_avg": "0.0",
-      "stl": "0",
-      "stl_avg": "0.0",
-      "blk": "0",
-      "blk_avg": "0.0"
     }
   ]
 }
