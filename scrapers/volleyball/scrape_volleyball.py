@@ -211,7 +211,6 @@ def is_valid_player_candidate(name: str) -> bool:
 # ── Non-Conference Placeholder ───────────────────────────────────────────────
 def load_non_conf_config() -> List[Dict[str, Any]]:
     if not NON_CONF_CONFIG_PATH.exists():
-        logger.info(f"{NON_CONF_CONFIG_PATH.name} not found - skipping non-conference slot")
         return []
     try:
         cfg = json.loads(NON_CONF_CONFIG_PATH.read_text(encoding="utf-8"))
@@ -222,7 +221,6 @@ def load_non_conf_config() -> List[Dict[str, Any]]:
                     info = cfg[key]
                     break
         if not info or not info.get("stats_url"):
-            logger.info("Non-conf volleyball slot has no stats_url - skipping")
             return []
         style = str(info.get("style") or "new").strip().lower()
         if style not in ("new", "old"):
@@ -311,7 +309,7 @@ def write_team_json(slug: str, team_data: Dict[str, Any]) -> Dict[str, Any]:
         team_data["last_updated"] = existing.get("last_updated") or existing.get("generated_at") or now
         team_data["generated_at"] = team_data["last_updated"]
         _write(slug, team_data)
-        logger.info(f"[{name}] Stats unchanged - updated last_scan ({now[:16]})")
+        logger.info(f"[{name}] Stats unchanged — updated last_scan ({now[:16]})")
         return team_data
 
     team_data["last_updated"] = now
@@ -552,7 +550,7 @@ def parse_team_stats_from_rows(soup: BeautifulSoup, found: Dict[str, str]) -> Di
             cells = [c.get_text(" ", strip=True) for c in row.find_all(["td", "th"])]
             if len(cells) < 2:
                 continue
-            
+
             # First cell label (handles spans inside td)
             first_c = row.find(["td", "th"])
             full_label = first_c.get_text(" ", strip=True).lower() if first_c else cells[0].strip().lower()
@@ -734,7 +732,7 @@ def build_and_write(team_cfg: Dict[str, Any], site_style: str, player_map: Dict[
     }
     with_defense = sum(1 for p in merged if p["dig"] != "0" or p["blk"] != "0.00")
     logger.info(f"[{label}] {len(merged)} players ({with_defense} with defensive stats), "
-                f"team stats: {sum(1 for v in final_ts.values() if v != '-')}/{len(TEAM_STAT_KEYS)}")
+                f"team stats found: {sum(1 for v in final_ts.values() if v != '-')}/{len(TEAM_STAT_KEYS)}")
     return write_team_json(slug, team_data)
 
 # ── NEW STYLE Pipeline (Sidearm Nuxt/Vue) ────────────────────────────────────
@@ -895,7 +893,7 @@ async def run_scraper(only: Optional[List[str]], debug: bool) -> None:
         wanted = [o.strip().lower() for o in only if o.strip()]
         teams = [t for t in teams if any(w in t["name"].lower() or w in t["slug"].lower() for w in wanted)]
 
-    logger.info(f"=== Scraping {len(teams)} volleyball team(s) -> {OUT_DIR} ===")
+    logger.info(f"=== Starting Scraping for {len(teams)} Volleyball Team(s) (Gender: women) -> {OUT_DIR} ===")
     start = time.time()
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=True, args=["--disable-blink-features=AutomationControlled"])
@@ -909,7 +907,7 @@ async def run_scraper(only: Optional[List[str]], debug: bool) -> None:
     # Write overall status file for volleyball
     write_run_status("volleyball", before_snapshot)
 
-    logger.info(f"Finished volleyball scraping in {time.time() - start:.1f}s")
+    logger.info(f"Finished in {time.time() - start:.1f}s")
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Summit League Volleyball Stats Scraper")
