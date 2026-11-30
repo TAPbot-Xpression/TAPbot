@@ -32,11 +32,7 @@ Optimizations & safeguards applied:
      Use --force-write to bypass.
   8. Total-failure guard: if no feed could be fetched, the file is not touched and the script
      exits 1, so a full outage is never shown as a fresh scan.
-
-Usage:
-  python scrapers/standings/scrape_standings.py
-  python scrapers/standings/scrape_standings.py --out docs/standings/data.json
-  python scrapers/standings/scrape_standings.py --force-write
+  9. Clean, standardized logging aligning with the collegiate hockey scraper layout.
 """
 
 from __future__ import annotations
@@ -49,6 +45,7 @@ import logging
 import os
 import re
 import sys
+import time
 import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -68,7 +65,6 @@ CONCURRENCY_LIMIT = 4
 
 # When the data is unchanged, only re-write the file (to advance last_scan) if the stored
 # last_scan is at least this many hours old. 0 = always write.
-# Higher = fewer commits/deploys, but the displayed "last scan" can lag the real scan by up to this long.
 SCAN_WRITE_INTERVAL_HOURS = 6
 
 UA = (
@@ -651,6 +647,7 @@ async def process_feed(
     feed_id = feed["id"]
     feed_type = feed.get("type", "standings")
     url = feed["url"]
+    feed_name = feed["name"]
 
     # 1. Try static HTTP fast path (avoids browser page allocation if HTML is pre-rendered)
     if feed_type != "poll":
@@ -658,14 +655,14 @@ async def process_feed(
         if static_html:
             try:
                 data = parse_standings_table(static_html, feed)
-                logger.info(f"  ✓ [{feed['name']}] Parsed via static HTTP fast-path ({len(data['rows'])} rows)")
+                logger.info(f"[{feed_name}] Parsed {len(data['rows'])} rows via static HTTP fast-path")
                 return feed_id, {"status": "ok", **data}
             except Exception:
                 pass
 
     # 2. Dynamic Playwright rendering path (with concurrency semaphore)
     async with semaphore:
-        logger.info(f"Fetching [{feed['name']}] via browser -> {url}...")
+        logger.info(f"Processing {feed_name} (browser)...")
         try:
             html = await fetch_rendered_html(context, feed)
             if feed_type == "poll":
@@ -674,10 +671,10 @@ async def process_feed(
                 data = parse_standings_table(html, feed)
 
             pts_note = f" (with {feed['point_col'].upper()})" if feed.get("point_col") else ""
-            logger.info(f"  ✓ [{feed['name']}] Parsed {len(data['rows'])} rows{pts_note}.")
+            logger.info(f"[{feed_name}] Parsed {len(data['rows'])} rows{pts_note}")
             return feed_id, {"status": "ok", **data}
         except Exception as exc:
-            logger.error(f"  ✗ Error [{feed_id}]: {exc}")
+            logger.error(f"[{feed_name}] Error scraping feed: {exc}")
             return feed_id, {
                 "id": feed_id,
                 "name": feed["name"],
@@ -760,6 +757,9 @@ async def run_scraper(out_path: Path, force_write: bool = False) -> int:
 
     semaphore = asyncio.Semaphore(CONCURRENCY_LIMIT)
 
+    logger.info(f"=== Starting Scraping for {len(FEEDS_CONFIG)} Standings & Poll Feed(s) -> {out_path.parent} ===")
+    start_time = time.time()
+
     async with async_playwright() as p:
         browser = await p.chromium.launch(
             headless=True,
@@ -786,6 +786,7 @@ async def run_scraper(out_path: Path, force_write: bool = False) -> int:
     now = now_iso()
     final_sports: Dict[str, Any] = {}
     feeds_ok = 0
+    feeds_updated = 0
 
     for feed in FEEDS_CONFIG:
         s_id = feed["id"]
@@ -796,12 +797,16 @@ async def run_scraper(out_path: Path, force_write: bool = False) -> int:
             feeds_ok += 1
             unchanged = bool(old.get("rows")) and _feed_content(old) == _feed_content(res)
             res["last_scan"] = now
-            res["last_updated"] = (_prev_last_updated(old) or now) if unchanged else now
+            if unchanged:
+                res["last_updated"] = _prev_last_updated(old) or now
+            else:
+                res["last_updated"] = now
+                feeds_updated += 1
             res["updated_at"] = now  # legacy alias of last_scan
             final_sports[s_id] = res
 
         elif old.get("rows"):
-            logger.warning(f"[{s_id}] Scrape failed — keeping previous data as stale.")
+            logger.warning(f"[{feed['name']}] Scrape failed — keeping previous data as stale")
             kept = {
                 **old,
                 "status": "stale",
@@ -823,7 +828,7 @@ async def run_scraper(out_path: Path, force_write: bool = False) -> int:
 
     # Guard: if nothing could be fetched, don't claim a fresh scan.
     if feeds_ok == 0:
-        logger.error("No feed was scraped successfully — leaving existing file untouched (timestamps not advanced).")
+        logger.error("No feed was scraped successfully — leaving existing file untouched (timestamps not advanced)")
         return 1
 
     # Top-level last_updated = most recent change across all feeds that have data.
@@ -844,14 +849,13 @@ async def run_scraper(out_path: Path, force_write: bool = False) -> int:
     content_same = bool(old_payload) and _strip_volatile(old_payload) == _strip_volatile(payload)
 
     # Throttle: nothing changed and the stored last_scan is recent -> skip the write (no commit, no deploy).
-    # A file without last_scan (pre-migration) is always rewritten once so the new fields appear.
     if content_same and not force_write and "last_scan" in old_payload:
         old_scan = old_payload.get("last_scan") or old_payload.get("generated_at")
         if _age_in_hours(old_scan) < SCAN_WRITE_INTERVAL_HOURS:
             logger.info(
-                f"No data change and last_scan is <{SCAN_WRITE_INTERVAL_HOURS}h old — skipping disk write "
-                f"(use --force-write to override)."
+                f"No data change and last_scan is <{SCAN_WRITE_INTERVAL_HOURS}h old — skipping disk write"
             )
+            logger.info(f"Finished in {time.time() - start_time:.1f}s")
             return 0
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -863,10 +867,11 @@ async def run_scraper(out_path: Path, force_write: bool = False) -> int:
     os.replace(tmp_path, out_path)
 
     if content_same:
-        logger.info(f"\n✓ No data change — advanced last_scan only ({now}). last_updated stays {top_last_updated}.")
+        logger.info(f"Stats unchanged — updated last_scan ({now[:16]})")
     else:
-        logger.info(f"\n✓ Data changed — wrote {len(final_sports)} feeds; last_scan and last_updated set ({now}).")
-    logger.info(f"  Output: {out_path}")
+        logger.info(f"Fresh stats found! Updated last_updated ({now[:16]}) across {feeds_updated} feed(s)")
+
+    logger.info(f"Finished in {time.time() - start_time:.1f}s")
     return 0
 
 
