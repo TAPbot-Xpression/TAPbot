@@ -1,14 +1,14 @@
 {
   "men": {
-    "name": "Bemidji State",
-    "style": "old",
-    "stats_url": "https://bsubeavers.com/sports/mens-ice-hockey/stats/2026-27",
-    "roster_url": "https://bsubeavers.com/sports/mens-ice-hockey/roster?print=true"
+    "name": "none",
+    "style": "",
+    "stats_url": "",
+    "roster_url": ""
   },
   "women": {
-    "name": "Holy Cross",
-    "style": "old",
-    "stats_url": "https://goholycross.com/sports/womens-ice-hockey/stats/",
-    "roster_url": "https://goholycross.com/sports/womens-ice-hockey/roster"
+    "name": "none",
+    "style": "",
+    "stats_url": "",
+    "roster_url": ""
   }
 }
