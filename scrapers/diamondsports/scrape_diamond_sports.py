@@ -281,15 +281,14 @@ _STYLE_TO_TYPE = {
 def load_non_conf_teams(sports: List[str]) -> List[Dict[str, Any]]:
     path = NON_CONF_CONFIG_PATH
     if not path.exists():
-        logger.info("No non_conf_config.json at %s — skipping non-conference teams.", path)
         return []
     try:
         cfg = json.loads(path.read_text(encoding="utf-8"))
     except Exception as e:
-        logger.warning("Could not read %s: %s", path, e)
+        logger.warning(f"Could not read {path}: {e}")
         return []
     if not isinstance(cfg, dict):
-        logger.warning("%s must be a JSON object keyed by sport.", path)
+        logger.warning(f"{path} must be a JSON object keyed by sport.")
         return []
 
     teams: List[Dict[str, Any]] = []
@@ -300,7 +299,7 @@ def load_non_conf_teams(sports: List[str]) -> List[Dict[str, Any]]:
         style = str(info.get("style") or "new").strip().lower()
         ttype = _STYLE_TO_TYPE.get(style)
         if not ttype:
-            logger.warning("Non-conf %s: unknown style '%s' — using 'new'.", sport, style)
+            logger.warning(f"Non-conf {sport}: unknown style '{style}' — using 'new'.")
             ttype = "sidearm"
         roster_url = str(info.get("roster_url") or "").strip()
         team: Dict[str, Any] = {
@@ -316,7 +315,7 @@ def load_non_conf_teams(sports: List[str]) -> List[Dict[str, Any]]:
         if fb:
             team["fallback_stats_url"] = fb
         teams.append(team)
-        logger.info("Loaded non-conference %s opponent: %s", sport, team["name"])
+        logger.info(f"Loaded non-conf diamond sports opponent: {team['name']}")
     return teams
 
 
@@ -1118,7 +1117,7 @@ def extract_stats(stats_html: str, roster_html: str, school_meta: Dict[str, Any]
     _DEFAULT_PITCH_POS = "P" if sport == "softball" else "RHP"
 
     roster_by_num, roster_list = parse_roster_page(roster_html)
-    logger.info("  [%s %s] Parsed %d roster records (%d mapped with jersey #s)", school_meta["name"], sport, len(roster_list), len(roster_by_num))
+    logger.debug("[%s] parsed %d roster records (%d mapped with jersey #s)", school_meta["name"], len(roster_list), len(roster_by_num))
 
     soup = BeautifulSoup(stats_html, "html.parser")
     style = school_meta.get("type", "sidearm")
@@ -1143,7 +1142,7 @@ def extract_stats(stats_html: str, roster_html: str, school_meta: Dict[str, Any]
     res = None
     for i, attempt in enumerate(attempts):
         if i > 0:
-            logger.info("  [%s %s] Primary parser found nothing — trying fallback parser #%d...", school_meta["name"], sport, i)
+            logger.debug("[%s] Primary parser found nothing — trying fallback parser #%d...", school_meta["name"], i)
         res = attempt()
         if _has_rows(res):
             break
@@ -1191,7 +1190,6 @@ async def fetch_page_html(context: BrowserContext, url: str) -> Optional[str]:
     page: Optional[Page] = None
     try:
         page = await context.new_page()
-        logger.info("Navigating to %s", url)
         await page.goto(url, wait_until="domcontentloaded", timeout=45000)
         try:
             await page.wait_for_selector("script#__NUXT_DATA__, table, .sidearm-roster-player", state="attached", timeout=12000)
@@ -1199,7 +1197,7 @@ async def fetch_page_html(context: BrowserContext, url: str) -> Optional[str]:
             await page.wait_for_timeout(1000)
         return await page.content()
     except Exception as e:
-        logger.error("Failed to fetch %s: %s", url, e)
+        logger.debug(f"Failed to fetch {url}: {e}")
         return None
     finally:
         if page:
@@ -1289,14 +1287,14 @@ def save_team_json_safely(out_path: str, stats_payload: Dict[str, Any]) -> bool:
     has_new = bool(stats_payload.get("hitting") or stats_payload.get("pitching") or stats_payload.get("players"))
     has_old = bool(existing.get("hitting") or existing.get("pitching") or existing.get("players"))
     same_source = existing.get("source") == stats_payload.get("source")
+    team_name = stats_payload.get("team", os.path.basename(out_path))
 
     is_non_conf = str(stats_payload.get("team_id", "")).startswith("non_conf_")
     same_team = (existing.get("team_id") == stats_payload.get("team_id")) and (not is_non_conf or same_source)
 
     # 1. Empty scrape safeguard
     if not has_new and has_old and same_team:
-        logger.warning("  ⚠ [%s] New scrape found 0 players — keeping existing %s",
-                       stats_payload.get("team"), os.path.basename(out_path))
+        logger.warning(f"[{team_name}] New scrape found 0 players — keeping existing {os.path.basename(out_path)}")
         return False
 
     now = now_iso()
@@ -1314,8 +1312,7 @@ def save_team_json_safely(out_path: str, stats_payload: Dict[str, Any]) -> bool:
 
             with open(out_path, "w", encoding="utf-8") as f:
                 json.dump(stats_payload, f, indent=2)
-            logger.info("  [Stats unchanged] %s — updated last_scan (%s)",
-                        os.path.basename(out_path), now[:16])
+            logger.info(f"[{team_name}] Stats unchanged — updated last_scan ({now[:16]})")
             return True
 
     # Stats CHANGED: Update both timestamps
@@ -1324,8 +1321,7 @@ def save_team_json_safely(out_path: str, stats_payload: Dict[str, Any]) -> bool:
 
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(stats_payload, f, indent=2)
-    logger.info("  [Fresh stats found] %s — updated last_updated (%s)",
-                os.path.basename(out_path), now[:16])
+    logger.info(f"[{team_name}] Fresh stats found! Updated last_updated ({now[:16]})")
     return True
 
 def write_empty_non_conf(docs_dir: str, sport: str, year: str) -> None:
@@ -1365,7 +1361,7 @@ def write_empty_non_conf(docs_dir: str, sport: str, year: str) -> None:
     }
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)
-    logger.info("Non-Conf (%s) slot is empty - wrote placeholder %s", sport, out_file)
+    logger.info(f"Non-Conf ({sport}) slot is empty - wrote placeholder {out_file}")
 
 
 # ── Concurrent Team Scraper ────────────────────────────────────────────────────
@@ -1402,29 +1398,31 @@ async def scrape_single_school(
     allow_year_fallback: bool = True
 ) -> Tuple[str, bool]:
     async with semaphore:
-        logger.info("Processing %s: %s (season %s)...", school["sport"].title(), school["name"], year)
+        style_desc = f"{school.get('type', 'sidearm')} style"
+        logger.info(f"Processing {school['name']} ({school['sport'].title()}, {style_desc})...")
 
         try:
             payload = await _fetch_and_extract(context, school, year)
 
             # Fall back one season if this year's pages have no stats yet.
-            # Skipped when --year was explicitly given, or when the URL has no {year} placeholder.
             if (payload["status"] == "empty" and allow_year_fallback
                     and year.isdigit() and "{year}" in school["stats_url"]):
                 prev = str(int(year) - 1)
-                logger.warning("  [%s %s] No %s stats yet - trying %s fallback...", school["name"], school["sport"], year, prev)
+                logger.warning(f"[{school['name']}] No {year} stats yet - trying {prev} fallback...")
                 prev_payload = await _fetch_and_extract(context, school, prev)
                 if prev_payload["status"] == "ok":
                     payload = prev_payload
 
             out_path = os.path.join(docs_dir, school["out_file"])
+            total_players = len(payload.get("players", []))
+            batters_count = len(payload.get("hitting", []))
+            pitchers_count = len(payload.get("pitching", []))
+            logger.info(f"[{school['name']}] {total_players} players ({batters_count} batters, {pitchers_count} pitchers)")
+
             written = save_team_json_safely(out_path, payload)
-            if written:
-                logger.info("  ✓ Saved %d batters and %d pitchers -> %s",
-                            len(payload["hitting"]), len(payload["pitching"]), school["out_file"])
             return school["id"], written
         except Exception as e:
-            logger.exception("  ✗ Error processing %s: %s", school["name"], e)
+            logger.error(f"[{school['name']}] Error processing: {e}")
             return school["id"], False
 
 
@@ -1457,8 +1455,8 @@ async def run(args: argparse.Namespace) -> None:
             if t["id"] == key or t["id"].replace("_baseball", "").replace("_softball", "") == key
         ]
 
-    logger.info("=== Summit League Diamond Sports Scraper [%d team(s), sport: %s, season: %s] -> %s ===",
-                len(schools_to_scrape), args.sport, year, docs_dir)
+    logger.info(f"=== Starting Scraping for {len(schools_to_scrape)} Diamond Sports Team(s) (Sport: {args.sport}) -> {docs_dir} ===")
+    start_time = time.time()
 
     semaphore = asyncio.Semaphore(CONCURRENCY_LIMIT)
 
@@ -1491,12 +1489,14 @@ async def run(args: argparse.Namespace) -> None:
 
         for res in results:
             if isinstance(res, Exception):
-                logger.error("Scrape subtask raised exception: %r", res)
+                logger.error(f"Scrape subtask raised exception: {res!r}")
 
         await browser.close()
 
     # Write overall status file for diamond sports
     write_run_status(docs_dir, before_snapshot)
+
+    logger.info(f"Finished in {time.time() - start_time:.1f}s")
 
 
 def main() -> None:
