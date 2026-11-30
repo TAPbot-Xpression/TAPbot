@@ -33,18 +33,6 @@ Also writes `docs/basketball/last_scan.json` tracking run status and latest data
       "last_updated": "2026-11-27T03:20:41+00:00",
       "teams_updated": ["st_thomas_men", "omaha_women"]
     }
-
-Optimizations & safeguards applied:
-  1. Full async concurrency across teams via asyncio.Semaphore(5) + asyncio.gather.
-  2. Concurrent stats and roster page fetching per team via asyncio.gather.
-  3. Playwright resource routing (aborts image, media, and font downloads).
-  4. Explicit selector-based waits replacing sluggish networkidle timeouts.
-  5. Dual timestamps (last_scan advances every run; last_updated only changes when stats change).
-  6. Global run status file (last_scan.json) with last_updated key matching elsewhere.
-  7. Empty-scrape & partial-failure safeguards: keeps existing player and team stats.
-  8. Dedicated multi-tab interaction for Old Style teams:
-     - Overall tab (#individual-overall) -> Season Totals (PTS, OFF REB, DEF REB, TOT REB, AST, TO, STL, BLK, MIN, etc.)
-     - Averages tab (#individual-averages) -> Per-Game Averages (AVG, MIN/G, REB/G, AST/G, TO/G, STL/G, BLK/G)
 """
 
 from __future__ import annotations
@@ -371,51 +359,6 @@ async def fetch_page_html(context: BrowserContext, url: str) -> Optional[str]:
     except Exception as e:
         logger.debug(f"Failed to fetch {url}: {e}")
         return None
-    finally:
-        if page:
-            await page.close()
-
-async def fetch_old_style_dual_html(context: BrowserContext, url: str) -> Tuple[Optional[str], Optional[str]]:
-    """
-    For Sidearm Old Style jQuery UI tabs:
-      1. Clicks 'Overall' tab (#individual-overall) and grabs HTML for Season Totals.
-      2. Clicks 'Averages' tab (#individual-averages) and grabs HTML for Per-Game Averages.
-    """
-    page: Optional[Page] = None
-    overall_html: Optional[str] = None
-    averages_html: Optional[str] = None
-    try:
-        page = await context.new_page()
-        await page.goto(url, wait_until="domcontentloaded", timeout=25000)
-        try:
-            await page.wait_for_selector("table, ul.ui-tabs-nav", state="attached", timeout=6000)
-        except Exception:
-            pass
-
-        # 1. Activate Overall Tab
-        try:
-            overall_tab = page.locator("a[href='#individual-overall'], li[aria-controls='individual-overall'] a").first
-            if await overall_tab.count() > 0:
-                await overall_tab.click(timeout=3000)
-                await page.wait_for_timeout(400)
-        except Exception:
-            pass
-        overall_html = await page.content()
-
-        # 2. Activate Averages Tab
-        try:
-            avg_tab = page.locator("a[href='#individual-averages'], li[aria-controls='individual-averages'] a").first
-            if await avg_tab.count() > 0:
-                await avg_tab.click(timeout=3000)
-                await page.wait_for_timeout(400)
-                averages_html = await page.content()
-        except Exception:
-            pass
-
-        return overall_html, averages_html
-    except Exception as e:
-        logger.debug(f"Failed to fetch old style tabs from {url}: {e}")
-        return overall_html, averages_html
     finally:
         if page:
             await page.close()
@@ -1270,210 +1213,200 @@ def build_table_header_grid(thead: BeautifulSoup) -> Dict[int, str]:
 
     return col_headers
 
-def parse_old_style_html_table(soup: BeautifulSoup, averages_soup: Optional[BeautifulSoup] = None) -> List[Dict[str, Any]]:
+def parse_old_style_html_table(soup: BeautifulSoup) -> List[Dict[str, Any]]:
     """
-    Parses Sidearm Old Style jQuery UI tables:
-      - Primary pass: Overall Totals tab (#individual-overall)
-      - Secondary pass: Averages tab (#individual-averages) to cleanly overlay per-game rates.
+    Parses Sidearm Old Style jQuery UI tables (e.g. North Dakota, South Dakota, Oral Roberts).
+    Scans candidate player tables without skipping valid DOM structures.
+    Uses data-label attributes and cell positions directly.
     """
     players_by_key: Dict[str, Dict[str, Any]] = {}
     player_order: List[str] = []
 
-    def _extract_from_soup(target_soup: BeautifulSoup, is_averages_pass: bool = False):
-        candidate_tables = []
-        target_id = "individual-averages" if is_averages_pass else "individual-overall"
-        primary_section = target_soup.find(["section", "div"], id=target_id)
-        if primary_section:
-            candidate_tables = primary_section.find_all("table")
-        if not candidate_tables:
-            candidate_tables = target_soup.find_all("table")
+    candidate_tables = []
+    # 1. Look for tables inside overall / individual sections
+    primary_sections = soup.find_all(["section", "div"], id=re.compile(r"individual-overall|season-stats|overall-stats|individual", re.I))
+    for sec in primary_sections:
+        for t in sec.find_all("table"):
+            if t not in candidate_tables:
+                candidate_tables.append(t)
+    # 2. Fall back to all tables on page
+    if not candidate_tables:
+        candidate_tables = soup.find_all("table")
 
-        for table in candidate_tables:
-            parent_tags = [p for p in table.parents if p.name in ["div", "section"]]
-            parent_ids = " ".join(p.get("id", "") for p in parent_tags).lower()
-            parent_classes = " ".join(" ".join(p.get("class", [])) for p in parent_tags).lower()
+    for table in candidate_tables:
+        parent_tags = [p for p in table.parents if p.name in ["div", "section"]]
+        parent_ids = " ".join(p.get("id", "") for p in parent_tags).lower()
 
-            if any(bad in parent_ids for bad in ["game-comparison", "game-by-game", "game-highs"]):
-                continue
-            if any(bad in parent_classes for bad in ["game-comparison", "game-by-game"]):
-                continue
+        # Skip game-by-game logs and game comparison tables
+        if any(bad in parent_ids for bad in ["game-comparison", "game-by-game", "game-highs"]):
+            continue
 
-            caption = table.find("caption")
-            if caption and any(bad in caption.get_text().lower() for bad in ["comparison", "game by game", "highs"]):
-                continue
+        caption = table.find("caption")
+        if caption and any(bad in caption.get_text().lower() for bad in ["comparison", "game by game", "highs"]):
+            continue
 
-            thead = table.find("thead")
-            if thead:
-                th_texts = [th.get_text().strip().upper() for th in thead.find_all(["th", "td"])]
-                if any(bad in th_texts for bad in ["OPPONENT", "DATE", "RESULT", "SCORE", "MAR"]):
-                    continue
-
-            tbody = table.find("tbody")
-            rows = tbody.find_all("tr") if tbody else table.find_all("tr")
-            if not rows:
+        thead = table.find("thead")
+        if thead:
+            th_texts = [th.get_text().strip().upper() for th in thead.find_all(["th", "td"])]
+            if any(bad in th_texts for bad in ["OPPONENT", "DATE", "RESULT", "SCORE", "MAR"]):
                 continue
 
-            header_map: Dict[int, str] = {}
-            if thead:
-                header_map = build_table_header_grid(thead)
+        tbody = table.find("tbody")
+        rows = tbody.find_all("tr") if tbody else table.find_all("tr")
+        if not rows:
+            continue
 
-            for row in rows:
-                if row.find("th") and not row.find("td"):
-                    continue
-                if "footer_row" in row.get("class", []):
-                    continue
+        header_map: Dict[int, str] = {}
+        if thead:
+            header_map = build_table_header_grid(thead)
 
-                cells = row.find_all(["td", "th"])
-                if len(cells) < 4:
-                    continue
+        for row in rows:
+            if row.find("th") and not row.find("td"):
+                continue
+            if "footer_row" in row.get("class", []):
+                continue
 
-                cell_texts = [c.get_text(strip=True) for c in cells]
+            cells = row.find_all(["td", "th"])
+            if len(cells) < 4:
+                continue
 
-                label_map: Dict[str, str] = {}
-                for idx, cell in enumerate(cells):
-                    raw_lbl = cell.get("data-label", "").strip()
-                    if not raw_lbl and idx in header_map:
-                        raw_lbl = header_map[idx]
-                    if raw_lbl:
-                        lbl_clean = re.sub(r"\s+", " ", raw_lbl).strip().upper()
-                        if lbl_clean not in label_map:
-                            label_map[lbl_clean] = cell.get_text(strip=True)
+            cell_texts = [c.get_text(strip=True) for c in cells]
 
-                raw_name = ""
-                name_a = row.find("a", href=re.compile(r"roster", re.I)) or row.find("a", attrs={"data-player-id": True})
-                if name_a:
-                    raw_name = name_a.get_text(separator=" ", strip=True)
-                else:
-                    for k in ("PLAYER", "NAME", "FULL NAME", "PLAYER NAME"):
-                        if k in label_map:
-                            raw_name = label_map[k]
-                            break
-                if not raw_name and len(cell_texts) > 1:
-                    raw_name = cell_texts[1]
+            # Direct mapping from data-label attributes and header grid
+            label_map: Dict[str, str] = {}
+            for idx, cell in enumerate(cells):
+                raw_lbl = cell.get("data-label", "").strip()
+                if not raw_lbl and idx in header_map:
+                    raw_lbl = header_map[idx]
+                if raw_lbl:
+                    lbl_clean = re.sub(r"\s+", " ", raw_lbl).strip().upper()
+                    if lbl_clean not in label_map:
+                        label_map[lbl_clean] = cell.get_text(strip=True)
 
-                c_name = clean_name(raw_name)
-                if not is_valid_player_name(c_name):
-                    continue
+            raw_name = ""
+            name_a = row.find("a", href=re.compile(r"roster", re.I)) or row.find("a", attrs={"data-player-id": True})
+            if name_a:
+                raw_name = name_a.get_text(separator=" ", strip=True)
+            else:
+                for k in ("PLAYER", "NAME", "FULL NAME", "PLAYER NAME"):
+                    if k in label_map:
+                        raw_name = label_map[k]
+                        break
+            if not raw_name and len(cell_texts) > 1:
+                raw_name = cell_texts[1]
 
-                if c_name.lower() in ("team", "tm", "tm team", "team tm", "#tm team"):
-                    continue
+            c_name = clean_name(raw_name)
+            if not is_valid_player_name(c_name):
+                continue
 
-                raw_num = ""
-                jersey_el = row.find(class_=re.compile(r"jersey|number", re.I)) or row.find("td", class_=re.compile(r"hide-on-medium-down", re.I))
-                if jersey_el and re.match(r"^\d{1,2}$", jersey_el.get_text(strip=True)):
-                    raw_num = jersey_el.get_text(strip=True)
-                elif cell_texts[0].isdigit() or cell_texts[0] in ("00", "0"):
-                    raw_num = cell_texts[0]
-                c_num = clean_number(raw_num)
+            if c_name.lower() in ("team", "tm", "tm team", "team tm", "#tm team"):
+                continue
 
-                def _clean_val(v: str) -> str:
-                    if not v:
-                        return ""
-                    v_clean = v.strip().replace(",", "")
-                    if "view bio" in v_clean.lower() or v_clean.lower() == "null":
-                        return ""
-                    return v_clean
+            raw_num = ""
+            jersey_el = row.find(class_=re.compile(r"jersey|number", re.I)) or row.find("td", class_=re.compile(r"hide-on-medium-down", re.I))
+            if jersey_el and re.match(r"^\d{1,2}$", jersey_el.get_text(strip=True)):
+                raw_num = jersey_el.get_text(strip=True)
+            elif cell_texts[0].isdigit() or cell_texts[0] in ("00", "0"):
+                raw_num = cell_texts[0]
+            c_num = clean_number(raw_num)
 
-                def lookup(keys: List[str]) -> str:
-                    for key in keys:
-                        k_upper = key.upper()
-                        if k_upper in label_map:
-                            val = _clean_val(label_map[k_upper])
+            def _clean_val(v: str) -> str:
+                if not v:
+                    return ""
+                v_clean = v.strip().replace(",", "")
+                if "view bio" in v_clean.lower() or v_clean.lower() == "null":
+                    return ""
+                return v_clean
+
+            def lookup(keys: List[str]) -> str:
+                for key in keys:
+                    k_upper = key.upper()
+                    if k_upper in label_map:
+                        val = _clean_val(label_map[k_upper])
+                        if val:
+                            return val
+                for key in keys:
+                    k_upper = key.upper()
+                    pattern = rf"\b{re.escape(k_upper)}\b"
+                    for l_key, l_val in label_map.items():
+                        if re.search(pattern, l_key):
+                            val = _clean_val(l_val)
                             if val:
                                 return val
-                    for key in keys:
-                        k_upper = key.upper()
-                        pattern = rf"\b{re.escape(k_upper)}\b"
-                        for l_key, l_val in label_map.items():
-                            if re.search(pattern, l_key):
-                                val = _clean_val(l_val)
-                                if val:
-                                    return val
-                    return ""
+                return ""
 
-                s_gp      = lookup(["GP", "GAMES", "GP-GS", "GP/GS"])
-                s_gs      = lookup(["GS", "STARTS"])
-                s_min     = lookup(["TOTAL MIN", "MINUTES TOTAL", "MINUTES", "MIN"])
-                s_min_avg = lookup(["MIN/G", "MIN/GAME", "MPG", "AVG MIN", "MINUTES AVG", "MIN AVG"])
+            s_gp      = lookup(["GP", "GAMES", "GP-GS", "GP/GS"])
+            s_gs      = lookup(["GS", "STARTS"])
+            s_min     = lookup(["TOTAL MIN", "MINUTES TOTAL", "MINUTES", "MIN"])
+            s_min_avg = lookup(["MIN/G", "MIN/GAME", "MPG", "AVG MIN", "MINUTES AVG", "MIN AVG"])
 
-                s_pts     = lookup(["TOTAL POINTS", "POINTS TOTAL", "PTS", "POINTS", "TP"])
-                s_avg     = lookup(["PTS/G", "PPG", "PTS_AVG", "POINTS/G", "SCORING AVG", "AVG", "PTS/SET", "PTS/GAME"])
+            s_pts     = lookup(["TOTAL POINTS", "POINTS TOTAL", "PTS", "POINTS", "TP"])
+            s_avg     = lookup(["PTS/G", "PPG", "PTS_AVG", "POINTS/G", "SCORING AVG", "AVG", "PTS/SET", "PTS/GAME"])
 
-                s_fg      = lookup(["FG%", "FG PCT", "FIELD GOAL PCT"])
-                s_3pt     = lookup(["3PT%", "3FG PCT", "3P%", "3FG%", "3PT PCT", "3P PCT"])
-                s_ft      = lookup(["FT%", "FT PCT", "FTPCT", "FREE THROW PCT"])
+            s_fg      = lookup(["FG%", "FG PCT", "FIELD GOAL PCT"])
+            s_3pt     = lookup(["3PT%", "3FG PCT", "3P%", "3FG%", "3PT PCT", "3P PCT"])
+            s_ft      = lookup(["FT%", "FT PCT", "FTPCT", "FREE THROW PCT"])
 
-                s_off_reb = lookup(["OFF REB", "REBOUNDS OFF", "OREB", "O-REB", "OFF", "OFFENSIVE", "OFFENSE"])
-                s_def_reb = lookup(["DEF REB", "REBOUNDS DEF", "DREB", "D-REB", "DEF", "DEFENSIVE", "DEFENSE"])
-                s_tot_reb = lookup(["REBOUNDS TOT", "TOTAL REBOUNDS", "TOT REB", "REBOUNDS TOTAL", "TOTAL", "TOT", "TREB", "T-REB", "REB"])
-                s_reb_avg = lookup(["REB/G", "REBOUNDS AVG", "RPG", "REB_AVG", "REBOUNDS/G", "REBOUNDS PER GAME", "REB AVG", "REB/GAME"])
+            # Rebounds
+            s_off_reb = lookup(["OFF REB", "REBOUNDS OFF", "OREB", "O-REB", "OFF", "OFFENSIVE", "OFFENSE"])
+            s_def_reb = lookup(["DEF REB", "REBOUNDS DEF", "DREB", "D-REB", "DEF", "DEFENSIVE", "DEFENSE"])
+            s_tot_reb = lookup(["REBOUNDS TOT", "TOTAL REBOUNDS", "TOT REB", "REBOUNDS TOTAL", "TOTAL", "TOT", "TREB", "T-REB", "REB"])
+            s_reb_avg = lookup(["REB/G", "REBOUNDS AVG", "RPG", "REB_AVG", "REBOUNDS/G", "REBOUNDS PER GAME", "REB AVG", "REB/GAME"])
 
-                s_ast     = lookup(["TOTAL AST", "ASSISTS TOTAL", "AST", "ASSISTS", "ASST", "A"])
-                s_ast_avg = lookup(["AST/G", "APG", "AST_AVG", "ASSISTS/G", "AST/GAME"])
+            # Counting Stats & Averages
+            s_ast     = lookup(["TOTAL AST", "ASSISTS TOTAL", "AST", "ASSISTS", "ASST", "A"])
+            s_ast_avg = lookup(["AST/G", "APG", "AST_AVG", "ASSISTS/G", "AST/GAME"])
 
-                s_to      = lookup(["TOTAL TO", "TURNOVERS TOTAL", "TO", "TURNOVERS", "T/O"])
-                s_to_avg  = lookup(["TO/G", "TOPG", "TO_AVG", "TURNOVERS/G", "TO/GAME"])
+            s_to      = lookup(["TOTAL TO", "TURNOVERS TOTAL", "TO", "TURNOVERS", "T/O"])
+            s_to_avg  = lookup(["TO/G", "TOPG", "TO_AVG", "TURNOVERS/G", "TO/GAME"])
 
-                s_stl     = lookup(["TOTAL STL", "STEALS TOTAL", "STL", "STEALS", "ST"])
-                s_stl_avg = lookup(["STL/G", "SPG", "STL_AVG", "STEALS/G", "STL/GAME"])
+            s_stl     = lookup(["TOTAL STL", "STEALS TOTAL", "STL", "STEALS", "ST"])
+            s_stl_avg = lookup(["STL/G", "SPG", "STL_AVG", "STEALS/G", "STL/GAME"])
 
-                s_blk     = lookup(["TOTAL BLK", "BLOCKS TOTAL", "BLK", "BLOCKS", "BK"])
-                s_blk_avg = lookup(["BLK/G", "BPG", "BLK_AVG", "BLOCKS/G", "BLK/GAME"])
+            s_blk     = lookup(["TOTAL BLK", "BLOCKS TOTAL", "BLK", "BLOCKS", "BK"])
+            s_blk_avg = lookup(["BLK/G", "BPG", "BLK_AVG", "BLOCKS/G", "BLK/GAME"])
 
-                key = c_name.lower()
-                if key not in players_by_key:
-                    player_order.append(key)
-                    players_by_key[key] = {
-                        "number": c_num,
-                        "name": c_name,
-                        "position": "",
-                        "year": "",
-                        "gp": s_gp,
-                        "gs": s_gs,
-                        "min": s_min,
-                        "min_avg": s_min_avg,
-                        "pts": s_pts,
-                        "avg": s_avg,
-                        "fg_pct": s_fg,
-                        "three_pt_pct": s_3pt,
-                        "ft_pct": s_ft,
-                        "off_reb": s_off_reb,
-                        "def_reb": s_def_reb,
-                        "tot_reb": s_tot_reb,
-                        "reb_avg": s_reb_avg,
-                        "ast": s_ast,
-                        "ast_avg": s_ast_avg,
-                        "to": s_to,
-                        "to_avg": s_to_avg,
-                        "stl": s_stl,
-                        "stl_avg": s_stl_avg,
-                        "blk": s_blk,
-                        "blk_avg": s_blk_avg,
-                    }
-                else:
-                    p = players_by_key[key]
-                    fields_to_update = [
-                        ("number", c_num), ("gp", s_gp), ("gs", s_gs), ("min", s_min), ("min_avg", s_min_avg),
-                        ("pts", s_pts), ("avg", s_avg), ("fg_pct", s_fg), ("three_pt_pct", s_3pt), ("ft_pct", s_ft),
-                        ("off_reb", s_off_reb), ("def_reb", s_def_reb), ("tot_reb", s_tot_reb), ("reb_avg", s_reb_avg),
-                        ("ast", s_ast), ("ast_avg", s_ast_avg), ("to", s_to), ("to_avg", s_to_avg),
-                        ("stl", s_stl), ("stl_avg", s_stl_avg), ("blk", s_blk), ("blk_avg", s_blk_avg)
-                    ]
-                    for field, val in fields_to_update:
-                        if is_averages_pass:
-                            # Averages tab always updates per-game rates
-                            if "avg" in field and val:
-                                p[field] = val
-                        else:
-                            if (not p.get(field) or p.get(field) == "0") and val and val != "0":
-                                p[field] = val
-
-    # 1. Primary pass (Overall / Totals)
-    _extract_from_soup(soup, is_averages_pass=False)
-
-    # 2. Secondary pass (Averages Tab if provided)
-    if averages_soup:
-        _extract_from_soup(averages_soup, is_averages_pass=True)
+            key = c_name.lower()
+            if key not in players_by_key:
+                player_order.append(key)
+                players_by_key[key] = {
+                    "number": c_num,
+                    "name": c_name,
+                    "position": "",
+                    "year": "",
+                    "gp": s_gp,
+                    "gs": s_gs,
+                    "min": s_min,
+                    "min_avg": s_min_avg,
+                    "pts": s_pts,
+                    "avg": s_avg,
+                    "fg_pct": s_fg,
+                    "three_pt_pct": s_3pt,
+                    "ft_pct": s_ft,
+                    "off_reb": s_off_reb,
+                    "def_reb": s_def_reb,
+                    "tot_reb": s_tot_reb,
+                    "reb_avg": s_reb_avg,
+                    "ast": s_ast,
+                    "ast_avg": s_ast_avg,
+                    "to": s_to,
+                    "to_avg": s_to_avg,
+                    "stl": s_stl,
+                    "stl_avg": s_stl_avg,
+                    "blk": s_blk,
+                    "blk_avg": s_blk_avg,
+                }
+            else:
+                p = players_by_key[key]
+                for field, val in [
+                    ("number", c_num), ("gp", s_gp), ("gs", s_gs), ("min", s_min), ("min_avg", s_min_avg),
+                    ("pts", s_pts), ("avg", s_avg), ("fg_pct", s_fg), ("three_pt_pct", s_3pt), ("ft_pct", s_ft),
+                    ("off_reb", s_off_reb), ("def_reb", s_def_reb), ("tot_reb", s_tot_reb), ("reb_avg", s_reb_avg),
+                    ("ast", s_ast), ("ast_avg", s_ast_avg), ("to", s_to), ("to_avg", s_to_avg),
+                    ("stl", s_stl), ("stl_avg", s_stl_avg), ("blk", s_blk), ("blk_avg", s_blk_avg)
+                ]:
+                    if (not p.get(field) or p.get(field) == "0") and val and val != "0":
+                        p[field] = val
 
     result_list = [players_by_key[k] for k in player_order if any(players_by_key[k][f] for f in ["avg", "pts", "tot_reb", "ast", "fg_pct", "gp"])]
 
@@ -1690,19 +1623,10 @@ async def scrape_single_team(
         style_desc = team_cfg.get("style", "new")
         logger.info(f"Processing {label} ({gender_label} Basketball, {style_desc} style)...")
 
-        stats_html: Optional[str] = None
-        averages_html: Optional[str] = None
-
-        if style_desc == "old":
-            (stats_html, averages_html), (roster_lookup, roster_used) = await asyncio.gather(
-                fetch_old_style_dual_html(context, team_cfg["stats_url"]),
-                fetch_roster(context, team_cfg["roster_candidates"], label),
-            )
-        else:
-            stats_html, (roster_lookup, roster_used) = await asyncio.gather(
-                fetch_page_html(context, team_cfg["stats_url"]),
-                fetch_roster(context, team_cfg["roster_candidates"], label),
-            )
+        stats_html, (roster_lookup, roster_used) = await asyncio.gather(
+            fetch_page_html(context, team_cfg["stats_url"]),
+            fetch_roster(context, team_cfg["roster_candidates"], label),
+        )
 
         team_name = team_cfg["name"] or detect_team_name(stats_html, team_cfg["stats_url"])
 
@@ -1714,8 +1638,7 @@ async def scrape_single_team(
                 style = "New Style (Nuxt data)"
             else:
                 soup = BeautifulSoup(stats_html, "html.parser")
-                avg_soup = BeautifulSoup(averages_html, "html.parser") if averages_html else None
-                stats_players = parse_old_style_html_table(soup, avg_soup)
+                stats_players = parse_old_style_html_table(soup)
                 if stats_players:
                     style = "Old Style (HTML tables)"
 
