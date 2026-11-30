@@ -393,8 +393,8 @@ def pick_opponent(records: List[Dict[str, Any]], today: date, override: Optional
             faced = {t["seo"] for r in st_recs for t in r["teams"] if not is_st_thomas(t)}
             chosen = next((t for t in teams if t["seo"] in faced), teams[0])
             if warn:
-                logger.warning("'%s' matches multiple teams (%s). Using %s.",
-                               override, ", ".join(sorted(seos)), chosen["seo"])
+                logger.warning("[%s] '%s' matches multiple teams (%s). Using %s.",
+                               override, override, ", ".join(sorted(seos)), chosen["seo"])
             return chosen
         return teams[0]
 
@@ -432,16 +432,15 @@ def scan_dates(sport: Dict[str, Any], season: int, today: date, limit: int, reco
     day = max(today + timedelta(days=1), start)
 
     if day > end:
-        logger.info("  Season window (%s to %s) is completed. No upcoming games to scan.", start, end)
+        logger.debug("[%s] Season window (%s to %s) is completed.", sport["name"], start, end)
         return
 
     # Skip aggressive scanning if we're more than 60 days before season starts
     if today < start - timedelta(days=60):
-        logger.info("  Far out of season (starts %s). Skipping deep daily scan.", start)
+        logger.debug("[%s] Far out of season (starts %s). Skipping deep daily scan.", sport["name"], start)
         return
 
     total = (end - day).days + 1
-    logger.info("  Scanning up to %d days from %s...", total, day)
     i = 0
     while day <= end:
         i += 1
@@ -449,34 +448,29 @@ def scan_dates(sport: Dict[str, Any], season: int, today: date, limit: int, reco
         try:
             data = get_json(path)
         except Exception as e:
-            logger.debug("    %s: failed (%s)", day, e)
+            logger.debug("[%s] %s: failed (%s)", sport["name"], day, e)
             data = None
 
         if data:
             for rec in extract_games(data):
                 records[rec["id"]] = rec
             if is_enough(list(records.values()), today, limit, override):
-                logger.info("    Found enough games after %d days.", i)
                 break
-        if i % 25 == 0:
-            logger.info("    ...%d/%d days checked", i, total)
         day += timedelta(days=1)
 
 
 def scan_weeks(sport: Dict[str, Any], season: int, today: date, limit: int, records: Dict[str, Any], override: Optional[str]) -> None:
-    logger.info("  Scanning football weeks %d-%d...", sport["weeks"][0], sport["weeks"][-1])
     for week in sport["weeks"]:
         path = f"/scoreboard/{sport['path']}/{sport['division']}/{season}/{week:02d}/all-conf"
         try:
             data = get_json(path)
         except Exception as e:
-            logger.debug("    week %d: failed (%s)", week, e)
+            logger.debug("[%s] week %d: failed (%s)", sport["name"], week, e)
             data = None
         if data:
             for rec in extract_games(data):
                 records[rec["id"]] = rec
             if is_enough(list(records.values()), today, limit, override):
-                logger.info("    Found enough games after week %d.", week)
                 break
 
 
@@ -490,26 +484,24 @@ def collect_sport(
     override: Optional[str]
 ) -> Dict[str, Any]:
     records: Dict[str, Any] = {}
+    logger.info("Processing %s...", sport["name"])
 
     if not scan_only:
         year = season + sport["alt_year_offset"]
         path = f"/schedule-alt/{sport['path']}/{sport['division']}/{year}"
-        logger.info("  Trying %s", path)
         try:
             data = get_json(path)
             if data is not None:
                 if dump:
                     raw = SCRIPT_DIR / f"schedule_raw_{sport['key']}.json"
                     raw.write_text(json.dumps(data, indent=2), encoding="utf-8")
-                    logger.info("  Saved raw response to %s", raw.name)
                 for rec in extract_games(data):
                     records[rec["id"]] = rec
         except Exception as e:
-            logger.warning("  schedule-alt failed: %s", e)
+            logger.debug("[%s] schedule-alt failed: %s", sport["name"], e)
 
     recs_list = list(records.values())
     if not is_enough(recs_list, today, limit, override):
-        logger.info("  Not enough upcoming games from schedule-alt. Scanning scoreboards...")
         if sport.get("scan") == "week":
             scan_weeks(sport, season, today, limit, records, override)
         else:
@@ -524,7 +516,6 @@ def collect_sport(
         note = (f"'{override}' was not found in the API data." if override
                 else "No upcoming St. Thomas game, so there is no opponent to look up.")
         opp_block = {"team": override or "", "source": source, "game_count": 0, "games": [], "note": note}
-        logger.info("  Opponent: none (%s)", note)
     else:
         opp_games = games_for(recs, matcher_for_team(opp), today, limit)
         opp_block = {
@@ -533,7 +524,10 @@ def collect_sport(
             "game_count": len(opp_games),
             "games": opp_games,
         }
-        logger.info("  Opponent: %s (%s), %d games", opp_block["team"], source, len(opp_games))
+
+    opp_name = opp_block.get("team") or "None"
+    opp_count = opp_block.get("game_count", 0)
+    logger.info(f"[{sport['name']}] {len(st_games)} upcoming game(s), opponent: {opp_name} ({opp_count} game(s))")
 
     return {"games": st_games, "opponent": opp_block, "success": bool(st_games or recs)}
 
@@ -543,7 +537,6 @@ def load_config() -> Dict[str, str]:
     cfg_file = CONFIG_FILE if CONFIG_FILE.exists() else CONFIG_FALLBACK
     cfg = {}
     if not cfg_file.exists():
-        logger.info("No config file found. Using automatic opponent detection.")
         return cfg
 
     valid = {s["key"] for s in SPORTS}
@@ -558,7 +551,6 @@ def load_config() -> Dict[str, str]:
                            cfg_file.name, key, ", ".join(sorted(valid)))
         elif val:
             cfg[key] = val
-    logger.info("Loaded %s: %d opponent override(s).", cfg_file.name, len(cfg))
     return cfg
 
 
@@ -596,7 +588,7 @@ def write_run_status(sport: str, last_scan_ts: str, last_updated_ts: str, sports
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     status_path = OUTPUT_DIR / RUN_STATUS_FILE
     status_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    logger.info("✓ Wrote run status to %s (%d sport(s) updated)", status_path, len(sports_updated))
+    logger.info(f"Run status written to {RUN_STATUS_FILE}: {len(sports_updated)} sport(s) updated this run")
 
 
 def write_output(results: Dict[str, Any]) -> None:
@@ -613,7 +605,7 @@ def write_output(results: Dict[str, Any]) -> None:
 
         # Safeguard: If new scrape yielded no games or failed, preserve last known good data
         if (not res or (len(res.get("games", [])) == 0 and not res.get("success", True))) and old_sport_data:
-            logger.warning("  ⚠ [%s] Failed to fetch fresh schedule — preserving previous good data.", sport["name"])
+            logger.warning(f"[{sport['name']}] Failed to fetch fresh schedule — preserving previous good data")
             sports_out[s_key] = old_sport_data
             continue
 
@@ -656,16 +648,15 @@ def write_output(results: Dict[str, Any]) -> None:
         payload["updated_at"] = prev_updated
         payload["generated_at"] = prev_updated
         final_updated = prev_updated
-        logger.info("Schedule data unchanged — advanced last_scan (%s). last_updated stays %s.", now[:16], prev_updated[:16])
+        logger.info(f"Schedules unchanged — updated last_scan ({now[:16]})")
     else:
         final_updated = now
-        logger.info("Fresh schedule data found — updated both last_scan and last_updated (%s).", now[:16])
+        logger.info(f"Fresh schedules found! Updated last_updated ({now[:16]}) across {len(sports_updated)} sport(s)")
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     tmp = OUTPUT_FILE.with_suffix(".tmp")
     tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     os.replace(tmp, OUTPUT_FILE)
-    logger.info("✓ Wrote updated schedules to %s", OUTPUT_FILE)
 
     # Write status tracker (docs/schedulers/last_scan.json)
     write_run_status("schedules", now, final_updated, sports_updated)
@@ -682,21 +673,22 @@ def main() -> None:
     args = ap.parse_args()
 
     today = central_today()
-    logger.info("Current Central Date (UTC-6 baseline): %s", today)
+    logger.info(f"=== Starting Scraping for {len(SPORTS)} Sport Schedule(s) (Central Date: {today}) -> {OUTPUT_DIR} ===")
+    start_time = time.time()
 
     config = load_config()
     results = {}
     for sport in SPORTS:
-        logger.info("\n--- %s ---", sport["name"])
         try:
             results[sport["key"]] = collect_sport(
                 sport, args.season, today, args.games, args.scan, args.dump, config.get(sport["key"])
             )
         except Exception as e:
-            logger.exception("Failed to collect schedule for %s: %s", sport["name"], e)
+            logger.error(f"[{sport['name']}] Failed to collect schedule: {e}")
             results[sport["key"]] = None
 
     write_output(results)
+    logger.info(f"Finished in {time.time() - start_time:.1f}s")
 
 
 if __name__ == "__main__":
