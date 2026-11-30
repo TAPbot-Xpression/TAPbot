@@ -42,7 +42,7 @@ Optimizations & safeguards applied:
   5. Dual timestamps (last_scan advances every run; last_updated only changes when stats change).
   6. Global run status file (last_scan.json) with last_updated key matching elsewhere.
   7. Empty-scrape & partial-failure safeguards: keeps existing player and team stats.
-  8. Clean stat calculation deduplication across Nuxt & HTML parsers.
+  8. Clean, robust Old Style HTML table parsing (Sidearm jQuery UI DataTables).
 """
 
 from __future__ import annotations
@@ -1179,58 +1179,54 @@ def parse_nuxt_data_stats(html: str) -> List[Dict[str, Any]]:
 
     return players
 
-def build_table_header_grid(thead: BeautifulSoup) -> Dict[int, str]:
-    rows = thead.find_all("tr")
-    if not rows:
-        return {}
+def _get_table_header_labels(table: BeautifulSoup) -> List[str]:
+    thead = table.find("thead")
+    rows = thead.find_all("tr") if thead else [table.find("tr")]
+    if not rows or not rows[0]:
+        return []
 
-    grid: List[List[str]] = []
-    for r_idx, row in enumerate(rows):
-        c_idx = 0
-        ths = row.find_all(["th", "td"])
-        for th in ths:
-            while len(grid) > r_idx and c_idx < len(grid[r_idx]) and grid[r_idx][c_idx] != "":
-                c_idx += 1
-
-            text = th.get_text(strip=True).upper()
+    grid: Dict[Tuple[int, int], str] = {}
+    max_col = 0
+    for ri, r in enumerate(rows):
+        col = 0
+        for c in r.find_all(["th", "td"]):
+            while (ri, col) in grid:
+                col += 1
             try:
-                rowspan = int(th.get("rowspan", 1))
-            except Exception:
-                rowspan = 1
-            try:
-                colspan = int(th.get("colspan", 1))
-            except Exception:
-                colspan = 1
+                cs = max(1, int(c.get("colspan", 1) or 1))
+                rs = max(1, int(c.get("rowspan", 1) or 1))
+            except ValueError:
+                cs, rs = 1, 1
+            text = c.get_text(" ", strip=True).upper()
+            for dr in range(rs):
+                for dc in range(cs):
+                    grid[(ri + dr, col + dc)] = text
+            col += cs
+        max_col = max(max_col, col)
 
-            for r in range(r_idx, r_idx + rowspan):
-                while len(grid) <= r:
-                    grid.append([])
-                for c in range(c_idx, c_idx + colspan):
-                    while len(grid[r]) <= c:
-                        grid[r].append("")
-                    grid[r][c] = text
-            c_idx += colspan
+    labels: List[str] = []
+    for ci in range(max_col):
+        label = ""
+        # Prefer the lowest header row label (sub-header like PTS, AVG, FG%, etc.)
+        for ri in range(len(rows) - 1, -1, -1):
+            t = grid.get((ri, ci), "")
+            if t:
+                label = t
+                break
+        labels.append(label)
 
-    col_headers: Dict[int, str] = {}
-    if grid:
-        num_cols = max(len(r) for r in grid)
-        for c in range(num_cols):
-            parts = []
-            for r in range(len(grid)):
-                if c < len(grid[r]) and grid[r][c]:
-                    val = grid[r][c]
-                    if val not in parts:
-                        parts.append(val)
-            col_headers[c] = " ".join(parts).strip()
-
-    return col_headers
+    return labels
 
 def parse_old_style_html_table(soup: BeautifulSoup) -> List[Dict[str, Any]]:
     players_by_key: Dict[str, Dict[str, Any]] = {}
     player_order: List[str] = []
 
+    # Target specific individual stats containers first
     candidate_tables = []
-    primary_sections = soup.find_all(["section", "div"], id=re.compile(r"individual-overall|season-stats|overall-stats", re.I))
+    primary_sections = soup.find_all(
+        ["section", "div"],
+        id=re.compile(r"individual-overall|overall-stats|season-stats|individual", re.I)
+    )
     for sec in primary_sections:
         for t in sec.find_all("table"):
             if t not in candidate_tables:
@@ -1239,36 +1235,24 @@ def parse_old_style_html_table(soup: BeautifulSoup) -> List[Dict[str, Any]]:
         candidate_tables = soup.find_all("table")
 
     for table in candidate_tables:
-        parent_tags = [p for p in table.parents if p.name in ["div", "section"]]
-        parent_ids = " ".join(p.get("id", "") for p in parent_tags).lower()
-        parent_classes = " ".join(" ".join(p.get("class", [])) for p in parent_tags).lower()
-        parent_text = " ".join(p.get_text() for p in parent_tags[:2])[:300].lower()
-
-        if any(bad in parent_ids for bad in ["game-comparison", "game-by-game", "game-highs", "per-game-averages"]):
-            continue
-        if any(bad in parent_classes for bad in ["game-comparison", "game-by-game", "averages"]):
-            continue
-        if any(bad in parent_text for bad in ["game-by-game", "schedule", "highs", "comparison"]):
-            continue
-
+        # Check table caption
         caption = table.find("caption")
-        if caption and any(bad in caption.get_text().lower() for bad in ["comparison", "game by game", "highs", "per game averages"]):
+        cap_text = caption.get_text(" ", strip=True).lower() if caption else ""
+        if any(bad in cap_text for bad in ["game-by-game", "game by game", "highs", "comparison", "schedule"]):
             continue
 
+        # Check thead headers
         thead = table.find("thead")
         if thead:
-            th_texts = [th.get_text().strip().upper() for th in thead.find_all(["th", "td"])]
-            if any(bad in th_texts for bad in ["OPPONENT", "DATE", "RESULT", "SCORE", "MAR"]):
+            th_all = [th.get_text(" ", strip=True).upper() for th in thead.find_all(["th", "td"])]
+            if any(bad in th_all for bad in ["OPPONENT", "DATE", "RESULT", "SCORE", "MAR"]):
                 continue
 
+        col_labels = _get_table_header_labels(table)
         tbody = table.find("tbody")
         rows = tbody.find_all("tr") if tbody else table.find_all("tr")
         if not rows:
             continue
-
-        header_map: Dict[int, str] = {}
-        if thead:
-            header_map = build_table_header_grid(thead)
 
         for row in rows:
             if row.find("th") and not row.find("td"):
@@ -1280,18 +1264,25 @@ def parse_old_style_html_table(soup: BeautifulSoup) -> List[Dict[str, Any]]:
             if len(cells) < 4:
                 continue
 
-            cell_texts = [c.get_text(strip=True) for c in cells]
+            cell_texts = [c.get_text(" ", strip=True) for c in cells]
 
+            # Build label_map from data-label attributes and header column positions
             label_map: Dict[str, str] = {}
             for idx, cell in enumerate(cells):
                 lbl = cell.get("data-label", "").strip().upper()
-                if not lbl and idx in header_map:
-                    lbl = header_map[idx]
+                if not lbl and idx < len(col_labels):
+                    lbl = col_labels[idx]
                 if lbl and lbl not in label_map:
-                    label_map[lbl] = cell.get_text(strip=True)
+                    label_map[lbl] = cell.get_text(" ", strip=True)
 
+            # Player name resolution
             raw_name = ""
-            name_a = row.find("a", href=re.compile(r"roster", re.I)) or row.find("a", attrs={"data-player-id": True})
+            name_a = (
+                row.find("a", href=re.compile(r"roster", re.I)) or
+                row.find("a", attrs={"data-player-id": True}) or
+                row.find("th", scope="row") or
+                row.find(class_=re.compile(r"player-name|name", re.I))
+            )
             if name_a:
                 raw_name = name_a.get_text(separator=" ", strip=True)
             else:
@@ -1309,6 +1300,7 @@ def parse_old_style_html_table(soup: BeautifulSoup) -> List[Dict[str, Any]]:
             if c_name.lower() in ("team", "tm", "tm team", "team tm", "#tm team"):
                 continue
 
+            # Jersey number resolution
             raw_num = ""
             jersey_el = row.find(class_=re.compile(r"jersey|number", re.I)) or row.find("td", class_=re.compile(r"hide-on-medium-down", re.I))
             if jersey_el and re.match(r"^\d{1,2}$", jersey_el.get_text(strip=True)):
@@ -1338,47 +1330,38 @@ def parse_old_style_html_table(soup: BeautifulSoup) -> List[Dict[str, Any]]:
                         return label_map[lbl].strip().replace(",", "") if totals_only else label_map[lbl].strip()
                 for lbl in data_labels:
                     for k, v in label_map.items():
-                        if lbl in k.split() and accept(k, v):
+                        if (lbl == k or lbl in k.split()) and accept(k, v):
                             return v.strip().replace(",", "") if totals_only else v.strip()
                 return ""
 
             s_gp      = get_stat(["GP", "GAMES", "GP-GS", "GP/GS"], totals_only=True)
             s_gs      = get_stat(["GS", "STARTS"], totals_only=True)
             s_min     = get_stat(["TOTAL MIN", "MINUTES TOTAL", "MINUTES", "MIN"], totals_only=True)
-            s_min_avg = get_stat(["MIN/G", "MIN/GAME", "MPG", "AVG MIN", "MINUTES AVG"])
+            s_min_avg = get_stat(["MIN/G", "MIN/GAME", "MPG", "AVG MIN", "MINUTES AVG", "MIN AVG"])
 
-            s_pts     = get_stat(["TOTAL POINTS", "POINTS TOTAL", "PTS", "POINTS"], totals_only=True)
-            s_avg     = get_stat(["PTS/G", "PPG", "PTS_AVG", "POINTS/G", "SCORING AVG", "AVG"])
+            s_pts     = get_stat(["TOTAL POINTS", "POINTS TOTAL", "PTS", "POINTS", "TP"], totals_only=True)
+            s_avg     = get_stat(["PTS/G", "PPG", "PTS_AVG", "POINTS/G", "SCORING AVG", "AVG", "PTS/SET", "PTS/GAME"])
 
             s_fg      = get_stat(["FG%", "FG PCT", "FIELD GOAL PCT"])
-            s_3pt     = get_stat(["3PT%", "3FG PCT", "3P%", "3FG%", "3PT PCT"])
-            s_ft      = get_stat(["FT%", "FT PCT", "FTPCT"])
+            s_3pt     = get_stat(["3PT%", "3FG PCT", "3P%", "3FG%", "3PT PCT", "3P PCT"])
+            s_ft      = get_stat(["FT%", "FT PCT", "FTPCT", "FREE THROW PCT"])
 
             s_off_reb = get_stat(["OFF REB", "REBOUNDS OFF", "OREB", "O-REB", "OFF", "OFFENSIVE"], totals_only=True)
             s_def_reb = get_stat(["DEF REB", "REBOUNDS DEF", "DREB", "D-REB", "DEF", "DEFENSIVE"], totals_only=True)
             s_tot_reb = get_stat(["REB", "REBOUNDS TOT", "TOTAL REBOUNDS", "TOT REB", "REBOUNDS TOTAL", "TOTAL", "TOT"], totals_only=True)
-            if not s_tot_reb:
-                for k, v in label_map.items():
-                    k_upper = k.upper()
-                    if ("REBOUND" in k_upper or "REB" in k_upper) and not any(x in k_upper for x in ["OFF", "DEF"]):
-                        clean_val = v.strip().replace(",", "")
-                        if not _PER_GAME_HEADER_RE.search(k_upper) and _STRICT_INT_RE.match(clean_val):
-                            s_tot_reb = clean_val
-                            break
-
-            s_reb_avg = get_stat(["REB/G", "REBOUNDS AVG", "RPG", "REB_AVG", "REBOUNDS/G", "REBOUNDS PER GAME", "REB AVG"])
+            s_reb_avg = get_stat(["REB/G", "REBOUNDS AVG", "RPG", "REB_AVG", "REBOUNDS/G", "REBOUNDS PER GAME", "REB AVG", "REB/GAME"])
 
             s_ast     = get_stat(["AST", "TOTAL AST", "ASSISTS TOTAL", "ASSISTS"], totals_only=True)
-            s_ast_avg = get_stat(["AST/G", "APG", "AST_AVG", "ASSISTS/G"])
+            s_ast_avg = get_stat(["AST/G", "APG", "AST_AVG", "ASSISTS/G", "AST/GAME"])
 
             s_to      = get_stat(["TO", "TOTAL TO", "TURNOVERS TOTAL", "TURNOVERS"], totals_only=True)
-            s_to_avg  = get_stat(["TO/G", "TOPG", "TO_AVG", "TURNOVERS/G"])
+            s_to_avg  = get_stat(["TO/G", "TOPG", "TO_AVG", "TURNOVERS/G", "TO/GAME"])
 
             s_stl     = get_stat(["STL", "TOTAL STL", "STEALS TOTAL", "STEALS"], totals_only=True)
-            s_stl_avg = get_stat(["STL/G", "SPG", "STL_AVG", "STEALS/G"])
+            s_stl_avg = get_stat(["STL/G", "SPG", "STL_AVG", "STEALS/G", "STL/GAME"])
 
             s_blk     = get_stat(["BLK", "TOTAL BLK", "BLOCKS TOTAL", "BLOCKS"], totals_only=True)
-            s_blk_avg = get_stat(["BLK/G", "BPG", "BLK_AVG", "BLOCKS/G"])
+            s_blk_avg = get_stat(["BLK/G", "BPG", "BLK_AVG", "BLOCKS/G", "BLK/GAME"])
 
             key = c_name.lower()
             if key not in players_by_key:
@@ -1422,7 +1405,7 @@ def parse_old_style_html_table(soup: BeautifulSoup) -> List[Dict[str, Any]]:
                     if (not p.get(field) or p.get(field) == "0") and val and val != "0":
                         p[field] = val
 
-    result_list = [players_by_key[k] for k in player_order if any(players_by_key[k][f] for f in ["avg", "pts", "tot_reb", "ast", "fg_pct"])]
+    result_list = [players_by_key[k] for k in player_order if any(players_by_key[k][f] for f in ["avg", "pts", "tot_reb", "ast", "fg_pct", "gp"])]
 
     for p in result_list:
         try:
