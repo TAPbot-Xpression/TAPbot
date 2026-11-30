@@ -77,20 +77,6 @@ TAPbot/
    └─ <sport>/            index.html + JSON data files
 ```
 
-## Automation Schedule
-
-GitHub cron uses UTC only and has no daylight saving support. Each workflow schedules both the CST and CDT times, and a time-check step lets only the correct one continue.
-
-| Workflow | When (Central) | Manual inputs |
-| :--- | :--- | :--- |
-| `basketball.yml` | Daily, about 3:30 AM | none |
-| `diamondsports.yml` | Daily, about 3:45 AM | `sport`, `school`, `year` |
-| `schedule_scrapers.yml` | Daily, about 4:00 AM | none |
-| `hockey.yml` | Daily, about 4:30 AM | `only_teams`, `enable_debug` |
-| `volleyball.yml` | Daily, time set in the workflow file | `only_teams`, `enable_debug` |
-| `standings.yml` | 4:00 AM, 11:00 AM and 4:00 PM (cron fires at :05) | none |
-| `deploy.yml` | Runs after any workflow commits new data, and when `docs/**` changes | none |
-
 ### Good to Know
 
 - **Skipped runs are normal.** Each workflow with a time check shows one of its two daily cron runs as skipped.
