@@ -42,8 +42,8 @@ Optimizations & safeguards applied:
   5. Dual timestamps (last_scan advances every run; last_updated only changes when stats change).
   6. Global run status file (last_scan.json) with last_updated key matching elsewhere.
   7. Empty-scrape & partial-failure safeguards: keeps existing player and team stats.
-  8. Resilient Old Style HTML table parsing with normalized multi-level header resolution
-     for offensive, defensive, and total rebounds and all counting/per-game stats.
+  8. Resilient Old Style HTML table parsing with exact data-label priority for
+     OFF REB, DEF REB, REB, AST, TO, STL, BLK counting stats and per-game averages.
 """
 
 from __future__ import annotations
@@ -85,8 +85,6 @@ MAX_CACHE_HOURS = 18
 NON_CONF_SLUGS = {"men": "non_conf_men", "women": "non_conf_women"}
 
 CONF_OPTION_RE = re.compile(r"^\s*conference(\s+only)?\s*$", re.I)
-_PER_GAME_HEADER_RE = re.compile(r"(/G|/GAME|AVG|PER|PG|PCT|%)", re.I)
-_STRICT_INT_RE = re.compile(r"^\d+$")
 
 CONF_KEEP_PREVIOUS_ON = {
     "no_games", "selector_not_found", "not_confirmed",
@@ -1283,13 +1281,16 @@ def parse_old_style_html_table(soup: BeautifulSoup) -> List[Dict[str, Any]]:
 
             cell_texts = [c.get_text(strip=True) for c in cells]
 
+            # Direct mapping from data-label attributes and header grid
             label_map: Dict[str, str] = {}
             for idx, cell in enumerate(cells):
-                lbl = cell.get("data-label", "").strip().upper()
-                if not lbl and idx in header_map:
-                    lbl = header_map[idx]
-                if lbl and lbl not in label_map:
-                    label_map[lbl] = cell.get_text(strip=True)
+                raw_lbl = cell.get("data-label", "").strip()
+                if not raw_lbl and idx in header_map:
+                    raw_lbl = header_map[idx]
+                if raw_lbl:
+                    lbl_clean = re.sub(r"\s+", " ", raw_lbl).strip().upper()
+                    if lbl_clean not in label_map:
+                        label_map[lbl_clean] = cell.get_text(strip=True)
 
             raw_name = ""
             name_a = row.find("a", href=re.compile(r"roster", re.I)) or row.find("a", attrs={"data-player-id": True})
@@ -1318,84 +1319,63 @@ def parse_old_style_html_table(soup: BeautifulSoup) -> List[Dict[str, Any]]:
                 raw_num = cell_texts[0]
             c_num = clean_number(raw_num)
 
-            def _usable(v: str) -> bool:
-                v = (v or "").strip()
-                return bool(v) and "view bio" not in v.lower() and v.lower() != "null"
+            def _clean_val(v: str) -> str:
+                if not v:
+                    return ""
+                v_clean = v.strip().replace(",", "")
+                if "view bio" in v_clean.lower() or v_clean.lower() == "null":
+                    return ""
+                return v_clean
 
-            def get_stat(data_labels: List[str], totals_only: bool = False) -> str:
-                def accept(k: str, v: str) -> bool:
-                    if not _usable(v):
-                        return False
-                    clean_v = v.strip().replace(",", "")
-                    if totals_only:
-                        if _PER_GAME_HEADER_RE.search(k):
-                            return False
-                        if not _STRICT_INT_RE.match(clean_v):
-                            return False
-                    return True
+            def lookup(keys: List[str]) -> str:
+                # 1. Exact match in label_map keys
+                for key in keys:
+                    k_upper = key.upper()
+                    if k_upper in label_map:
+                        val = _clean_val(label_map[k_upper])
+                        if val:
+                            return val
 
-                def norm_token(text: str) -> str:
-                    return re.sub(r"[^A-Z0-9/%\s]", " ", text.upper()).strip()
-
-                # 1. Exact or normalized label match
-                for lbl in data_labels:
-                    norm_lbl = norm_token(lbl)
-                    for k, v in label_map.items():
-                        if norm_lbl == norm_token(k) and accept(k, v):
-                            return v.strip().replace(",", "") if totals_only else v.strip()
-
-                # 2. Tokenized match (e.g. 'OFF' matching token in 'REBOUNDS OFF')
-                for lbl in data_labels:
-                    norm_lbl = norm_token(lbl)
-                    lbl_words = norm_lbl.split()
-                    for k, v in label_map.items():
-                        k_norm = norm_token(k)
-                        k_words = k_norm.split()
-                        if all(w in k_words for w in lbl_words) and accept(k, v):
-                            return v.strip().replace(",", "") if totals_only else v.strip()
-
+                # 2. Token boundary match in label_map keys
+                for key in keys:
+                    k_upper = key.upper()
+                    pattern = rf"\b{re.escape(k_upper)}\b"
+                    for l_key, l_val in label_map.items():
+                        if re.search(pattern, l_key):
+                            val = _clean_val(l_val)
+                            if val:
+                                return val
                 return ""
 
-            s_gp      = get_stat(["GP", "GAMES", "GP-GS", "GP/GS"], totals_only=True)
-            s_gs      = get_stat(["GS", "STARTS"], totals_only=True)
-            s_min     = get_stat(["TOTAL MIN", "MINUTES TOTAL", "MINUTES", "MIN"], totals_only=True)
-            s_min_avg = get_stat(["MIN/G", "MIN/GAME", "MPG", "AVG MIN", "MINUTES AVG", "MIN AVG"])
+            s_gp      = lookup(["GP", "GAMES", "GP-GS", "GP/GS"])
+            s_gs      = lookup(["GS", "STARTS"])
+            s_min     = lookup(["TOTAL MIN", "MINUTES TOTAL", "MINUTES", "MIN"])
+            s_min_avg = lookup(["MIN/G", "MIN/GAME", "MPG", "AVG MIN", "MINUTES AVG", "MIN AVG"])
 
-            s_pts     = get_stat(["TOTAL POINTS", "POINTS TOTAL", "PTS", "POINTS", "TP"], totals_only=True)
-            s_avg     = get_stat(["PTS/G", "PPG", "PTS_AVG", "POINTS/G", "SCORING AVG", "AVG", "PTS/SET", "PTS/GAME"])
+            s_pts     = lookup(["TOTAL POINTS", "POINTS TOTAL", "PTS", "POINTS", "TP"])
+            s_avg     = lookup(["PTS/G", "PPG", "PTS_AVG", "POINTS/G", "SCORING AVG", "AVG", "PTS/SET", "PTS/GAME"])
 
-            s_fg      = get_stat(["FG%", "FG PCT", "FIELD GOAL PCT"])
-            s_3pt     = get_stat(["3PT%", "3FG PCT", "3P%", "3FG%", "3PT PCT", "3P PCT"])
-            s_ft      = get_stat(["FT%", "FT PCT", "FTPCT", "FREE THROW PCT"])
+            s_fg      = lookup(["FG%", "FG PCT", "FIELD GOAL PCT"])
+            s_3pt     = lookup(["3PT%", "3FG PCT", "3P%", "3FG%", "3PT PCT", "3P PCT"])
+            s_ft      = lookup(["FT%", "FT PCT", "FTPCT", "FREE THROW PCT"])
 
             # Strict Rebounds Resolution:
-            s_off_reb = get_stat(["OFF REB", "REBOUNDS OFF", "OREB", "O-REB", "OFF", "OFFENSIVE", "OFFENSE", "OFF."], totals_only=True)
-            s_def_reb = get_stat(["DEF REB", "REBOUNDS DEF", "DREB", "D-REB", "DEF", "DEFENSIVE", "DEFENSE", "DEF."], totals_only=True)
-            s_tot_reb = get_stat(["REBOUNDS TOT", "TOTAL REBOUNDS", "TOT REB", "REBOUNDS TOTAL", "TOTAL", "TOT", "TREB", "T-REB"], totals_only=True)
-            if not s_tot_reb:
-                for k, v in label_map.items():
-                    k_upper = re.sub(r"[^A-Z0-9\s]", " ", k.upper()).strip()
-                    k_tokens = k_upper.split()
-                    if ("REBOUND" in k_upper or "REB" in k_upper or "REBOUNDS" in k_tokens or "REB" in k_tokens):
-                        if not any(x in k_tokens for x in ["OFF", "DEF", "OFFENSIVE", "DEFENSIVE", "AVG", "PER"]):
-                            clean_val = v.strip().replace(",", "")
-                            if not _PER_GAME_HEADER_RE.search(k_upper) and _STRICT_INT_RE.match(clean_val):
-                                s_tot_reb = clean_val
-                                break
+            s_off_reb = lookup(["OFF REB", "REBOUNDS OFF", "OREB", "O-REB", "OFF", "OFFENSIVE", "OFFENSE"])
+            s_def_reb = lookup(["DEF REB", "REBOUNDS DEF", "DREB", "D-REB", "DEF", "DEFENSIVE", "DEFENSE"])
+            s_tot_reb = lookup(["REBOUNDS TOT", "TOTAL REBOUNDS", "TOT REB", "REBOUNDS TOTAL", "TOTAL", "TOT", "TREB", "T-REB", "REB"])
+            s_reb_avg = lookup(["REB/G", "REBOUNDS AVG", "RPG", "REB_AVG", "REBOUNDS/G", "REBOUNDS PER GAME", "REB AVG", "REB/GAME"])
 
-            s_reb_avg = get_stat(["REB/G", "REBOUNDS AVG", "RPG", "REB_AVG", "REBOUNDS/G", "REBOUNDS PER GAME", "REB AVG", "REB/GAME"])
+            s_ast     = lookup(["TOTAL AST", "ASSISTS TOTAL", "AST", "ASSISTS", "ASST", "A"])
+            s_ast_avg = lookup(["AST/G", "APG", "AST_AVG", "ASSISTS/G", "AST/GAME"])
 
-            s_ast     = get_stat(["AST", "TOTAL AST", "ASSISTS TOTAL", "ASSISTS", "ASST", "A"], totals_only=True)
-            s_ast_avg = get_stat(["AST/G", "APG", "AST_AVG", "ASSISTS/G", "AST/GAME"])
+            s_to      = lookup(["TOTAL TO", "TURNOVERS TOTAL", "TO", "TURNOVERS", "T/O"])
+            s_to_avg  = lookup(["TO/G", "TOPG", "TO_AVG", "TURNOVERS/G", "TO/GAME"])
 
-            s_to      = get_stat(["TO", "TOTAL TO", "TURNOVERS TOTAL", "TURNOVERS", "T/O"], totals_only=True)
-            s_to_avg  = get_stat(["TO/G", "TOPG", "TO_AVG", "TURNOVERS/G", "TO/GAME"])
+            s_stl     = lookup(["TOTAL STL", "STEALS TOTAL", "STL", "STEALS", "ST"])
+            s_stl_avg = lookup(["STL/G", "SPG", "STL_AVG", "STEALS/G", "STL/GAME"])
 
-            s_stl     = get_stat(["STL", "TOTAL STL", "STEALS TOTAL", "STEALS", "ST"], totals_only=True)
-            s_stl_avg = get_stat(["STL/G", "SPG", "STL_AVG", "STEALS/G", "STL/GAME"])
-
-            s_blk     = get_stat(["BLK", "TOTAL BLK", "BLOCKS TOTAL", "BLOCKS", "BK"], totals_only=True)
-            s_blk_avg = get_stat(["BLK/G", "BPG", "BLK_AVG", "BLOCKS/G", "BLK/GAME"])
+            s_blk     = lookup(["TOTAL BLK", "BLOCKS TOTAL", "BLK", "BLOCKS", "BK"])
+            s_blk_avg = lookup(["BLK/G", "BPG", "BLK_AVG", "BLOCKS/G", "BLK/GAME"])
 
             key = c_name.lower()
             if key not in players_by_key:
