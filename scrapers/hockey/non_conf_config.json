@@ -1,14 +1,14 @@
 {
   "men": {
-    "name": "none",
-    "style": "",
-    "stats_url": "",
-    "roster_url": ""
+    "name": "Providence",
+    "style": "new",
+    "stats_url": "https://friars.com/sports/mens-ice-hockey/stats/2026-27",
+    "roster_url": "https://friars.com/sports/mens-ice-hockey/roster/print"
   },
   "women": {
-    "name": "none",
-    "style": "",
-    "stats_url": "",
-    "roster_url": ""
+    "name": "Providence",
+    "style": "new",
+    "stats_url": "https://friars.com/sports/womens-ice-hockey/stats/2026-27",
+    "roster_url": "https://friars.com/sports/womens-ice-hockey/roster/print"
   }
 }
