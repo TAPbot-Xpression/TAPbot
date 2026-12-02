@@ -2,7 +2,7 @@
 
 TAPbot is the data engine powering Tommie Athletic Productions (TAP) broadcast graphics at the University of St. Thomas. It scrapes season stats, conference standings, national polls, and team schedules from official athletics sites and formats them into structured JSON feeds. A set of web dashboards publishes the data on GitHub Pages, and broadcast graphics systems (Ross XPression / Datalinq) read the JSON files directly.
 
-> **Production Rule:** Always check the `generated_at` timestamp inside a JSON feed or verify the Hub Site's tally lights before going to air.
+> **In Development:** Scrapers and dashboards for **Football** (Pioneer Football League) and **Soccer** (Summit League Men's & Women's) are currently in active development.
 
 ---
 
@@ -10,16 +10,16 @@ TAPbot is the data engine powering Tommie Athletic Productions (TAP) broadcast g
 
 **Hub Site:** [https://tapbot-xpression.github.io/TAPbot/](https://tapbot-xpression.github.io/TAPbot/)
 
-| Page / Sport | Web Dashboard | JSON Feed Path | Scope | Scraper Script |
-| :--- | :--- | :--- | :--- | :--- |
-| **Hockey** | `/hockey/` | `docs/hockey/*.json` | NCHC Men (10 programs), WCHA Women (8 programs), Non-Conf slots | `scrapers/hockey/scrape_hockey.py` |
-| **Basketball** | `/basketball/` | `docs/basketball/*.json` | Summit League Men & Women (8 programs each), Non-Conf slots | `scrapers/basketball/scrape_basketball.py` |
-| **Volleyball** | `/volleyball/` | `docs/volleyball/*.json` | Summit League Women (8 programs), Non-Conf slot | `scrapers/volleyball/scrape_volleyball.py` |
-| **Diamond Sports** | `/diamondsports/` | `docs/diamondsports/*.json` | Summit League Baseball (6 programs) & Softball (7 programs), Non-Conf slots | `scrapers/diamondsports/scrape_diamond_sports.py` |
-| **Standings & Polls** | `/standings/` | `docs/standings/data.json` | Summit League, PFL, NCHC, WCHA standings; USCHO M/W national polls | `scrapers/standings/scrape_standings.py` |
-| **Schedules** | `/schedulers/` | `docs/schedulers/all_schedules.json` | Upcoming 8 games for all St. Thomas varsity sports | `scrapers/schedules/scrape_schedules.py` |
+| Sport / Dashboard | Coverage | JSON Feed | Scraper Script |
+| :--- | :--- | :--- | :--- |
+| [**Hockey**](https://tapbot-xpression.github.io/TAPbot/hockey/) | NCHC Men (10), WCHA Women (8) + Non-Conf | `docs/hockey/*.json` | `scrapers/hockey/scrape_hockey.py` |
+| [**Basketball**](https://tapbot-xpression.github.io/TAPbot/basketball/) | Summit League M & W (8 each) + Non-Conf | `docs/basketball/*.json` | `scrapers/basketball/scrape_basketball.py` |
+| [**Volleyball**](https://tapbot-xpression.github.io/TAPbot/volleyball/) | Summit League Women (8) + Non-Conf | `docs/volleyball/*.json` | `scrapers/volleyball/scrape_volleyball.py` |
+| [**Diamond Sports**](https://tapbot-xpression.github.io/TAPbot/diamondsports/) | Summit Baseball (6) & Softball (7) + Non-Conf | `docs/diamondsports/*.json` | `scrapers/diamondsports/scrape_diamond_sports.py` |
+| [**Standings & Polls**](https://tapbot-xpression.github.io/TAPbot/standings/) | Summit, PFL, NCHC, WCHA + USCHO Polls | `docs/standings/data.json` | `scrapers/standings/scrape_standings.py` |
+| [**Schedules**](https://tapbot-xpression.github.io/TAPbot/schedulers/) | Upcoming 8 games for all varsity sports | `docs/schedulers/all_schedules.json` | `scrapers/schedules/scrape_schedules.py` |
 
-*Live game scores are handled by a separate local in-game tool. See [Live Scores](#live-scores).*
+---
 
 ### Hub Site Tally Lights
 
@@ -36,7 +36,7 @@ The main dashboard uses tally lights to confirm data freshness at a glance befor
 
 ## How It Works
 
-```
+```text
 Athletics Websites → Playwright Scrapers (Python) → docs/<sport>/*.json → GitHub Pages → XPression Datalinq & Dashboards
 ```
 
@@ -61,7 +61,9 @@ TAPbot/
 │   ├── volleyball/           # scrape_volleyball.py, non_conf_config.json
 │   ├── diamondsports/        # scrape_diamond_sports.py, non_conf_config.json
 │   ├── standings/            # scrape_standings.py
-│   └── schedules/            # scrape_schedules.py
+│   ├── schedules/            # scrape_schedules.py
+│   ├── football/             # (In development)
+│   └── soccer/               # (In development)
 ├── others/                   # Supporting production tools
 │   ├── schedulers/           # Schedule utilities and campus config files
 │   └── scores/               # fetch_scores.py, game_ids.txt (local in-game tool)
@@ -99,70 +101,25 @@ When St. Thomas hosts a non-conference opponent, configure their athletic site d
 
 ---
 
-## Live Scores (In-Game Tool)
+## Running Locally on a Production Machine (Live Scores)
 
-`others/scores/fetch_scores.py` is a standalone utility for live in-game scoring bugs and tickers during broadcasts. It is **not** run by GitHub Actions.
+`others/scores/fetch_scores.py` is a standalone in-game utility for live scoring bugs and tickers during broadcasts. It is **not** run by GitHub Actions and runs locally on the broadcast graphics machine.
 
-- Runs locally on the production or graphics machine using Python's standard library (no extra pip packages required).
-- Add NCAA game IDs to `game_ids.txt` (the number at the end of the NCAA match URL: `ncaa.com/game/<ID>`), one ID per line.
+### Requirements & Setup
+- Python 3.10+ (Standard Library only — no external pip dependencies required).
+- Add NCAA game IDs to `others/scores/game_ids.txt` (the number at the end of the NCAA match URL: `ncaa.com/game/<ID>`), one ID per line.
+
+### Running the Live Score Fetcher
+```bash
+# Navigate to the scores directory
+cd others/scores
+
+# Run the live score fetcher
+python fetch_scores.py
+```
+
 - Fetches live scores and writes `scores.json` every 2 minutes.
-- Point a Ross XPression Datalinq source at `scores.json` for live in-game score bugs and ticker updates.
-
----
-
-## Running Scrapers Manually
-
-### From GitHub Actions (Recommended)
-1. Go to the repository **Actions** tab.
-2. Select **Nightly Scrape All** from the left workflow list.
-3. Click **Run workflow** -> Select `main` -> Click **Run workflow**.
-
-### Running Locally on a Production Machine
-
-**Requirements:** Python 3.11+ and Git.
-
-```bash
-# Clone the repository
-git clone https://github.com/TAPbot-Xpression/TAPbot.git
-cd TAPbot
-
-# Set up virtual environment
-python -m venv .venv
-source .venv/bin/activate       # On Windows: .venv\Scripts\activate
-
-# Install dependencies and headless Chromium
-pip install playwright beautifulsoup4 requests lxml openpyxl==3.1.5
-playwright install chromium
-```
-
-**Run individual sport scrapers:**
-```bash
-# Basketball
-python scrapers/basketball/scrape_basketball.py
-
-# Hockey (with debug mode enabled to capture screenshots on parse issues)
-python scrapers/hockey/scrape_hockey.py --only "St. Thomas,Denver" --debug
-
-# Volleyball
-python scrapers/volleyball/scrape_volleyball.py --only "South Dakota" --debug
-
-# Diamond Sports
-python scrapers/diamondsports/scrape_diamond_sports.py --sport softball --school omaha
-
-# Standings & Schedules
-python scrapers/standings/scrape_standings.py
-python scrapers/schedules/scrape_schedules.py
-```
-
-### Debug Mode
-Add `--debug` when running the hockey or volleyball scrapers locally. If a team's scrape returns empty or incomplete data, it saves the raw page HTML and a screenshot to `debug/`. This is the fastest way to inspect layout changes when an opponent website updates their markup.
-
-### Local Dashboard Preview
-To preview dashboards and JSON feeds locally before pushing to GitHub:
-```bash
-python -m http.server 8000 --directory docs
-```
-Open [http://localhost:8000](http://localhost:8000) in your browser.
+- Point your Ross XPression Datalinq source at `others/scores/scores.json` for live in-game score bugs and ticker updates.
 
 ---
 
