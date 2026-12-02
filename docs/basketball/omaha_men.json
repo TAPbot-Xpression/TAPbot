@@ -2,9 +2,9 @@
   "team": "Omaha",
   "slug": "omaha_men",
   "gender": "men",
-  "last_scan": "2026-12-02T18:33:59.289298+00:00",
-  "last_updated": "2026-12-02T03:54:32.579086+00:00",
-  "generated_at": "2026-12-02T03:54:32.579086+00:00",
+  "last_scan": "2026-12-02T21:37:24.590255+00:00",
+  "last_updated": "2026-12-02T21:37:24.590255+00:00",
+  "generated_at": "2026-12-02T21:37:24.590255+00:00",
   "team_stats_status": "ok",
   "team_stats_missing": [],
   "team_stats": {
@@ -24,9 +24,9 @@
     "ast_to_ratio": "0.90",
     "pts_off_to": "13",
     "stl_per_game": "6.9",
-    "blk_per_game": "3.5"
+    "blk_per_game": "3.6"
   },
-  "conference_team_stats_status": "selector_not_found",
+  "conference_team_stats_status": "no_games",
   "conference_team_stats_missing": [
     "ppg",
     "opp_ppg",
@@ -360,8 +360,8 @@
       "to_avg": "0.8",
       "stl": "1",
       "stl_avg": "0.1",
-      "blk": "9",
-      "blk_avg": "1.0"
+      "blk": "10",
+      "blk_avg": "1.1"
     },
     {
       "number": "0",
