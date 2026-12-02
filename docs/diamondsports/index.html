@@ -339,7 +339,7 @@
     .div-btn.active {
       background: linear-gradient(135deg, var(--team-primary) 0%, var(--surface-3) 100%);
       border-color: var(--team-accent);
-      color: var(--team-btn-text, #ffffff);
+      color: #ffffff; /* Explicit white text across all modes */
       box-shadow: 0 0 18px var(--team-glow), inset 0 1px 1px rgba(255,255,255,0.2);
       transform: scale(1.02);
     }
@@ -542,9 +542,9 @@
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.8rem;
       font-weight: 800;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--border-light);
-      color: var(--team-light);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
       padding: 0.2rem 0.55rem;
       border-radius: 6px;
       min-width: 44px;
@@ -562,12 +562,12 @@
       font-size: 1.65rem;
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: #ffffff;
+      color: #ffffff; /* Explicit crisp white text across all modes */
     }
 
     .spotlight-sub {
       font-size: 0.92rem;
-      color: var(--team-light);
+      color: var(--team-light, #ddd6fe);
       font-family: 'JetBrains Mono', monospace;
     }
 
@@ -944,7 +944,7 @@
   <!-- Header -->
   <header>
     <div class="wordmark">
-      <span class="wordmark-eyebrow" id="eyebrowText">Tommie Athletic Productions Broadcast Operations Tool · 2026-27 Season</span>
+      <span class="wordmark-eyebrow" id="eyebrowText">Summit League Baseball · 2026 Season</span>
       <h1 id="pageTitle">Summit League Baseball Season Stats</h1>
       <div class="meta" id="metaBar">Loading data…</div>
     </div>
