@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TAPbot - Volleyball Stats</title>
+  <title>TAPbot - Volleyball</title>
   <link rel="icon" type="image/png" href="../favicon.png" />
   <link rel="apple-touch-icon" href="../favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -64,27 +64,27 @@
       --bronze-bg:      rgba(249, 115, 22, 0.22);
     }
 
-    /* ── Team Color Themes ─────────────────────────────────────────────────── */
+    /* ── Summit League Team Palettes (Synced with Basketball Site) ──────────── */
     [data-theme="st_thomas_wvball"] {
       --team-primary:   #5b2d86;
       --team-accent:    #8b5cf6;
-      --team-glow:      rgba(139, 92, 246, 0.35);
+      --team-glow:      rgba(139, 92, 246, 0.32);
       --team-light:     #ddd6fe;
       --team-btn-text:  #ffffff;
     }
 
     [data-theme="kansas_city_wvball"] {
-      --team-primary:   #004b87;
-      --team-accent:    #ffc72c;
-      --team-glow:      rgba(255, 199, 44, 0.40);
-      --team-light:     #fef08a;
-      --team-btn-text:  #000000;
+      --team-primary:   #002b49;
+      --team-accent:    #004b87;
+      --team-glow:      rgba(0, 75, 135, 0.45);
+      --team-light:     #bae6fd;
+      --team-btn-text:  #ffffff;
     }
 
     [data-theme="north_dakota_wvball"] {
       --team-primary:   #005a36;
       --team-accent:    #009a44;
-      --team-glow:      rgba(0, 154, 68, 0.40);
+      --team-glow:      rgba(0, 154, 68, 0.35);
       --team-light:     #bbf7d0;
       --team-btn-text:  #ffffff;
     }
@@ -116,7 +116,7 @@
     [data-theme="south_dakota_wvball"] {
       --team-primary:   #780000;
       --team-accent:    #c8102e;
-      --team-glow:      rgba(200, 16, 46, 0.40);
+      --team-glow:      rgba(200, 16, 46, 0.35);
       --team-light:     #fecdd3;
       --team-btn-text:  #ffffff;
     }
@@ -1170,7 +1170,7 @@
       id: 'south_dakota_state_wvball',
       name: 'South Dakota State Jackrabbits',
       shortName: 'South Dakota State',
-      dotColor: '#0056b3',
+      dotColor: '#0033a0',
       file: 'south_dakota_state_wvball.json',
       statsSiteUrl: 'https://gojacks.com/sports/womens-volleyball/stats/2026',
       rosterSiteUrl: 'https://gojacks.com/sports/womens-volleyball/roster/print'
@@ -1188,7 +1188,7 @@
       id: 'north_dakota_state_wvball',
       name: 'North Dakota State Bison',
       shortName: 'North Dakota State',
-      dotColor: '#007a5e',
+      dotColor: '#005643',
       file: 'north_dakota_state_wvball.json',
       statsSiteUrl: 'https://gobison.com/sports/womens-volleyball/stats/2026',
       rosterSiteUrl: 'https://gobison.com/sports/womens-volleyball/roster/print'
@@ -1197,7 +1197,7 @@
       id: 'kansas_city_wvball',
       name: 'Kansas City Roos',
       shortName: 'Kansas City',
-      dotColor: '#ffc72c',
+      dotColor: '#004b87',
       file: 'kansas_city_wvball.json',
       statsSiteUrl: 'https://kcroos.com/sports/womens-volleyball/stats/2026',
       rosterSiteUrl: 'https://kcroos.com/sports/womens-volleyball/roster/print'
@@ -1317,27 +1317,27 @@
     try { localStorage.setItem('tap_color_mode', mode); } catch (e) {}
   }
 
-// ── Render Team Pills (alphabetical, Non-Conf last) ─────────────────────────
-function renderTeamPills() {
-  const pillsContainer = document.getElementById('teamPills');
+  // ── Render Team Pills (alphabetical, Non-Conf last) ─────────────────────────
+  function renderTeamPills() {
+    const pillsContainer = document.getElementById('teamPills');
 
-  const orderedTeams = Object.values(TEAMS_CONFIG).sort((a, b) => {
-    if (!!a.isNonConf !== !!b.isNonConf) return a.isNonConf ? 1 : -1; // Non-Conf always last
-    return a.shortName.localeCompare(b.shortName);                    // otherwise A–Z
-  });
+    const orderedTeams = Object.values(TEAMS_CONFIG).sort((a, b) => {
+      if (!!a.isNonConf !== !!b.isNonConf) return a.isNonConf ? 1 : -1; // Non-Conf always last
+      return a.shortName.localeCompare(b.shortName);                    // otherwise A–Z
+    });
 
-  pillsContainer.innerHTML = orderedTeams.map(t => {
-    const isNC = !!t.isNonConf;
-    const dotClass = isNC ? "team-pill-dot ring" : "team-pill-dot";
-    const pillClass = `team-pill ${isNC ? 'non-conf' : ''} ${t.id === CURRENT_TEAM ? 'active' : ''}`;
-    return `
-      <button class="${pillClass}" data-team="${t.id}" onclick="selectTeam('${t.id}', this)">
-        <span class="${dotClass}" style="color:${t.dotColor}"></span>
-        <span id="${isNC ? 'nonConfPillLabel' : ''}">${t.shortName}</span>
-      </button>
-    `;
-  }).join('');
-}
+    pillsContainer.innerHTML = orderedTeams.map(t => {
+      const isNC = !!t.isNonConf;
+      const dotClass = isNC ? "team-pill-dot ring" : "team-pill-dot";
+      const pillClass = `team-pill ${isNC ? 'non-conf' : ''} ${t.id === CURRENT_TEAM ? 'active' : ''}`;
+      return `
+        <button class="${pillClass}" data-team="${t.id}" onclick="selectTeam('${t.id}', this)">
+          <span class="${dotClass}" style="color:${t.dotColor}"></span>
+          <span id="${isNC ? 'nonConfPillLabel' : ''}">${t.shortName}</span>
+        </button>
+      `;
+    }).join('');
+  }
 
   // ── Switch Offensive / Defensive Tab ───────────────────────────────────────
   function switchTab(tab) {
