@@ -8,7 +8,7 @@ Multi-division collegiate ice hockey player & team stats scraper:
 Site styles ("style" in TEAMS_CONFIG):
   - "new"  Sidearm Nuxt/Vue (Skaters/Goaltenders dropdown + Team Stats tab)
   - "old"  Sidearm jQuery UI tabs (grouped two-row headers, section-title rows)
-  - "asu"  Arizona State (WMT Digital) - pre-rendered DOM tables
+  - "asu"  Arizona State (WMT Digital) - stats app inside an <iframe> (own pipeline)
 
 Output (repo-relative, resolved from this script's location):
   docs/hockey/<slug>.json
@@ -1823,79 +1823,242 @@ async def scrape_single_team_old_style(context: BrowserContext, team_cfg: Dict[s
         team_data = build_team_data(team_cfg, "Old Style (jQuery UI tabs)", team_stats, merged)
         return write_team_json(slug, team_data)
 
-# ── Arizona State (WMT Digital) Specific Team Stats Parser ───────────────────
-def parse_team_stats_asu_wmt(soup: BeautifulSoup) -> Dict[str, str]:
+# ── Arizona State (WMT Statistics, stats inside an <iframe>) ─────────────────
+# ASU's stats page embeds a separate stats app in a (nested) iframe, so page.content()
+# on the main page never contains the tables. Everything below is used ONLY for style == "asu".
+#   Team tab   : one <table> per section, each under an <h2> (Shots, Power Plays, ...)
+#   Individual : Overall -> Skaters / Goaltenders
+#   Names      : "Benjamin Kevan , open statistics" (hidden suffix), "First Last" order
+#   Goalies    : GP and MIN but no GS column
+#   Roster     : card-style <li> list (?view=list) or table (?view=table)
+def _strip_asu_name(raw: str) -> str:
+    return re.sub(r"\s*,?\s*open statistics\s*$", "", " ".join(str(raw).split()), flags=re.I).strip()
+
+async def fetch_roster_asu_list(context: BrowserContext, roster_url: str, label: str) -> Dict[str, Dict[str, str]]:
+    """Card/list roster: <li><strong>#</strong> ... <h3><a>Name</a></h3> ... <strong>Class</strong> ... <strong>Position</strong>"""
+    roster_lookup: Dict[str, Dict[str, str]] = {}
+    if not roster_url:
+        return roster_lookup
+    page: Optional[Page] = None
+    try:
+        page = await context.new_page()
+        await page.goto(roster_url, wait_until="domcontentloaded", timeout=25000)
+        try:
+            await page.wait_for_selector("h3", timeout=10000)
+        except Exception:
+            pass
+        try:
+            await page.wait_for_load_state("networkidle", timeout=3000)
+        except Exception:
+            pass
+        soup = BeautifulSoup(await page.content(), "html.parser")
+        for li in soup.find_all("li"):
+            h3 = li.find("h3")
+            if not h3:
+                continue
+            name_el = h3.find("a") or h3
+            name = clean_name(_strip_asu_name(name_el.get_text(" ", strip=True)))
+            if not is_valid_player_candidate(name):
+                continue
+            num, pos, yr = "", "", ""
+            for st in li.find_all("strong"):
+                t = " ".join(st.get_text(" ", strip=True).split())
+                if not num and re.match(r"^\d{1,2}$", t):
+                    num = clean_number(t)
+                elif not pos and normalize_position(t):
+                    pos = normalize_position(t)
+                elif not yr and normalize_year(t):
+                    yr = normalize_year(t)
+            _add_roster(roster_lookup, name, num, pos, yr)
+    except Exception as e:
+        logger.warning(f"[{label}] Error fetching ASU list roster: {e}")
+    finally:
+        if page:
+            await page.close()
+    return roster_lookup
+
+async def fetch_roster_asu(context: BrowserContext, roster_url: str, label: str) -> Dict[str, Dict[str, str]]:
+    """Try the configured roster URL with the standard roster parser, then fall back to the list-view parser."""
+    lookup = await fetch_roster(context, roster_url, label)
+    if len(lookup) >= MIN_ROSTER_ENTRIES:
+        return lookup
+    list_url = re.sub(r"view=\w+", "view=list", roster_url) if "view=" in roster_url else (
+        roster_url + ("&" if "?" in roster_url else "?") + "view=list")
+    for url in dict.fromkeys([roster_url, list_url]):
+        alt = await fetch_roster_asu_list(context, url, label)
+        if len(alt) > len(lookup):
+            lookup = alt
+        if len(lookup) >= MIN_ROSTER_ENTRIES:
+            break
+    return lookup
+
+def parse_players_asu(soup: BeautifulSoup, kind: str) -> List[Dict[str, Any]]:
+    """kind: 'skaters' or 'goalies'. Reuses the header flattening helpers (header = 1-2 rows)."""
+    mapper = map_skater_header if kind == "skaters" else map_goalie_header
+    out: List[Dict[str, Any]] = []
+    for table in soup.find_all("table"):
+        mapping, body_rows, _ = _grouped_mapping(table, mapper)
+        if kind == "skaters":
+            if not ("g" in mapping and "pts" in mapping and "gp" in mapping):
+                continue
+        else:
+            if not ("gp" in mapping and ("gaa" in mapping or "sv_pct" in mapping)):
+                continue
+        name_idx = mapping.get("name", 1)
+        num_idx = mapping.get("number", 0)
+
+        for r in body_rows:
+            cells = [" ".join(c.get_text(" ", strip=True).split()) for c in r.find_all(["td", "th"])]
+            if len(cells) < 6:
+                continue
+            c_name = clean_name(_strip_asu_name(cells[name_idx] if name_idx < len(cells) else ""))
+            if not is_valid_player_candidate(c_name):
+                continue
+            raw_num = cells[num_idx] if num_idx < len(cells) else ""
+
+            if kind == "skaters":
+                p: Dict[str, Any] = {"number": clean_number(raw_num), "name": c_name,
+                                     "position": "F", "year": "", "is_goalie": False}
+                for key in ("gp", "g", "a", "pts", "sh", "blk", "ppg", "shg", "gwg"):
+                    p[key] = _cell(cells, mapping, key, "0")
+                if "pn_pim" in mapping:
+                    p["pn_pim"] = _cell(cells, mapping, "pn_pim", "0-0")
+                elif "pen" in mapping and "pim" in mapping:
+                    p["pn_pim"] = f"{_cell(cells, mapping, 'pen', '0')}-{_cell(cells, mapping, 'pim', '0')}"
+                else:
+                    p["pn_pim"] = "0-0"
+            else:
+                gaa_f = _f(_cell(cells, mapping, "gaa", "0"))
+                gp = _cell(cells, mapping, "gp", "0")
+                p = {
+                    "number": clean_number(raw_num), "name": c_name, "position": "G",
+                    "year": "", "is_goalie": True,
+                    # ASU publishes GP but no GS column, so only games played is recorded.
+                    "gp_gs": f"{gp}-{_cell(cells, mapping, 'gs', '0')}" if "gs" in mapping else gp,
+                    "ga": _cell(cells, mapping, "ga", "0"),
+                    "gaa": f"{gaa_f:.2f}" if gaa_f is not None else "0.00",
+                    "sv": _cell(cells, mapping, "sv", "0"),
+                    "sv_pct": _cell(cells, mapping, "sv_pct", ".000"),
+                    "sho": _cell(cells, mapping, "sho", "0"),
+                    "w_l_t": (f"{clean_stat_int(_cell(cells, mapping, 'w', '0'))}-"
+                              f"{clean_stat_int(_cell(cells, mapping, 'l', '0'))}-"
+                              f"{clean_stat_int(_cell(cells, mapping, 't', '0'))}"),
+                    "min": _cell(cells, mapping, "min", "0:00"),
+                }
+            out.append(p)
+        if out:
+            break
+    return out
+
+def parse_team_stats_asu(soup: BeautifulSoup) -> Dict[str, str]:
+    """
+    One table per section, each preceded by an <h2>. Rows: [label, team, opponent].
+    Labels: Goals Per Game / Shot Percentage / Shots Per Game, Power Play Percentage,
+    Penalties "Per Game" / "Minutes Per Game", Faceoffs "Percentage". Values are decimals (.227).
+    """
     found: Dict[str, str] = {}
-    current_section = ""
-
-    rows = soup.find_all("tr")
-    for r in rows:
-        label_el = r.select_one(".stats-table__comparison-label, .body-cell--sticky, th, td:first-child")
-        if not label_el:
+    section = ""
+    for el in soup.find_all(["h1", "h2", "h3", "table"]):
+        if el.name != "table":
+            section = _OLD_SECTIONS.get(_norm(el.get_text(" ", strip=True)), section)
             continue
+        for row in el.find_all("tr"):
+            cells = [" ".join(c.get_text(" ", strip=True).split()) for c in row.find_all(["td", "th"])]
+            if len(cells) < 2:
+                continue
+            n0 = _norm(cells[0]).replace(" - ", "-")
+            if not n0:
+                continue  # header row ("Sort by this column | Arizona St. | Opponents")
 
-        label_text = " ".join(label_el.get_text(" ", strip=True).split())
-        label_clean = label_text.lower()
+            # anchor rows, in case a section heading is not an <h2>
+            if n0 == "goals-shots":
+                section = "SHOTS"
+            elif n0 == "goals-opportunities":
+                section = "POWER_PLAYS"
+            elif n0 == "won-lost":
+                section = "FACEOFFS"
 
-        if "shot" in label_clean and len(r.find_all("td")) <= 1:
-            current_section = "SHOTS"
-            continue
-        elif "power play" in label_clean and len(r.find_all("td")) <= 1:
-            current_section = "POWER_PLAYS"
-            continue
-        elif "penalt" in label_clean and len(r.find_all("td")) <= 1:
-            current_section = "PENALTIES"
-            continue
-        elif "faceoff" in label_clean and len(r.find_all("td")) <= 1:
-            current_section = "FACEOFFS"
-            continue
+            team_val = cells[1].strip()
+            opp_val = cells[2].strip() if len(cells) > 2 else ""
 
-        cells = [c.get_text(" ", strip=True) for c in r.find_all("td")]
-        if len(cells) < 2:
-            continue
-
-        val_home = cells[1].strip() if len(cells) > 1 else ""
-        val_opp = cells[2].strip() if len(cells) > 2 else ""
-
-        if "goals per game" in label_clean and "goals_per_game" not in found and val_home:
-            found["goals_per_game"] = val_home
-            if val_opp:
-                found["goals_against_per_game"] = val_opp
-        elif "shots per game" in label_clean and "shots_per_game" not in found and val_home:
-            found["shots_per_game"] = val_home
-        elif ("shot percentage" in label_clean or "shot %" in label_clean) and "shot_pct" not in found and val_home:
-            v = _pct_str(val_home)
-            if v:
-                found["shot_pct"] = v
-        elif ("power play percentage" in label_clean or "conversion percentage" in label_clean or "pp pct" in label_clean) and "pp_pct" not in found:
-            if val_home:
-                v = _pct_str(val_home)
-                if v:
-                    found["pp_pct"] = v
-            if val_opp and "pk_pct" not in found:
-                pk = _pk_str(val_opp)
-                if pk:
-                    found["pk_pct"] = pk
-        elif ("penalties per game" in label_clean or (label_clean == "per game" and current_section == "PENALTIES")) \
-                and "pen_per_game" not in found and val_home:
-            found["pen_per_game"] = val_home
-        elif ("penalty minutes per game" in label_clean or "minutes per game" in label_clean or "pim/g" in label_clean) \
-                and "pim_per_game" not in found and val_home:
-            found["pim_per_game"] = val_home
-        elif ("percentage" in label_clean or "faceoff %" in label_clean or "faceoff" in label_clean) and "faceoff_pct" not in found and val_home:
-            v = _pct_str(val_home)
-            if v:
-                found["faceoff_pct"] = v
-
+            if section == "SHOTS":
+                if "goals per game" in n0 and "goals_per_game" not in found and team_val:
+                    found["goals_per_game"] = team_val
+                    if opp_val:
+                        found["goals_against_per_game"] = opp_val
+                elif ("shot percentage" in n0 or "shot pct" in n0) and "shot_pct" not in found:
+                    v = _pct_str(team_val)
+                    if v:
+                        found["shot_pct"] = v
+                elif "shots per game" in n0 and "shots_per_game" not in found and team_val:
+                    found["shots_per_game"] = team_val
+            elif section == "POWER_PLAYS":
+                if ("power play percentage" in n0 or "conversion percentage" in n0) and "shooting" not in n0:
+                    if "pp_pct" not in found:
+                        v = _pct_str(team_val)
+                        if v:
+                            found["pp_pct"] = v
+                    if "pk_pct" not in found:
+                        pk = _pk_str(opp_val)
+                        if pk:
+                            found["pk_pct"] = pk
+            elif section == "PENALTIES":
+                if "per game" in n0 and "minute" not in n0 and "pen_per_game" not in found and team_val:
+                    found["pen_per_game"] = team_val
+                elif "minutes per game" in n0 and "pim_per_game" not in found and team_val:
+                    found["pim_per_game"] = team_val
+            elif section == "FACEOFFS":
+                if "percentage" in n0 and "faceoff_pct" not in found:
+                    v = _pct_str(team_val)
+                    if v:
+                        found["faceoff_pct"] = v
     return {k: found.get(k, "-") for k in TEAM_STAT_KEYS}
 
-async def scrape_single_team_asu_wmt(context: BrowserContext, team_cfg: Dict[str, Any],
-                                     semaphore: asyncio.Semaphore) -> Dict[str, Any]:
+def tables_debug_dump(soup: BeautifulSoup, max_rows: int = 40) -> str:
+    lines = [f"tables on page: {len(soup.find_all('table'))}"]
+    for i, t in enumerate(soup.find_all("table")[:10]):
+        lines.append(f"  table[{i}] rows={len(t.find_all('tr'))}")
+        for r in t.find_all("tr")[:max_rows // 4]:
+            lines.append("    " + repr([" ".join(c.get_text(' ', strip=True).split()) for c in r.find_all(['td', 'th'])]))
+    return "\n".join(lines)
+
+async def _find_asu_stats_frame(page: Page, timeout_s: float = 25.0) -> Optional[Any]:
+    """The stats app lives in an iframe; find the frame that has the Team/Individual tabs."""
+    deadline = time.time() + timeout_s
+    while time.time() < deadline:
+        for fr in page.frames:
+            try:
+                if await fr.get_by_role("tab", name=re.compile(r"^\s*Individual\s*$", re.I)).count() > 0:
+                    return fr
+            except Exception:
+                continue
+        await page.wait_for_timeout(500)
+    return None
+
+async def _click_frame_tab(frame: Any, name: str) -> bool:
+    """Select a role=tab inside the stats frame and confirm aria-selected."""
+    tab = frame.get_by_role("tab", name=re.compile(rf"^\s*{re.escape(name)}\s*$", re.I)).first
+    try:
+        if await tab.count() == 0:
+            return False
+        if (await tab.get_attribute("aria-selected")) != "true":
+            try:
+                await tab.click(timeout=4000)
+            except Exception:
+                await tab.evaluate("el => el.click()")
+            await frame.page.wait_for_timeout(900)
+        return (await tab.get_attribute("aria-selected")) == "true"
+    except Exception as e:
+        logger.debug(f"ASU tab '{name}' error: {e}")
+        return False
+
+async def scrape_single_team_asu(context: BrowserContext, team_cfg: Dict[str, Any],
+                                 semaphore: asyncio.Semaphore) -> Dict[str, Any]:
     async with semaphore:
         slug, label = team_cfg["slug"], team_cfg["name"]
-        logger.info(f"Processing {label} (Men's Hockey, ASU WMT Digital)...")
+        logger.info(f"Processing {label} (Men's Hockey, ASU WMT iframe)...")
 
-        roster_task = asyncio.create_task(fetch_roster(context, team_cfg.get("roster_url", ""), label))
+        roster_task = asyncio.create_task(fetch_roster_asu(context, team_cfg.get("roster_url", ""), label))
 
         raw_players: List[Dict[str, Any]] = []
         team_stats: Dict[str, str] = {k: "-" for k in TEAM_STAT_KEYS}
@@ -1904,31 +2067,44 @@ async def scrape_single_team_asu_wmt(context: BrowserContext, team_cfg: Dict[str
         try:
             page = await context.new_page()
             await page.goto(team_cfg["stats_url"], wait_until="domcontentloaded", timeout=35000)
-            try:
-                await page.wait_for_selector(".stats-table__row, table", timeout=8000)
-            except Exception:
-                pass
+            frame = await _find_asu_stats_frame(page)
+            if frame is None:
+                raise RuntimeError("stats iframe (Team/Individual tabs) not found")
 
-            html = await page.content()
-            soup = BeautifulSoup(html, "html.parser")
+            async def snap() -> BeautifulSoup:
+                try:
+                    await frame.locator("table").first.wait_for(timeout=8000)
+                except Exception:
+                    pass
+                return BeautifulSoup(await frame.content(), "html.parser")
 
-            # 1. Skaters
-            skaters = parse_skaters_table(soup)
+            # 1. Team tab
+            if not await _click_frame_tab(frame, "Team"):
+                logger.warning(f"[{label}] Could not confirm Team tab is selected; parsing anyway.")
+            soup_team = await snap()
+            team_stats = parse_team_stats_asu(soup_team)
+            if all(v == "-" for v in team_stats.values()):
+                logger.warning(f"[{label}] No team stats parsed. Dump:\n{tables_debug_dump(soup_team)}")
+
+            # 2. Individual -> Overall -> Skaters
+            await _click_frame_tab(frame, "Individual")
+            await _click_frame_tab(frame, "Overall")
+            await _click_frame_tab(frame, "Skaters")
+            soup_sk = await snap()
+            skaters = parse_players_asu(soup_sk, "skaters")
             if not skaters:
-                skaters = parse_skaters_table_grouped(soup)
+                logger.warning(f"[{label}] No skaters parsed. Dump:\n{tables_debug_dump(soup_sk)}")
 
-            # 2. Goaltenders
-            goalies = parse_goalies_table(soup)
+            # 3. Goaltenders
+            await _click_frame_tab(frame, "Goaltenders")
+            soup_gk = await snap()
+            goalies = parse_players_asu(soup_gk, "goalies")
             if not goalies:
-                goalies = parse_goalies_table_grouped(soup)
+                logger.warning(f"[{label}] No goalies parsed. Dump:\n{tables_debug_dump(soup_gk)}")
 
+            # Goalies first: they also appear (zero-filled) in the Skaters table.
             raw_players.extend(goalies)
             raw_players.extend(skaters)
-
-            # 3. Team stats
-            team_stats = parse_team_stats_asu_wmt(soup)
-            if all(v == "-" for v in team_stats.values()):
-                team_stats = parse_team_stats(soup)
 
         except Exception as e:
             logger.error(f"[{label}] Error navigating stats page: {e}")
@@ -1940,7 +2116,7 @@ async def scrape_single_team_asu_wmt(context: BrowserContext, team_cfg: Dict[str
         merged = merge_with_roster(raw_players, roster_lookup)
         logger.info(f"[{label}] {len(merged)} players ({sum(1 for p in merged if p.get('is_goalie') == 'true')} goalies), "
                     f"team stats found: {sum(1 for v in team_stats.values() if v != '-')}/{len(TEAM_STAT_KEYS)}")
-        team_data = build_team_data(team_cfg, "WMT Digital (Static DOM)", team_stats, merged)
+        team_data = build_team_data(team_cfg, "ASU (WMT Statistics iframe)", team_stats, merged)
         return write_team_json(slug, team_data)
 
 # ── Per-Team Isolated Browser Context + Router Dispatcher ────────────────────
@@ -1963,7 +2139,7 @@ async def scrape_team(browser: Browser, team_cfg: Dict[str, Any],
         if style == "old":
             return await scrape_single_team_old_style(context, team_cfg, semaphore)
         elif style == "asu":
-            return await scrape_single_team_asu_wmt(context, team_cfg, semaphore)
+            return await scrape_single_team_asu(context, team_cfg, semaphore)
         return await scrape_single_team_new_style(context, team_cfg, semaphore)
     finally:
         await context.close()
