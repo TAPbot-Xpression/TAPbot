@@ -1,4 +1,4 @@
-# TAPbot
+# TAPbot (Tommie Athletic Productions Broadcast Operations Tool)
 
 TAPbot is the data engine powering Tommie Athletic Productions (TAP) broadcast graphics at the University of St. Thomas. It scrapes season stats, conference standings, national polls, and team schedules from official athletics sites and formats them into structured JSON feeds. A set of web dashboards publishes the data on GitHub Pages, and broadcast graphics systems (Ross XPression / Datalinq) read the JSON files directly.
 
