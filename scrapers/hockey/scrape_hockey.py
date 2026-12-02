@@ -12,18 +12,26 @@ Site styles ("style" in TEAMS_CONFIG):
 
 Output (repo-relative, resolved from this script's location):
   docs/hockey/<slug>.json
-  docs/hockey/st_thomas_mhockey_roster.xlsx  (Excel export matching TEAM ROSTERS format)
-  docs/hockey/st_thomas_whockey_roster.xlsx  (Excel export matching TEAM ROSTERS format)
+  docs/hockey/st_thomas_mhockey_roster.xlsx  (Men's Excel roster export)
+  docs/hockey/st_thomas_whockey_roster.xlsx  (Women's Excel roster export)
   docs/hockey/last_scan.json
   debug/<slug>_*.html|png   (only with --debug, only when a goalie step fails)
 
-Excel Export Format (TEAM ROSTERS sheet):
-  - Home roster in A:H with St. Thomas Purple banner (#510C76, text #FFFFFF).
-  - Away rosters shifted horizontally to the right (K:R, U:AB, AE:AL, etc.).
-  - Banners are dynamically styled with each team's official Primary Color (background)
-    and Secondary Color (text), with Non-Conference default (#D9D9D9 / #000000).
-  - Men's Workbook: 1-99 fixed jersey grid layout across rows 3-101 (freeze panes A3).
-  - Women's Workbook: Sequential compact list grouped row-by-row in roster order (freeze panes A3).
+Excel Exports (TEAM ROSTERS sheet):
+  - Both Men's and Women's workbooks feature:
+    * Home roster in Cols A:H (A:H for Men and A:H for Women) with St. Thomas Purple banner (#510C76, text #FFFFFF).
+    * Away rosters shifted horizontally to the right with 2-column spacer gaps.
+    * Away headers styled with each team's Primary Color (BKGD) and Secondary Color (text),
+      defaulting to Light Grey (#D9D9D9) / Black text (#000000) for Non-Conference opponents.
+    * Freeze panes set at A3.
+  - Men's Workbook Specifics:
+    * Columns: NUM, NAME, POS, YEAR, GOALS/GAA, STAT 2/SV%, STAT 3/REC, STAT 4/SO
+    * Fixed 1-99 jersey row grid across rows 3-101.
+  - Women's Workbook Specifics:
+    * Columns: NUM, FIRST NAME, LAST NAME, POS, YEAR, GOALS (REC), GP (GAA), ASSISTS (SV%)
+    * Skater stats: Goals, Games Played, Assists.
+    * Goalie stats: Record (W-L-T), Goals Against Average (GAA), Save Percentage (SV%).
+    * Grouped team-by-team sequentially row-by-row (starting at Row 3).
 """
 
 from __future__ import annotations
@@ -468,14 +476,37 @@ def load_non_conf_config() -> List[Dict[str, Any]]:
         logger.warning(f"Could not load {path}: {e}")
         return []
 
-# ── Excel Export (TEAM ROSTERS: Home + Side-by-Side Away) ─────────────────────
+# ── Excel Export Helpers ──────────────────────────────────────────────────────
 EXCEL_HOME_SLUGS = {"men": "st_thomas_mhockey", "women": "st_thomas_whockey"}
-EXCEL_HEADERS = ["NUM", "NAME", "POS", "YEAR", "GOALS/GAA", "STAT 2/SV%", "STAT 3/REC", "STAT 4/SO"]
-EXCEL_COL_WIDTHS = [8.0, 39.3, 8.0, 8.0, 12.0, 12.0, 12.0, 13.0]
+
+# Men's headers & column widths (8 columns total)
+MENS_HEADERS = ["NUM", "NAME", "POS", "YEAR", "GOALS/GAA", "STAT 2/SV%", "STAT 3/REC", "STAT 4/SO"]
+MENS_COL_WIDTHS = [8.0, 39.3, 8.0, 8.0, 12.0, 12.0, 12.0, 13.0]
+
+# Women's headers & column widths (8 columns total: NUM, FIRST NAME, LAST NAME, POS, YEAR, GOALS (REC), GP (GAA), ASSISTS (SV%))
+WOMENS_HEADERS = ["NUM", "FIRST NAME", "LAST NAME", "POS", "YEAR", "GOALS (REC)", "GP (GAA)", "ASSISTS (SV%)"]
+WOMENS_COL_WIDTHS = [8.0, 18.0, 22.0, 8.0, 8.0, 14.0, 12.0, 14.0]
+
 SECTION_COL_WIDTH = 8
 AWAY_GAP_COLS = 2
 
-def _roster_stat_values(p: Dict[str, Any]) -> List[Any]:
+_NAME_SUFFIXES = {"jr", "sr", "ii", "iii", "iv"}
+_NAME_PARTICLES = {"van", "von", "de", "del", "di", "da", "du", "la", "le", "der", "den", "ten", "st", "st."}
+
+def _split_name(full: Any) -> Tuple[str, str]:
+    """'Mary Van Der Berg' -> ('Mary', 'Van Der Berg'); 'John Smith Jr.' -> ('John', 'Smith Jr.')"""
+    parts = str(full or "").split()
+    if len(parts) <= 1:
+        return (parts[0] if parts else ""), ""
+    suffix = ""
+    if len(parts) > 2 and parts[-1].lower().rstrip(".") in _NAME_SUFFIXES:
+        suffix = parts.pop()
+    i = len(parts) - 1
+    while i > 1 and parts[i - 1].lower() in _NAME_PARTICLES:
+        i -= 1
+    return " ".join(parts[:i]), f"{' '.join(parts[i:])} {suffix}".strip()
+
+def _mens_stat_values(p: Dict[str, Any]) -> List[Any]:
     """[stat1..stat4]. Skaters: goals only. Goalies: GAA, SV%, record, shutouts."""
     if _is_goalie_record(p):
         try:
@@ -490,19 +521,32 @@ def _roster_stat_values(p: Dict[str, Any]) -> List[Any]:
         ]
     return [str(p.get("g") or "0"), None, None, None]
 
+def _womens_stat_values(p: Dict[str, Any]) -> List[Any]:
+    """[stat1..stat3]. Skater: Goals, GP, Assists. Goalie: Record (W-L-T), GAA, SV%."""
+    if _is_goalie_record(p):
+        return [
+            str(p.get("w_l_t") or "0-0-0"),
+            str(p.get("gaa") or "0.00"),
+            str(p.get("sv_pct") or ".000"),
+        ]
+    return [
+        str(p.get("g") or "0"),
+        str(p.get("gp") or "0"),
+        str(p.get("a") or "0"),
+    ]
+
 def _away_year(y: Any) -> str:
     y = str(y or "").strip()
     return f"{y.title()}." if y else ""
 
-def _write_team_section(
+def _write_mens_team_section(
     ws: Any,
     c0: int,
     title: str,
     players: List[Dict[str, Any]],
     bg_color: str,
     text_color: str,
-    away: bool,
-    use_fixed_grid: bool = True
+    away: bool
 ) -> None:
     from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.utils import get_column_letter
@@ -515,70 +559,93 @@ def _write_team_section(
     t.alignment = Alignment(horizontal="center", vertical="center")
 
     # Column Headers (Row 2)
-    for i, h in enumerate(EXCEL_HEADERS):
+    for i, h in enumerate(MENS_HEADERS):
         c = ws.cell(row=2, column=c0 + i, value=h)
         c.font = Font(name="Calibri", size=11, bold=True)
         c.alignment = Alignment(horizontal="left" if i == 1 else "center", vertical="center")
-        ws.column_dimensions[get_column_letter(c0 + i)].width = EXCEL_COL_WIDTHS[i]
+        ws.column_dimensions[get_column_letter(c0 + i)].width = MENS_COL_WIDTHS[i]
 
-    if use_fixed_grid:
-        # Pre-fill NUM column with jersey numbers 1-99 for Men's sheet
-        for n in range(1, 100):
-            ws.cell(row=n + 2, column=c0, value=n)
+    # Pre-fill NUM column with jersey numbers 1-99 for Men's grid
+    for n in range(1, 100):
+        ws.cell(row=n + 2, column=c0, value=n)
 
-        extra_row = 103
-        for p in players:
-            num_str = str(p.get("number") or "").strip()
-            if num_str.isdigit() and 1 <= int(num_str) <= 99 and not ws.cell(row=int(num_str) + 2, column=c0 + 1).value:
-                r = int(num_str) + 2
-            else:
-                r = extra_row
-                extra_row += 1
-                ws.cell(row=r, column=c0, value=int(num_str) if num_str.isdigit() else num_str)
-
-            name = str(p.get("name") or "")
-            pos = str(p.get("position") or "")
-            year = str(p.get("year") or "")
-
-            ws.cell(row=r, column=c0 + 1, value=name if away else name.upper())
-            ws.cell(row=r, column=c0 + 2, value=pos.upper())
-            ws.cell(row=r, column=c0 + 3, value=_away_year(year) if away else year.upper())
-
-            for idx, val in enumerate(_roster_stat_values(p)):
-                if val is None:
-                    continue
-                stat_cell = ws.cell(row=r, column=c0 + 4 + idx, value=val)
-                if isinstance(val, str):
-                    stat_cell.number_format = "@"
-    else:
-        # Women's Sheet: Sequential compact roster grouping starting at row 3
-        for idx_p, p in enumerate(players):
-            r = idx_p + 3
-            num_str = str(p.get("number") or "").strip()
+    # Place players by jersey number
+    extra_row = 103
+    for p in players:
+        num_str = str(p.get("number") or "").strip()
+        if num_str.isdigit() and 1 <= int(num_str) <= 99 and not ws.cell(row=int(num_str) + 2, column=c0 + 1).value:
+            r = int(num_str) + 2
+        else:
+            r = extra_row
+            extra_row += 1
             ws.cell(row=r, column=c0, value=int(num_str) if num_str.isdigit() else num_str)
 
-            name = str(p.get("name") or "")
-            pos = str(p.get("position") or "")
-            year = str(p.get("year") or "")
+        name = str(p.get("name") or "")
+        pos = str(p.get("position") or "")
+        year = str(p.get("year") or "")
 
-            ws.cell(row=r, column=c0 + 1, value=name if away else name.upper())
-            ws.cell(row=r, column=c0 + 2, value=pos.upper())
-            ws.cell(row=r, column=c0 + 3, value=_away_year(year) if away else year.upper())
+        ws.cell(row=r, column=c0 + 1, value=name if away else name.upper())
+        ws.cell(row=r, column=c0 + 2, value=pos.upper())
+        ws.cell(row=r, column=c0 + 3, value=_away_year(year) if away else year.upper())
 
-            for idx_s, val in enumerate(_roster_stat_values(p)):
-                if val is None:
-                    continue
-                stat_cell = ws.cell(row=r, column=c0 + 4 + idx_s, value=val)
-                if isinstance(val, str):
-                    stat_cell.number_format = "@"
+        for idx, val in enumerate(_mens_stat_values(p)):
+            if val is None:
+                continue
+            stat_cell = ws.cell(row=r, column=c0 + 4 + idx, value=val)
+            if isinstance(val, str):
+                stat_cell.number_format = "@"
+
+def _write_womens_team_section(
+    ws: Any,
+    c0: int,
+    title: str,
+    players: List[Dict[str, Any]],
+    bg_color: str,
+    text_color: str,
+    away: bool
+) -> None:
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter
+
+    # Banner Header (Row 1)
+    ws.merge_cells(start_row=1, start_column=c0, end_row=1, end_column=c0 + SECTION_COL_WIDTH - 1)
+    t = ws.cell(row=1, column=c0, value=title)
+    t.fill = PatternFill(start_color=bg_color, end_color=bg_color, fill_type="solid")
+    t.font = Font(name="Calibri", size=11, bold=True, color=text_color)
+    t.alignment = Alignment(horizontal="center", vertical="center")
+
+    # Column Headers (Row 2)
+    for i, h in enumerate(WOMENS_HEADERS):
+        c = ws.cell(row=2, column=c0 + i, value=h)
+        c.font = Font(name="Calibri", size=11, bold=True)
+        c.alignment = Alignment(horizontal="left" if i in (1, 2) else "center", vertical="center")
+        ws.column_dimensions[get_column_letter(c0 + i)].width = WOMENS_COL_WIDTHS[i]
+
+    # Sequential compact roster grouping starting at Row 3
+    for idx_p, p in enumerate(players):
+        r = idx_p + 3
+        num_str = str(p.get("number") or "").strip()
+        ws.cell(row=r, column=c0, value=int(num_str) if num_str.isdigit() else num_str)
+
+        first_name, last_name = _split_name(p.get("name"))
+        pos = str(p.get("position") or "")
+        year = str(p.get("year") or "")
+
+        ws.cell(row=r, column=c0 + 1, value=first_name if away else first_name.upper())
+        ws.cell(row=r, column=c0 + 2, value=last_name if away else last_name.upper())
+        ws.cell(row=r, column=c0 + 3, value=pos.upper())
+        ws.cell(row=r, column=c0 + 4, value=_away_year(year) if away else year.upper())
+
+        for idx_s, val in enumerate(_womens_stat_values(p)):
+            if val is None:
+                continue
+            stat_cell = ws.cell(row=r, column=c0 + 5 + idx_s, value=val)
+            if isinstance(val, str):
+                stat_cell.number_format = "@"
 
 def export_st_thomas_workbooks(all_teams: List[Dict[str, Any]], gender_filter: str = "all") -> None:
     """
-    Builds docs/hockey/<st_thomas_slug>_roster.xlsx (TEAM ROSTERS sheet).
-      - Home roster in cols A:H.
-      - Each away team shifted horizontally to the right (K:R, U:AB, AE:AL...).
-      - Away banners dynamically colored using TEAM_COLORS (Non-Conf gets #D9D9D9 / #000000).
-      - Men's workbook uses 1-99 grid; Women's workbook uses compact row-by-row layout.
+    Builds docs/hockey/<st_thomas_slug>_roster.xlsx (TEAM ROSTERS sheet) for Men and Women.
     """
     try:
         import openpyxl
@@ -600,45 +667,78 @@ def export_st_thomas_workbooks(all_teams: List[Dict[str, Any]], gender_filter: s
         ws = wb.active
         ws.title = "TEAM ROSTERS"
 
-        use_fixed_grid = (gender == "men")
-
-        # 1. HOME TEAM ROSTER (Cols A:H -> c0=1)
         home_bg, home_text = TEAM_COLORS.get(home_slug, ("510C76", "FFFFFF"))
-        _write_team_section(
-            ws,
-            c0=1,
-            title="HOME TEAM ROSTER",
-            players=home_players,
-            bg_color=home_bg,
-            text_color=home_text,
-            away=False,
-            use_fixed_grid=use_fixed_grid
-        )
 
-        # 2. AWAY TEAM ROSTERS (Shifted horizontally: K:R -> c0=11, U:AB -> c0=21, etc.)
-        away_cfgs = [t for t in all_teams if t.get("gender") == gender and t["slug"] != home_slug]
-        away_cfgs.sort(key=lambda t: (t.get("conference") == "Non-Conference", t["name"].lower()))
-
-        for k, cfg in enumerate(away_cfgs):
-            away_data = read_existing_json(cfg["slug"])
-            away_players = [p for p in (away_data.get("players") or []) if str(p.get("name") or "").strip()]
-            c0 = (SECTION_COL_WIDTH + AWAY_GAP_COLS) + 1 + k * (SECTION_COL_WIDTH + AWAY_GAP_COLS)
-
-            if cfg.get("conference") == "Non-Conference" or cfg["slug"] not in TEAM_COLORS:
-                bg_color, text_color = DEFAULT_NON_CONF_COLORS
-            else:
-                bg_color, text_color = TEAM_COLORS[cfg["slug"]]
-
-            _write_team_section(
+        if gender == "men":
+            # 1. Men's HOME TEAM ROSTER (Cols A:H -> c0=1)
+            _write_mens_team_section(
                 ws,
-                c0=c0,
-                title=f"AWAY TEAM ROSTER - {cfg['name'].upper()}",
-                players=away_players,
-                bg_color=bg_color,
-                text_color=text_color,
-                away=True,
-                use_fixed_grid=use_fixed_grid
+                c0=1,
+                title="HOME TEAM ROSTER",
+                players=home_players,
+                bg_color=home_bg,
+                text_color=home_text,
+                away=False
             )
+
+            # 2. Men's AWAY TEAM ROSTERS (Cols K:R -> c0=11, U:AB -> c0=21, etc.)
+            away_cfgs = [t for t in all_teams if t.get("gender") == gender and t["slug"] != home_slug]
+            away_cfgs.sort(key=lambda t: (t.get("conference") == "Non-Conference", t["name"].lower()))
+
+            for k, cfg in enumerate(away_cfgs):
+                away_data = read_existing_json(cfg["slug"])
+                away_players = [p for p in (away_data.get("players") or []) if str(p.get("name") or "").strip()]
+                c0 = (SECTION_COL_WIDTH + AWAY_GAP_COLS) + 1 + k * (SECTION_COL_WIDTH + AWAY_GAP_COLS)
+
+                if cfg.get("conference") == "Non-Conference" or cfg["slug"] not in TEAM_COLORS:
+                    bg_color, text_color = DEFAULT_NON_CONF_COLORS
+                else:
+                    bg_color, text_color = TEAM_COLORS[cfg["slug"]]
+
+                _write_mens_team_section(
+                    ws,
+                    c0=c0,
+                    title=f"AWAY TEAM ROSTER - {cfg['name'].upper()}",
+                    players=away_players,
+                    bg_color=bg_color,
+                    text_color=text_color,
+                    away=True
+                )
+        else:
+            # 1. Women's HOME TEAM ROSTER (Cols A:H -> c0=1)
+            _write_womens_team_section(
+                ws,
+                c0=1,
+                title="HOME TEAM ROSTER",
+                players=home_players,
+                bg_color=home_bg,
+                text_color=home_text,
+                away=False
+            )
+
+            # 2. Women's AWAY TEAM ROSTERS (Cols K:R -> c0=11, U:AB -> c0=21, etc.)
+            away_cfgs = [t for t in all_teams if t.get("gender") == gender and t["slug"] != home_slug]
+            away_cfgs.sort(key=lambda t: (t.get("conference") == "Non-Conference", t["name"].lower()))
+
+            for k, cfg in enumerate(away_cfgs):
+                away_data = read_existing_json(cfg["slug"])
+                away_players = [p for p in (away_data.get("players") or []) if str(p.get("name") or "").strip()]
+                c0 = (SECTION_COL_WIDTH + AWAY_GAP_COLS) + 1 + k * (SECTION_COL_WIDTH + AWAY_GAP_COLS)
+
+                if cfg.get("conference") == "Non-Conference" or cfg["slug"] not in TEAM_COLORS:
+                    bg_color, text_color = DEFAULT_NON_CONF_COLORS
+                else:
+                    bg_color, text_color = TEAM_COLORS[cfg["slug"]]
+
+                _write_womens_team_section(
+                    ws,
+                    c0=c0,
+                    title=f"AWAY TEAM ROSTER - {cfg['name'].upper()}",
+                    players=away_players,
+                    bg_color=bg_color,
+                    text_color=text_color,
+                    away=True
+                )
 
         ws.freeze_panes = "A3"
 
@@ -646,7 +746,7 @@ def export_st_thomas_workbooks(all_teams: List[Dict[str, Any]], gender_filter: s
         try:
             OUT_DIR.mkdir(parents=True, exist_ok=True)
             wb.save(out_path)
-            layout_desc = "1-99 grid" if use_fixed_grid else "compact row-by-row"
+            layout_desc = "1-99 grid" if gender == "men" else "split name + row-by-row"
             logger.info(f"✓ Exported {out_path.name}: Home (A:H) + {len(away_cfgs)} Away teams side-by-side ({layout_desc})")
         except Exception as e:
             logger.error(f"[{home_slug}] could not save {out_path}: {e}")
@@ -1908,7 +2008,7 @@ async def run_scraper(gender_filter: str, only: Optional[List[str]], debug: bool
     # Write overall status file for hockey
     write_run_status("hockey", before_snapshot)
 
-    # Build St. Thomas roster workbooks (Men: 1-99 grid, Women: compact row-by-row)
+    # Build St. Thomas roster Excel workbooks (Men's & Women's)
     export_st_thomas_workbooks(all_teams, gender_filter)
 
     logger.info(f"Finished in {time.time() - start:.1f}s")
