@@ -385,7 +385,7 @@
     .div-btn.active {
       background: linear-gradient(135deg, var(--team-primary) 0%, var(--surface-3) 100%);
       border-color: var(--team-accent);
-      color: var(--team-btn-text, #ffffff);
+      color: #ffffff; /* Guaranteed crisp white text across both dark and light modes */
       box-shadow: 0 0 18px var(--team-glow), inset 0 1px 1px rgba(255,255,255,0.2);
       transform: scale(1.02);
     }
@@ -531,9 +531,9 @@
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.78rem;
       font-weight: 800;
-      background: rgba(0, 0, 0, 0.25);
-      border: 1px solid var(--border-light);
-      color: var(--text);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
       padding: 0.15rem 0.5rem;
       border-radius: 6px;
       min-width: 40px;
@@ -547,14 +547,15 @@
     }
 
     .spotlight-name {
-      font-size: 1.5rem;
+      font-size: 1.55rem;
       font-weight: 800;
       letter-spacing: -0.02em;
+      color: #ffffff; /* Guaranteed white text in both light and dark mode */
     }
 
     .spotlight-sub {
       font-size: 0.88rem;
-      color: var(--text-muted);
+      color: var(--team-light, #e9d5ff);
       font-family: 'JetBrains Mono', monospace;
     }
 
@@ -716,12 +717,13 @@
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
+      flex-wrap: wrap;
     }
 
     .site-link-btn {
       display: inline-flex;
       align-items: center;
-      padding: 0.2rem 0.5rem;
+      padding: 0.25rem 0.55rem;
       border-radius: 6px;
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border-light);
@@ -731,6 +733,7 @@
       font-weight: 700;
       text-decoration: none;
       transition: all 0.15s ease;
+      white-space: nowrap;
     }
 
     .site-link-btn:hover {
@@ -739,6 +742,21 @@
       border-color: var(--team-accent);
       box-shadow: 0 0 8px var(--team-glow);
     }
+
+    .site-link-btn.btn-excel {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #10b981;
+    }
+
+    .site-link-btn.btn-excel:hover {
+      background: #10b981;
+      color: #ffffff;
+      border-color: #10b981;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+    }
+
+    .site-link-btn.hidden { display: none !important; }
 
     .status-bar {
       display: flex;
@@ -755,6 +773,8 @@
       border-radius: 50%;
       background: var(--green);
     }
+    .status-dot.warn  { background: var(--amber); }
+    .status-dot.error { background: var(--red); }
 
     .filter-tabs {
       display: flex;
@@ -893,6 +913,10 @@
       box-shadow: inset 0 -3px 0 var(--team-accent);
     }
 
+    .team-stat-box.is-non-conf-box {
+      cursor: default;
+    }
+
     .team-stat-label {
       font-size: 0.74rem;
       font-weight: 800;
@@ -985,6 +1009,28 @@
       color: var(--text-muted);
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .empty .empty-title {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 0.4rem;
+    }
+
+    .empty .empty-steps {
+      display: inline-block;
+      text-align: left;
+      margin-top: 0.9rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(0,0,0,0.15);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1.15rem;
     }
 
     /* ── Footer ──────────────────────────────────────────────────────────────── */
@@ -1117,6 +1163,7 @@
           <div class="header-links-group">
             <a id="teamStatsLink" href="#" target="_blank" rel="noopener noreferrer" class="site-link-btn">Stats Site ↗</a>
             <a id="teamRosterLink" href="#" target="_blank" rel="noopener noreferrer" class="site-link-btn">Roster Site ↗</a>
+            <a id="teamExcelLink" href="st_thomas_mhockey_roster.xlsx" download class="site-link-btn btn-excel" title="Direct download Excel Roster Workbook">📥 Roster Excel ⤓</a>
             <a id="teamJsonLink" href="#" target="_blank" rel="noopener noreferrer" class="site-link-btn">JSON ↗</a>
           </div>
         </div>
@@ -1164,7 +1211,7 @@
       <div class="table-card-left">
         <div class="table-card-title-wrap">
           <span class="table-card-title" id="teamStatsCardTitle">Overall Team Stats</span>
-          <span class="search-hint" style="font-size:0.82rem; margin-left:0.4rem;">(Click any stat below to rank conference programs)</span>
+          <span class="search-hint" id="teamStatsCardHint" style="font-size:0.82rem; margin-left:0.4rem;">(Click any stat below to rank conference programs)</span>
         </div>
       </div>
     </div>
@@ -1470,6 +1517,15 @@
     document.getElementById('pageTitle').textContent = `${cfg.conferenceLabel} ${cfg.divisionLabel} Season Stats`;
     document.getElementById('footerSubtitle').textContent = `${cfg.conferenceLabel} ${cfg.divisionLabel} Statistics`;
 
+    // Update dynamic Excel direct download link for current division
+    const excelLink = document.getElementById('teamExcelLink');
+    if (excelLink) {
+      const excelFile = division === 'women' ? 'st_thomas_whockey_roster.xlsx' : 'st_thomas_mhockey_roster.xlsx';
+      excelLink.href = excelFile;
+      excelLink.download = excelFile;
+      excelLink.title = `Download ${cfg.divisionLabel} Roster Excel Workbook`;
+    }
+
     HOCKEY_CACHE = {};
     renderTeamPills();
     selectTeam(cfg.defaultSlug);
@@ -1516,16 +1572,12 @@
     const token = ++LOAD_TOKEN;
     const divCfg = TEAMS_CONFIG[CURRENT_DIVISION];
     const team = divCfg.teams.find(t => t.slug === teamSlug) || divCfg.teams[0];
+    const isNonConf = !!team.isNonConf;
 
     document.getElementById('statusDot').className = 'status-dot';
     document.getElementById('statusDot').style.background = '';
     document.getElementById('statusText').textContent = 'Loading…';
     showTablePanel(`Loading ${team.shortName} hockey stats…`);
-
-    const statsSiteUrl = team.statsSiteUrl || '';
-    const rosterSiteUrl = team.rosterSiteUrl || '';
-    setLink('teamStatsLink', statsSiteUrl, `View official ${team.shortName} stats`);
-    setLink('teamRosterLink', rosterSiteUrl, `View official ${team.shortName} roster`);
 
     const jsonLink = document.getElementById('teamJsonLink');
     if (jsonLink) {
@@ -1544,6 +1596,43 @@
 
       if (!team.isNonConf) {
         HOCKEY_CACHE[team.slug] = data.team_stats || {};
+      }
+
+      // Configure Stats and Roster hyperlinks (supporting both conference and non-conf payloads)
+      if (isNonConf) {
+        const statsUrl  = RAW_DATA.source_stats_url || team.statsSiteUrl || '';
+        const rosterUrl = RAW_DATA.source_roster_url || team.rosterSiteUrl || '';
+        const rawName   = (RAW_DATA.team && RAW_DATA.team !== 'Non-Conf') ? RAW_DATA.team : 'Non-Conf Opponent';
+
+        setLink('teamStatsLink', statsUrl, `View official ${rawName} stats on their athletics website`);
+        setLink('teamRosterLink', rosterUrl, `View official ${rawName} roster on their athletics website`);
+
+        const pill = document.querySelector(`.team-pill[data-team="${team.slug}"] span:last-child`);
+        if (pill) {
+          pill.textContent = (RAW_DATA.status === 'empty' || !RAW_DATA.team || RAW_DATA.team === 'Non-Conf')
+            ? 'Non-Conf'
+            : `${rawName} (Non-Conf)`;
+        }
+
+        if (RAW_DATA.status === 'empty' || (!RAW_DATA.players && !RAW_DATA.team_stats)) {
+          document.getElementById('statusDot').className = 'status-dot warn';
+          document.getElementById('statusText').textContent = 'No opponent loaded';
+          document.getElementById('metaBar').innerHTML =
+            `<strong>Non-Conf ${divCfg.divisionLabel}</strong> · Waiting for an opponent link`;
+          showTablePanel(`
+            <span class="empty-title">No ${divCfg.divisionLabel} Opponent Loaded</span>
+            ${esc(RAW_DATA.message || 'Add a stats link to load a non-conference opponent.')}
+            <br>
+            <span class="empty-steps">
+              GitHub → Actions → "Scrape Hockey Stats" → Run workflow<br>
+              Paste the opponent's stats link into non_conf_config.json
+            </span>`);
+          renderTeamStatsGrid();
+          return;
+        }
+      } else {
+        setLink('teamStatsLink', team.statsSiteUrl || '', `View official ${team.shortName} stats`);
+        setLink('teamRosterLink', team.rosterSiteUrl || '', `View official ${team.shortName} roster`);
       }
 
       PLAYERS = (data.players || []).map(p => ({
@@ -1575,23 +1664,34 @@
 
       calculateRanks();
 
-      const updatedTime = RAW_DATA.generated_at ? new Date(RAW_DATA.generated_at).toLocaleString() : 'Live';
-      const teamDisplayName = RAW_DATA.team || team.name;
+      const updatedTime = RAW_DATA.last_updated || RAW_DATA.generated_at ? new Date(RAW_DATA.last_updated || RAW_DATA.generated_at).toLocaleString() : 'Live';
+      const teamDisplayName = (isNonConf && RAW_DATA.team && RAW_DATA.team !== 'Non-Conf')
+        ? `${RAW_DATA.team} (Non-Conf)`
+        : (RAW_DATA.team || team.name);
+
       document.getElementById('metaBar').innerHTML = `<strong>${esc(teamDisplayName)}</strong> · Updated: ${esc(updatedTime)}`;
       document.getElementById('tableTitle').textContent = `${teamDisplayName} ${divCfg.divisionLabel} Stats`;
       document.getElementById('teamStatsCardTitle').textContent = `${teamDisplayName} Team Stats`;
       document.getElementById('statusDot').className = 'status-dot';
       document.getElementById('statusText').textContent = `${PLAYERS.length} Players`;
 
+      if (isNonConf) {
+        document.getElementById('teamStatsCardHint').style.display = 'none';
+      } else {
+        document.getElementById('teamStatsCardHint').style.display = 'inline';
+      }
+
       renderTable();
       renderTeamStatsGrid();
     } catch (err) {
       if (token !== LOAD_TOKEN) return;
       PLAYERS = [];
-      document.getElementById('statusDot').className = 'status-dot';
-      document.getElementById('statusDot').style.background = 'var(--red)';
+      document.getElementById('statusDot').className = 'status-dot error';
       document.getElementById('statusText').textContent = 'Error';
-      showTablePanel(`<span style="color:#f87171">Failed to load stats for ${esc(team.name)} (${esc(team.slug)}.json).</span><br><small style="color:var(--text-muted)">Ensure the hockey scraper has generated this file.</small>`);
+      const hint = isNonConf
+        ? `The Non-Conf file hasn't been created yet. Run the GitHub workflow once and it will appear.`
+        : `Ensure the hockey scraper has generated this file.`;
+      showTablePanel(`<span style="color:#f87171">Failed to load stats for ${esc(team.name)} (${esc(team.slug)}.json).</span><br><small style="color:var(--text-muted)">${hint}</small>`);
       renderTeamStatsGrid();
     }
   }
@@ -1900,7 +2000,6 @@
   }
 
   // ── Utility Helpers ────────────────────────────────────────────────────────
-  // Handles "2.0", ".257", "25.7%" and "-" (missing)
   function parseStat(val) {
     if (val === undefined || val === null || val === '-' || val === '--' || val === '') return MISSING;
     const cleanStr = String(val).replace('%', '').replace('+', '').trim();
@@ -1914,8 +2013,11 @@
     if (url) {
       el.href = url;
       el.title = title || '';
+      el.classList.remove('hidden');
       el.style.display = 'inline-flex';
     } else {
+      el.removeAttribute('href');
+      el.classList.add('hidden');
       el.style.display = 'none';
     }
   }
