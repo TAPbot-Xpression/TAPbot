@@ -1,10 +1,6 @@
 {
   "sport": "basketball",
-  "last_scan": "2026-12-02T05:46:57.866287+00:00",
+  "last_scan": "2026-12-02T06:49:29.124520+00:00",
   "last_updated": "2026-12-02T05:46:57.762589+00:00",
-  "teams_updated": [
-    "kansas_city_women",
-    "non_conf_women",
-    "st_thomas_women"
-  ]
+  "teams_updated": []
 }

@@ -1,8 +1,8 @@
 {
-  "last_scan": "2026-12-02T05:51:24.374547+00:00",
-  "last_updated": "2026-11-30T22:30:49.142545+00:00",
-  "updated_at": "2026-11-30T22:30:49.142545+00:00",
-  "generated_at": "2026-11-30T22:30:49.142545+00:00",
+  "last_scan": "2026-12-02T06:56:04.267051+00:00",
+  "last_updated": "2026-12-02T06:56:04.267051+00:00",
+  "updated_at": "2026-12-02T06:56:04.267051+00:00",
+  "generated_at": "2026-12-02T06:56:04.267051+00:00",
   "team": "St. Thomas (MN)",
   "sports": {
     "football": {
@@ -343,12 +343,6 @@
       "game_count": 8,
       "games": [
         {
-          "game_id": "6650123",
-          "date": "Dec. 2",
-          "home_away": "AT",
-          "opponent": "{SUP}17{}Minnesota"
-        },
-        {
           "game_id": "6646430",
           "date": "Dec. 10",
           "home_away": "VS",
@@ -389,60 +383,66 @@
           "date": "Jan. 7",
           "home_away": "AT",
           "opponent": "North Dakota St."
+        },
+        {
+          "game_id": "6648267",
+          "date": "Jan. 9",
+          "home_away": "AT",
+          "opponent": "North Dakota"
         }
       ],
       "opponent_schedule": {
-        "team": "{SUP}17{}Minnesota",
+        "team": "Grand Canyon",
         "source": "auto",
         "game_count": 8,
         "games": [
           {
-            "game_id": "6650123",
-            "date": "Dec. 2",
+            "game_id": "6646428",
+            "date": "Dec. 3",
             "home_away": "VS",
+            "opponent": "Georgia St."
+          },
+          {
+            "game_id": "6646429",
+            "date": "Dec. 7",
+            "home_away": "VS",
+            "opponent": "Southeast Mo. St."
+          },
+          {
+            "game_id": "6646430",
+            "date": "Dec. 10",
+            "home_away": "AT",
             "opponent": "St. Thomas"
           },
           {
-            "game_id": "6650125",
-            "date": "Dec. 6",
+            "game_id": "6646431",
+            "date": "Dec. 19",
             "home_away": "AT",
-            "opponent": "Purdue"
+            "opponent": "Northern Ariz."
           },
           {
-            "game_id": "6650129",
-            "date": "Dec. 9",
-            "home_away": "VS",
-            "opponent": "UNI"
-          },
-          {
-            "game_id": "6650133",
-            "date": "Dec. 12",
-            "home_away": "VS",
-            "opponent": "Kansas City"
-          },
-          {
-            "game_id": "6650136",
-            "date": "Dec. 15",
-            "home_away": "VS",
-            "opponent": "Mercyhurst"
-          },
-          {
-            "game_id": "6650142",
-            "date": "Dec. 20",
-            "home_away": "VS",
-            "opponent": "Grambling"
-          },
-          {
-            "game_id": "6647206",
+            "game_id": "6651365",
             "date": "Dec. 30",
             "home_away": "AT",
-            "opponent": "{SUP}18{}Maryland"
+            "opponent": "San Jose St."
           },
           {
-            "game_id": "6650146",
+            "game_id": "6650196",
             "date": "Jan. 2",
+            "home_away": "AT",
+            "opponent": "Air Force"
+          },
+          {
+            "game_id": "6651719",
+            "date": "Jan. 6",
             "home_away": "VS",
-            "opponent": "Indiana"
+            "opponent": "New Mexico"
+          },
+          {
+            "game_id": "6651721",
+            "date": "Jan. 9",
+            "home_away": "AT",
+            "opponent": "UC Davis"
           }
         ]
       }
