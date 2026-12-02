@@ -17,12 +17,13 @@ Output (repo-relative, resolved from this script's location):
   docs/hockey/last_scan.json
   debug/<slug>_*.html|png   (only with --debug, only when a goalie step fails)
 
-Excel Export Format (TEAM ROSTERS sheet - Horizontal / Side-by-Side):
-  - Fixed 1-99 jersey row grid across rows 3-101 (freeze panes at A3).
-  - Home roster in A:H: jersey slots 1-99, purple banner (#510C76).
-  - Away rosters shifted horizontally to the right (K:R, U:AB, AE:AL, etc.):
-    each team has an 8-column block with a 2-column gap between teams, green banner (#00B050),
-    and exact 1-99 jersey row alignment matching the home team.
+Excel Export Format (TEAM ROSTERS sheet):
+  - Home roster in A:H with St. Thomas Purple banner (#510C76, text #FFFFFF).
+  - Away rosters shifted horizontally to the right (K:R, U:AB, AE:AL, etc.).
+  - Banners are dynamically styled with each team's official Primary Color (background)
+    and Secondary Color (text), with Non-Conference default (#D9D9D9 / #000000).
+  - Men's Workbook: 1-99 fixed jersey grid layout across rows 3-101 (freeze panes A3).
+  - Women's Workbook: Sequential compact list grouped row-by-row in roster order (freeze panes A3).
 """
 
 from __future__ import annotations
@@ -239,6 +240,30 @@ TEAM_STAT_KEYS = [
     "pp_pct", "pk_pct", "pen_per_game", "pim_per_game", "faceoff_pct",
 ]
 
+# Official Primary / Secondary Hex Colors for Banner Background & Text
+TEAM_COLORS: Dict[str, Tuple[str, str]] = {
+    "st_thomas_mhockey": ("510C76", "FFFFFF"),        # Purple / White
+    "st_thomas_whockey": ("510C76", "FFFFFF"),        # Purple / White
+    "arizona_state_mhockey": ("8C1D40", "FFC627"),    # Maroon / Gold
+    "colorado_college_mhockey": ("000000", "F2AF36"), # Black / Tiger Gold
+    "denver_mhockey": ("BA0C2F", "A89968"),           # Crimson / Gold
+    "miami_oh_mhockey": ("B61E2E", "FFFFFF"),         # Red / White
+    "minnesota_duluth_mhockey": ("7A0019", "FFCC33"), # Maroon / Gold
+    "north_dakota_mhockey": ("009A44", "FFFFFF"),     # Kelly Green / White
+    "omaha_mhockey": ("000000", "D71920"),            # Black / Red
+    "st_cloud_state_mhockey": ("CD1041", "000000"),   # Spirit Red / Black
+    "western_michigan_mhockey": ("532E1F", "F1C500"), # Brown / Gold
+    "minnesota_whockey": ("7A0019", "FFCC33"),        # Maroon / Gold
+    "wisconsin_whockey": ("C5050C", "FFFFFF"),        # Badger Red / White
+    "ohio_state_whockey": ("BB0000", "FFFFFF"),       # Scarlet / White
+    "st_cloud_state_whockey": ("CD1041", "000000"),   # Spirit Red / Black
+    "bemidji_state_whockey": ("004D44", "FFFFFF"),    # Forest Green / White
+    "minnesota_duluth_whockey": ("7A0019", "FFCC33"), # Maroon / Gold
+    "minnesota_state_whockey": ("480059", "F7E400"),  # Purple / Gold
+}
+
+DEFAULT_NON_CONF_COLORS = ("D9D9D9", "000000")  # Light Grey / Black Text
+
 DISCARD_TERMS = {
     "team", "tm", "total", "totals", "opponent", "opponents", "opp",
     "season", "overall", "conference", "goals", "assists", "points", "shots",
@@ -443,7 +468,7 @@ def load_non_conf_config() -> List[Dict[str, Any]]:
         logger.warning(f"Could not load {path}: {e}")
         return []
 
-# ── Excel Export (TEAM ROSTERS: Home + Side-by-Side Away on 1-99 Grid) ────────
+# ── Excel Export (TEAM ROSTERS: Home + Side-by-Side Away) ─────────────────────
 EXCEL_HOME_SLUGS = {"men": "st_thomas_mhockey", "women": "st_thomas_whockey"}
 EXCEL_HEADERS = ["NUM", "NAME", "POS", "YEAR", "GOALS/GAA", "STAT 2/SV%", "STAT 3/REC", "STAT 4/SO"]
 EXCEL_COL_WIDTHS = [8.0, 39.3, 8.0, 8.0, 12.0, 12.0, 12.0, 13.0]
@@ -469,15 +494,24 @@ def _away_year(y: Any) -> str:
     y = str(y or "").strip()
     return f"{y.title()}." if y else ""
 
-def _write_team_section(ws: Any, c0: int, title: str, players: List[Dict[str, Any]], color: str, away: bool) -> None:
+def _write_team_section(
+    ws: Any,
+    c0: int,
+    title: str,
+    players: List[Dict[str, Any]],
+    bg_color: str,
+    text_color: str,
+    away: bool,
+    use_fixed_grid: bool = True
+) -> None:
     from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.utils import get_column_letter
 
     # Banner Header (Row 1)
     ws.merge_cells(start_row=1, start_column=c0, end_row=1, end_column=c0 + SECTION_COL_WIDTH - 1)
     t = ws.cell(row=1, column=c0, value=title)
-    t.fill = PatternFill(start_color=color, end_color=color, fill_type="solid")
-    t.font = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
+    t.fill = PatternFill(start_color=bg_color, end_color=bg_color, fill_type="solid")
+    t.font = Font(name="Calibri", size=11, bold=True, color=text_color)
     t.alignment = Alignment(horizontal="center", vertical="center")
 
     # Column Headers (Row 2)
@@ -487,42 +521,64 @@ def _write_team_section(ws: Any, c0: int, title: str, players: List[Dict[str, An
         c.alignment = Alignment(horizontal="left" if i == 1 else "center", vertical="center")
         ws.column_dimensions[get_column_letter(c0 + i)].width = EXCEL_COL_WIDTHS[i]
 
-    # Pre-fill NUM column with jersey numbers 1-99
-    for n in range(1, 100):
-        ws.cell(row=n + 2, column=c0, value=n)
+    if use_fixed_grid:
+        # Pre-fill NUM column with jersey numbers 1-99 for Men's sheet
+        for n in range(1, 100):
+            ws.cell(row=n + 2, column=c0, value=n)
 
-    # Place players by jersey number
-    extra_row = 103
-    for p in players:
-        num_str = str(p.get("number") or "").strip()
-        if num_str.isdigit() and 1 <= int(num_str) <= 99 and not ws.cell(row=int(num_str) + 2, column=c0 + 1).value:
-            r = int(num_str) + 2
-        else:
-            r = extra_row
-            extra_row += 1
+        extra_row = 103
+        for p in players:
+            num_str = str(p.get("number") or "").strip()
+            if num_str.isdigit() and 1 <= int(num_str) <= 99 and not ws.cell(row=int(num_str) + 2, column=c0 + 1).value:
+                r = int(num_str) + 2
+            else:
+                r = extra_row
+                extra_row += 1
+                ws.cell(row=r, column=c0, value=int(num_str) if num_str.isdigit() else num_str)
+
+            name = str(p.get("name") or "")
+            pos = str(p.get("position") or "")
+            year = str(p.get("year") or "")
+
+            ws.cell(row=r, column=c0 + 1, value=name if away else name.upper())
+            ws.cell(row=r, column=c0 + 2, value=pos.upper())
+            ws.cell(row=r, column=c0 + 3, value=_away_year(year) if away else year.upper())
+
+            for idx, val in enumerate(_roster_stat_values(p)):
+                if val is None:
+                    continue
+                stat_cell = ws.cell(row=r, column=c0 + 4 + idx, value=val)
+                if isinstance(val, str):
+                    stat_cell.number_format = "@"
+    else:
+        # Women's Sheet: Sequential compact roster grouping starting at row 3
+        for idx_p, p in enumerate(players):
+            r = idx_p + 3
+            num_str = str(p.get("number") or "").strip()
             ws.cell(row=r, column=c0, value=int(num_str) if num_str.isdigit() else num_str)
 
-        name = str(p.get("name") or "")
-        pos = str(p.get("position") or "")
-        year = str(p.get("year") or "")
+            name = str(p.get("name") or "")
+            pos = str(p.get("position") or "")
+            year = str(p.get("year") or "")
 
-        ws.cell(row=r, column=c0 + 1, value=name if away else name.upper())
-        ws.cell(row=r, column=c0 + 2, value=pos.upper())
-        ws.cell(row=r, column=c0 + 3, value=_away_year(year) if away else year.upper())
+            ws.cell(row=r, column=c0 + 1, value=name if away else name.upper())
+            ws.cell(row=r, column=c0 + 2, value=pos.upper())
+            ws.cell(row=r, column=c0 + 3, value=_away_year(year) if away else year.upper())
 
-        for idx, val in enumerate(_roster_stat_values(p)):
-            if val is None:
-                continue
-            stat_cell = ws.cell(row=r, column=c0 + 4 + idx, value=val)
-            if isinstance(val, str):
-                stat_cell.number_format = "@"
+            for idx_s, val in enumerate(_roster_stat_values(p)):
+                if val is None:
+                    continue
+                stat_cell = ws.cell(row=r, column=c0 + 4 + idx_s, value=val)
+                if isinstance(val, str):
+                    stat_cell.number_format = "@"
 
 def export_st_thomas_workbooks(all_teams: List[Dict[str, Any]], gender_filter: str = "all") -> None:
     """
     Builds docs/hockey/<st_thomas_slug>_roster.xlsx (TEAM ROSTERS sheet).
-      - Fixed 1-99 jersey row grid across rows 3-101 (freeze panes at A3).
-      - Home roster in cols A:H (#510C76).
-      - Each away team shifted horizontally to the right (K:R, U:AB, AE:AL...) (#00B050).
+      - Home roster in cols A:H.
+      - Each away team shifted horizontally to the right (K:R, U:AB, AE:AL...).
+      - Away banners dynamically colored using TEAM_COLORS (Non-Conf gets #D9D9D9 / #000000).
+      - Men's workbook uses 1-99 grid; Women's workbook uses compact row-by-row layout.
     """
     try:
         import openpyxl
@@ -544,8 +600,20 @@ def export_st_thomas_workbooks(all_teams: List[Dict[str, Any]], gender_filter: s
         ws = wb.active
         ws.title = "TEAM ROSTERS"
 
+        use_fixed_grid = (gender == "men")
+
         # 1. HOME TEAM ROSTER (Cols A:H -> c0=1)
-        _write_team_section(ws, c0=1, title="HOME TEAM ROSTER", players=home_players, color="510C76", away=False)
+        home_bg, home_text = TEAM_COLORS.get(home_slug, ("510C76", "FFFFFF"))
+        _write_team_section(
+            ws,
+            c0=1,
+            title="HOME TEAM ROSTER",
+            players=home_players,
+            bg_color=home_bg,
+            text_color=home_text,
+            away=False,
+            use_fixed_grid=use_fixed_grid
+        )
 
         # 2. AWAY TEAM ROSTERS (Shifted horizontally: K:R -> c0=11, U:AB -> c0=21, etc.)
         away_cfgs = [t for t in all_teams if t.get("gender") == gender and t["slug"] != home_slug]
@@ -554,14 +622,22 @@ def export_st_thomas_workbooks(all_teams: List[Dict[str, Any]], gender_filter: s
         for k, cfg in enumerate(away_cfgs):
             away_data = read_existing_json(cfg["slug"])
             away_players = [p for p in (away_data.get("players") or []) if str(p.get("name") or "").strip()]
-            c0 = (SECTION_COL_WIDTH + AWAY_GAP_COLS) + 1 + k * (SECTION_COL_WIDTH + AWAY_GAP_COLS)  # 11, 21, 31...
+            c0 = (SECTION_COL_WIDTH + AWAY_GAP_COLS) + 1 + k * (SECTION_COL_WIDTH + AWAY_GAP_COLS)
+
+            if cfg.get("conference") == "Non-Conference" or cfg["slug"] not in TEAM_COLORS:
+                bg_color, text_color = DEFAULT_NON_CONF_COLORS
+            else:
+                bg_color, text_color = TEAM_COLORS[cfg["slug"]]
+
             _write_team_section(
                 ws,
                 c0=c0,
                 title=f"AWAY TEAM ROSTER - {cfg['name'].upper()}",
                 players=away_players,
-                color="00B050",
-                away=True
+                bg_color=bg_color,
+                text_color=text_color,
+                away=True,
+                use_fixed_grid=use_fixed_grid
             )
 
         ws.freeze_panes = "A3"
@@ -570,7 +646,8 @@ def export_st_thomas_workbooks(all_teams: List[Dict[str, Any]], gender_filter: s
         try:
             OUT_DIR.mkdir(parents=True, exist_ok=True)
             wb.save(out_path)
-            logger.info(f"✓ Exported {out_path.name}: Home (A:H) + {len(away_cfgs)} Away teams side-by-side on 1-99 grid")
+            layout_desc = "1-99 grid" if use_fixed_grid else "compact row-by-row"
+            logger.info(f"✓ Exported {out_path.name}: Home (A:H) + {len(away_cfgs)} Away teams side-by-side ({layout_desc})")
         except Exception as e:
             logger.error(f"[{home_slug}] could not save {out_path}: {e}")
 
@@ -1831,7 +1908,7 @@ async def run_scraper(gender_filter: str, only: Optional[List[str]], debug: bool
     # Write overall status file for hockey
     write_run_status("hockey", before_snapshot)
 
-    # Build St. Thomas roster workbooks (Home + All Away teams side-by-side on 1-99 grid)
+    # Build St. Thomas roster workbooks (Men: 1-99 grid, Women: compact row-by-row)
     export_st_thomas_workbooks(all_teams, gender_filter)
 
     logger.info(f"Finished in {time.time() - start:.1f}s")
