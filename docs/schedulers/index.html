@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="../favicon.png" />
   <link rel="apple-touch-icon" href="../favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
 
   <style>
@@ -54,7 +54,7 @@
       --radius-sm:      8px;
     }
 
-    /* ── Light Mode Color Overrides ─────────────────────────────────────────── */
+    /* ── Light Mode Color Overrides (Standardized across TAPbot) ────────────── */
     [data-color-mode="light"] {
       --bg:             #f8fafc;
       --surface:        #ffffff;
@@ -139,6 +139,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 1.25rem;
+      flex-wrap: wrap;
     }
 
     .wordmark {
@@ -163,6 +164,7 @@
       font-weight: 900;
       letter-spacing: -0.03em;
       line-height: 1.15;
+      color: var(--text);
     }
 
     .meta {
@@ -192,8 +194,8 @@
       gap: 0.35rem;
       padding: 0.45rem 0.85rem;
       border-radius: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-light);
       color: var(--team-accent);
       font-size: 0.82rem;
       font-weight: 700;
@@ -1062,8 +1064,10 @@
 
   // ── Color Mode (Dark / Light) ────────────────────────────────────────────────
   function toggleColorMode() {
-    const current = document.documentElement.getAttribute('data-color-mode') || 'dark';
-    applyColorMode(current === 'dark' ? 'light' : 'dark');
+    const htmlEl = document.documentElement;
+    const currentMode = htmlEl.getAttribute('data-color-mode') || 'dark';
+    const nextMode = currentMode === 'dark' ? 'light' : 'dark';
+    applyColorMode(nextMode);
   }
 
   function applyColorMode(mode) {
@@ -1075,7 +1079,8 @@
 
   // ══ INIT ════════════════════════════════════════════════════════════════════
   try {
-    applyColorMode(localStorage.getItem('tap_color_mode') || 'dark');
+    const savedMode = localStorage.getItem('tap_color_mode') || 'dark';
+    applyColorMode(savedMode);
   } catch (e) {}
 
   loadAll();
