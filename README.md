@@ -66,7 +66,6 @@ TAPbot/
 │   ├── football/             # (In development)
 │   └── soccer/               # (In development)
 ├── others/                   # Supporting production tools
-│   ├── schedulers/           # Schedule utilities and campus config files
 │   └── scores/               # fetch_scores.py, game_ids.txt (local in-game tool)
 ├── docs/                     # Static site root served by GitHub Pages
 │   ├── index.html            # Hub Site dashboard with tally lights
