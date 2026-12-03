@@ -4,18 +4,17 @@ St. Thomas (MN) Multi-Sport Unified Schedule Scraper:
 Football, Volleyball, Baseball, Softball, Men's Basketball, Women's Basketball,
 Men's Hockey, Women's Hockey, Men's Soccer, Women's Soccer.
 
-Combines North Campus and South Campus scrapers and adds Women's Hockey.
 Outputs all sport schedules to a single JSON file: 'docs/schedulers/all_schedules.json',
 and writes sport-wide run status to 'docs/schedulers/last_scan.json'.
 
 Features:
-  1. Pulls schedules via the NCAA API (schedule-alt route) keeping the NEXT 8
-     St. Thomas games AFTER today (current day games excluded).
-  2. Finds the opponent for St. Thomas's next game and pulls THAT team's next
-     8 games too (opponent_schedule).
+  1. Pulls schedules via the NCAA API (schedule-alt route) keeping up to 9 games
+     from TODAY forward (Central Time / UTC -06:00, including today's game).
+  2. Finds the opponent for St. Thomas's current/next upcoming game (including today)
+     and pulls THAT team's next games too (opponent_schedule).
   3. Automatic fallback:
      - Football: weekly scoreboard scanning (weeks 01-16).
-     - Other sports: daily scoreboard scanning forward from tomorrow.
+     - Other sports: daily scoreboard scanning forward from today.
   4. Formats ranked opponents with XPression superscript tags: '{SUP}14{}Opponent Name'.
   5. Config overrides: specify opponent override per sport in config_all.txt (or fallback config.txt).
 
@@ -35,8 +34,8 @@ Optimizations & Safeguards Applied:
   7. Optimized Game Resolution: Efficient lookup avoiding repeated full-array re-sorting per scanned day.
 
 Usage:
-    python scrape_schedules.py                 # next 8 games per sport
-    python scrape_schedules.py --games 5       # next 5 games per sport
+    python scrape_schedules.py                 # next 9 games per sport (including today)
+    python scrape_schedules.py --games 5       # custom game count per sport
     python scrape_schedules.py --season 2026   # academic year start (2026 for 2026-27)
     python scrape_schedules.py --dump          # save raw responses
     python scrape_schedules.py --scan          # skip schedule-alt, use scoreboard scan
@@ -63,7 +62,7 @@ logger = logging.getLogger("schedule_scraper")
 BASE_URL = "https://ncaa-api.henrygd.me"   # swap for your self-hosted URL if you have one
 TEAM_SEO = "st-thomas-mn"
 TEAM_NAME = "St. Thomas (MN)"
-MAX_GAMES = 8                              # upcoming games to keep PER TEAM, PER SPORT
+MAX_GAMES = 9                              # upcoming games to keep PER TEAM, PER SPORT (including today)
 DELAY = 0.35                               # public API limit: 3 requests/sec (~0.33s interval)
 
 # Timezone definition (Central Time / UTC -06:00)
@@ -350,7 +349,8 @@ def build_entry(rec: Dict[str, Any], me: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def next_games(games: List[Dict[str, Any]], today: date, limit: int) -> List[Dict[str, Any]]:
-    keep = [g for g in games if g.get("_date") is None or g["_date"] > today]
+    # Includes games happening today (>= today)
+    keep = [g for g in games if g.get("_date") is None or g["_date"] >= today]
     keep.sort(key=lambda g: (g.get("_date") or date.max, g.get("_epoch") or 0))
     return keep[:limit]
 
@@ -380,7 +380,7 @@ def matcher_for_name(text: str) -> Callable[[Dict[str, Any]], bool]:
 def pick_opponent(records: List[Dict[str, Any]], today: date, override: Optional[str], warn: bool = False) -> Optional[Dict[str, Any]]:
     st_recs = [r for r in records
                if any(is_st_thomas(t) for t in r["teams"])
-               and (r["gdate"] is None or r["gdate"] > today)]
+               and (r["gdate"] is None or r["gdate"] >= today)]
     st_recs.sort(key=lambda r: (r["gdate"] or date.max, r["epoch"] or 0))
 
     if override:
@@ -408,7 +408,7 @@ def pick_opponent(records: List[Dict[str, Any]], today: date, override: Optional
 def is_enough(records: List[Dict[str, Any]], today: date, limit: int, override: Optional[str]) -> bool:
     st_count = sum(1 for r in records
                    if any(is_st_thomas(t) for t in r["teams"])
-                   and (r["gdate"] is None or r["gdate"] > today))
+                   and (r["gdate"] is None or r["gdate"] >= today))
     if st_count < limit:
         return False
     opp = pick_opponent(records, today, override)
@@ -417,7 +417,7 @@ def is_enough(records: List[Dict[str, Any]], today: date, limit: int, override: 
     opp_matcher = matcher_for_team(opp)
     opp_count = sum(1 for r in records
                     if any(opp_matcher(t) for t in r["teams"])
-                    and (r["gdate"] is None or r["gdate"] > today))
+                    and (r["gdate"] is None or r["gdate"] >= today))
     return opp_count >= limit
 
 
@@ -429,7 +429,8 @@ def scan_window(sport: Dict[str, Any], season: int) -> Tuple[date, date]:
 
 def scan_dates(sport: Dict[str, Any], season: int, today: date, limit: int, records: Dict[str, Any], override: Optional[str]) -> None:
     start, end = scan_window(sport, season)
-    day = max(today + timedelta(days=1), start)
+    # Start scanning from today forward
+    day = max(today, start)
 
     if day > end:
         logger.debug("[%s] Season window (%s to %s) is completed.", sport["name"], start, end)
@@ -527,7 +528,7 @@ def collect_sport(
 
     opp_name = opp_block.get("team") or "None"
     opp_count = opp_block.get("game_count", 0)
-    logger.info(f"[{sport['name']}] {len(st_games)} upcoming game(s), opponent: {opp_name} ({opp_count} game(s))")
+    logger.info(f"[{sport['name']}] {len(st_games)} game(s) kept, opponent: {opp_name} ({opp_count} game(s))")
 
     return {"games": st_games, "opponent": opp_block, "success": bool(st_games or recs)}
 
