@@ -9,23 +9,18 @@ Site styles ("type" in TEAMS):
   - "statbroadcast" NDSU STYLE  (StatBroadcast custom pages, Sidearm fallback)
 
 Outputs (docs/diamondsports/):
-  *_baseball.json, *_softball.json, non_conf_baseball.json, non_conf_softball.json, last_scan.json
+  *_baseball.json, *_softball.json, non_conf_baseball.json, non_conf_softball.json
+  st_thomas_baseball_roster.xlsx (Baseball Excel Roster Workbook)
+  st_thomas_softball_roster.xlsx (Softball Excel Roster Workbook)
+  last_scan.json
 
-Optimizations & safeguards applied:
-  1. Full async concurrency across teams via asyncio.Semaphore + asyncio.gather.
-  2. Concurrent stats and roster page fetching per school.
-  3. Playwright resource blocking (aborts image, font, media downloads).
-  4. Automatic Year Fallback: Tries the current season first; if empty and no
-     explicit --year was provided, automatically falls back to the previous season.
-  5. Dual Timestamps (last_scan & last_updated):
-     - last_scan updates on every run to confirm scraper execution.
-     - last_updated only changes when player/team hitting & pitching metrics change.
-     - generated_at maintained for backwards compatibility.
-  6. Sport-wide Run Status Tracking (last_scan.json):
-     - tracks sport, last_scan, sport-wide last_updated, and list of teams_updated.
-  7. Tightened Safeguards:
-     - Never overwrites existing valid stats if a new scrape returns empty data.
-     - Preserves data even if the source URL changed (e.g. across seasons).
+Excel Exports (TEAM ROSTERS sheet):
+  - St. Thomas Home Roster in Columns A:H with St. Thomas Purple banner (#510C76 / text #FFFFFF).
+  - Away rosters shifted horizontally to the right with 2-column spacer gaps (K:R, U:AB, AE:AL, etc.).
+  - Away headers styled with each school's official Primary Color (BKGD) and Secondary Color (text),
+    defaulting to Light Grey (#D9D9D9) / Black text (#000000) for Non-Conference opponents.
+  - Columns: NUM, POS, NAME, YEAR, AVG, OPS, HR, RBI
+  - Fixed 1-99 jersey row grid across rows 3-101 with freeze panes set at A3.
 """
 
 from __future__ import annotations
@@ -261,6 +256,35 @@ TEAMS = [
         "out_file": "north_dakota_state_softball.json"
     }
 ]
+
+# Official Primary / Secondary Hex Colors for Banner Background & Text
+TEAM_COLORS: Dict[str, Tuple[str, str]] = {
+    "st_thomas_baseball": ("510C76", "FFFFFF"),          # Purple / White
+    "st_thomas_softball": ("510C76", "FFFFFF"),          # Purple / White
+    "south_dakota_state_baseball": ("0033A0", "FFFFFF"), # SDSU Blue / White
+    "south_dakota_state_softball": ("0033A0", "FFFFFF"), # SDSU Blue / White
+    "northern_colorado_baseball": ("002244", "EAAA00"),  # Navy / Gold
+    "omaha_baseball": ("000000", "D71920"),              # Black / Red
+    "omaha_softball": ("000000", "D71920"),              # Black / Red
+    "oral_roberts_baseball": ("002D62", "C5B358"),       # Navy / Gold
+    "north_dakota_state_baseball": ("005643", "FFC72C"), # Green / Gold
+    "north_dakota_state_softball": ("005643", "FFC72C"), # Green / Gold
+    "kansas_city_softball": ("004B87", "FFC72C"),        # Blue / Gold
+    "north_dakota_softball": ("009A44", "FFFFFF"),       # Kelly Green / White
+    "south_dakota_softball": ("C8102E", "FFFFFF"),       # Red / White
+}
+
+DEFAULT_NON_CONF_COLORS = ("D9D9D9", "000000")  # Light Grey / Black Text
+
+EXCEL_HOME_SLUGS = {
+    "baseball": "st_thomas_baseball",
+    "softball": "st_thomas_softball"
+}
+
+EXCEL_HEADERS = ["NUM", "POS", "NAME", "YEAR", "AVG", "OPS", "HR", "RBI"]
+EXCEL_COL_WIDTHS = [8.0, 9.0, 36.0, 8.0, 11.0, 11.0, 9.0, 9.0]
+SECTION_COL_WIDTH = 8
+AWAY_GAP_COLS = 2
 
 FETCH_HEADERS = {
     "User-Agent": (
@@ -1364,6 +1388,164 @@ def write_empty_non_conf(docs_dir: str, sport: str, year: str) -> None:
     logger.info(f"Non-Conf ({sport}) slot is empty - wrote placeholder {out_file}")
 
 
+# ── Excel Export (TEAM ROSTERS Format for Baseball & Softball) ─────────────────
+def _away_year(y: Any) -> str:
+    y = str(y or "").strip().upper()
+    return f"{y.title()}." if y else ""
+
+def _diamond_stat_values(p: Dict[str, Any]) -> List[Any]:
+    """Returns [AVG, OPS, HR, RBI] for a player."""
+    b_stats = p.get("batting_stats") or {}
+    avg = str(b_stats.get("AVG") or p.get("AVG") or ".000")
+    ops = str(b_stats.get("OPS") or p.get("OPS") or ".000")
+    hr = str(b_stats.get("HR") or p.get("HR") or "0")
+    rbi = str(b_stats.get("RBI") or p.get("RBI") or "0")
+    return [avg, ops, hr, rbi]
+
+def _write_diamond_team_section(
+    ws: Any,
+    c0: int,
+    title: str,
+    players: List[Dict[str, Any]],
+    bg_color: str,
+    text_color: str,
+    away: bool
+) -> None:
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter
+
+    # Banner Header (Row 1)
+    ws.merge_cells(start_row=1, start_column=c0, end_row=1, end_column=c0 + SECTION_COL_WIDTH - 1)
+    t = ws.cell(row=1, column=c0, value=title)
+    t.fill = PatternFill(start_color=bg_color, end_color=bg_color, fill_type="solid")
+    t.font = Font(name="Calibri", size=11, bold=True, color=text_color)
+    t.alignment = Alignment(horizontal="center", vertical="center")
+
+    # Column Headers (Row 2): NUM, POS, NAME, YEAR, AVG, OPS, HR, RBI
+    for i, h in enumerate(EXCEL_HEADERS):
+        c = ws.cell(row=2, column=c0 + i, value=h)
+        c.font = Font(name="Calibri", size=11, bold=True)
+        # Left-align NAME (i=2), center all others
+        c.alignment = Alignment(horizontal="left" if i == 2 else "center", vertical="center")
+        ws.column_dimensions[get_column_letter(c0 + i)].width = EXCEL_COL_WIDTHS[i]
+
+    # Pre-fill NUM column with jersey numbers 1-99
+    for n in range(1, 100):
+        ws.cell(row=n + 2, column=c0, value=n)
+
+    # Place players by jersey number
+    extra_row = 103
+    for p in players:
+        num_str = str(p.get("jersey_number") or p.get("number") or "").strip()
+        if num_str.isdigit() and 1 <= int(num_str) <= 99 and not ws.cell(row=int(num_str) + 2, column=c0 + 2).value:
+            r = int(num_str) + 2
+        else:
+            r = extra_row
+            extra_row += 1
+            ws.cell(row=r, column=c0, value=int(num_str) if num_str.isdigit() else num_str)
+
+        pos = str(p.get("position") or "")
+        name = str(p.get("player_name") or p.get("player") or p.get("name") or "")
+        year = str(p.get("year") or "")
+
+        # Column B/2: POS, Column C/3: NAME, Column D/4: YEAR
+        ws.cell(row=r, column=c0 + 1, value=pos.upper())
+        ws.cell(row=r, column=c0 + 2, value=name if away else name.upper())
+        ws.cell(row=r, column=c0 + 3, value=_away_year(year) if away else year.upper())
+
+        # Column E-H/5-8: AVG, OPS, HR, RBI
+        for idx_s, val in enumerate(_diamond_stat_values(p)):
+            if val is None:
+                continue
+            stat_cell = ws.cell(row=r, column=c0 + 4 + idx_s, value=val)
+            if isinstance(val, str):
+                stat_cell.number_format = "@"
+
+def export_st_thomas_diamond_workbooks(
+    docs_dir: str,
+    sports: List[str],
+    all_teams: List[Dict[str, Any]]
+) -> None:
+    """
+    Builds docs/diamondsports/st_thomas_baseball_roster.xlsx and
+    docs/diamondsports/st_thomas_softball_roster.xlsx (TEAM ROSTERS sheet).
+    """
+    try:
+        import openpyxl
+    except ImportError:
+        logger.warning("openpyxl is not installed - skipping Excel export (pip install openpyxl)")
+        return
+
+    docs_path = Path(docs_dir)
+
+    for sport in sports:
+        home_slug = EXCEL_HOME_SLUGS.get(sport)
+        if not home_slug:
+            continue
+
+        home_file = docs_path / f"{home_slug}.json"
+        home_data = read_existing_json(str(home_file))
+        home_players = home_data.get("players") or home_data.get("batters") or []
+        if not home_players:
+            logger.warning(f"[{home_slug}] no players in JSON - skipping Excel export")
+            continue
+
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "TEAM ROSTERS"
+
+        home_bg, home_text = TEAM_COLORS.get(home_slug, ("510C76", "FFFFFF"))
+
+        # 1. HOME TEAM ROSTER (Cols A:H -> c0=1)
+        _write_diamond_team_section(
+            ws,
+            c0=1,
+            title="HOME TEAM ROSTER",
+            players=home_players,
+            bg_color=home_bg,
+            text_color=home_text,
+            away=False
+        )
+
+        # 2. AWAY TEAM ROSTERS (Cols K:R -> c0=11, U:AB -> c0=21, etc.)
+        away_cfgs = [t for t in all_teams if t.get("sport") == sport and t["id"] != home_slug]
+        away_cfgs.sort(key=lambda t: (t["id"].startswith("non_conf_"), t["name"].lower()))
+
+        for k, cfg in enumerate(away_cfgs):
+            away_file = docs_path / cfg.get("out_file", f"{cfg['id']}.json")
+            away_data = read_existing_json(str(away_file))
+            away_players = [
+                p for p in (away_data.get("players") or away_data.get("batters") or [])
+                if str(p.get("player_name") or p.get("player") or p.get("name") or "").strip()
+            ]
+            c0 = (SECTION_COL_WIDTH + AWAY_GAP_COLS) + 1 + k * (SECTION_COL_WIDTH + AWAY_GAP_COLS)
+
+            if cfg["id"].startswith("non_conf_") or cfg["id"] not in TEAM_COLORS:
+                bg_color, text_color = DEFAULT_NON_CONF_COLORS
+            else:
+                bg_color, text_color = TEAM_COLORS[cfg["id"]]
+
+            _write_diamond_team_section(
+                ws,
+                c0=c0,
+                title=f"AWAY TEAM ROSTER - {cfg['name'].upper()}",
+                players=away_players,
+                bg_color=bg_color,
+                text_color=text_color,
+                away=True
+            )
+
+        ws.freeze_panes = "A3"
+
+        out_path = docs_path / f"{home_slug}_roster.xlsx"
+        try:
+            docs_path.mkdir(parents=True, exist_ok=True)
+            wb.save(out_path)
+            logger.info(f"✓ Exported {out_path.name}: Home (A:H) + {len(away_cfgs)} Away teams side-by-side (1-99 grid)")
+        except Exception as e:
+            logger.error(f"[{home_slug}] could not save {out_path}: {e}")
+
+
 # ── Concurrent Team Scraper ────────────────────────────────────────────────────
 async def _fetch_and_extract(
     context: BrowserContext,
@@ -1441,6 +1623,7 @@ async def run(args: argparse.Namespace) -> None:
     schools_to_scrape = [t for t in TEAMS if t["sport"] in sports]
     non_conf_teams = load_non_conf_teams(sports)
     schools_to_scrape += non_conf_teams
+    all_teams_snapshot = list(schools_to_scrape)
 
     if not args.school:
         loaded_sports = {t["sport"] for t in non_conf_teams}
@@ -1495,6 +1678,9 @@ async def run(args: argparse.Namespace) -> None:
 
     # Write overall status file for diamond sports
     write_run_status(docs_dir, before_snapshot)
+
+    # Build St. Thomas roster Excel workbooks for Baseball and/or Softball
+    export_st_thomas_diamond_workbooks(docs_dir, sports, all_teams_snapshot)
 
     logger.info(f"Finished in {time.time() - start_time:.1f}s")
 
