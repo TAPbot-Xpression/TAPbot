@@ -1020,8 +1020,8 @@
   <section class="selector-block">
     <div class="selector-head">
       <span class="section-caption">Select Team</span>
-      <a id="teamExcelLink" href="st_thomas_baseball_roster.xlsx" download
-         class="excel-download-btn" title="Direct download Excel Roster Workbook">📥 Roster Excel ⤓</a>
+      <a id="teamExcelLink" href="TAPbot_BaseballRoster.xlsx" download
+         class="excel-download-btn" title="Download Baseball Roster Excel Workbook">📥 Roster Excel ⤓</a>
     </div>
     <div class="team-pills" id="teamPills"></div>
   </section>
@@ -1139,6 +1139,8 @@
       sportLabel: "Baseball",
       sportEmoji: "⚾",
       defaultTeam: "st_thomas_baseball",
+      excelFile: "TAPbot_BaseballRoster.xlsx",
+      excelPrefix: "TAPbotBaseballRoster",
       teams: {
         north_dakota_state_baseball: {
           id: 'north_dakota_state_baseball',
@@ -1210,6 +1212,8 @@
       sportLabel: "Softball",
       sportEmoji: "🥎",
       defaultTeam: "st_thomas_softball",
+      excelFile: "TAPbot_SoftballRoster.xlsx",
+      excelPrefix: "TAPbotSoftballRoster",
       teams: {
         kansas_city_softball: {
           id: 'kansas_city_softball',
@@ -1335,6 +1339,35 @@
     try { localStorage.setItem('tap_color_mode', mode); } catch (e) {}
   }
 
+  // ── Excel Download Dynamic Date Formatter ───────────────────────────────────
+  function updateExcelDownloadLink(sport, rawData) {
+    const excelLink = document.getElementById('teamExcelLink');
+    if (!excelLink) return;
+
+    const cfg = TEAMS_CONFIG[sport];
+    excelLink.href = cfg.excelFile;
+    excelLink.title = `Download ${cfg.sportLabel} Roster Excel Workbook`;
+
+    // Determine latest timestamp from loaded team data or fallback to today
+    let dateObj = new Date();
+    if (rawData) {
+      const tsStr = rawData.last_updated || rawData.generated_at || rawData.last_scan;
+      if (tsStr) {
+        const parsed = new Date(tsStr);
+        if (!isNaN(parsed.getTime())) {
+          dateObj = parsed;
+        }
+      }
+    }
+
+    const yyyy = dateObj.getFullYear();
+    const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const dd = String(dateObj.getDate()).padStart(2, '0');
+    const dateStamp = `${yyyy}${mm}${dd}`;
+
+    excelLink.download = `${dateStamp}_${cfg.excelPrefix}.xlsx`;
+  }
+
   // ── Sport Switcher ──────────────────────────────────────────────────────────
   function switchSport(sport) {
     if (CURRENT_SPORT === sport) return;
@@ -1349,14 +1382,7 @@
     document.getElementById('spotBattingTitle').textContent = `${cfg.sportEmoji} Batting Stats`;
     document.getElementById('tabBattingLabel').textContent = `${cfg.sportEmoji} Batting Stats`;
 
-    // Update dynamic Excel direct download link for current sport
-    const excelLink = document.getElementById('teamExcelLink');
-    if (excelLink) {
-      const excelFile = sport === 'softball' ? 'st_thomas_softball_roster.xlsx' : 'st_thomas_baseball_roster.xlsx';
-      excelLink.href = excelFile;
-      excelLink.download = excelFile;
-      excelLink.title = `Download ${cfg.sportLabel} Roster Excel Workbook`;
-    }
+    updateExcelDownloadLink(sport, null);
 
     renderTeamPills();
     selectTeam(cfg.defaultTeam);
@@ -1527,6 +1553,9 @@
       if (token !== LOAD_TOKEN) return;
       RAW_DATA = data;
 
+      // Dynamically update the Excel download button name based on team last_updated
+      updateExcelDownloadLink(CURRENT_SPORT, RAW_DATA);
+
       // Extract Batting and Pitching arrays
       if (RAW_DATA.batters || RAW_DATA.pitchers) {
         BATTING_PLAYERS = (RAW_DATA.batters || []).map(p => ({
@@ -1584,7 +1613,7 @@
 
       calculateRanks();
 
-      const updatedTime = RAW_DATA.generated_at ? new Date(RAW_DATA.generated_at).toLocaleString() : 'Live';
+      const updatedTime = RAW_DATA.last_updated || RAW_DATA.generated_at ? new Date(RAW_DATA.last_updated || RAW_DATA.generated_at).toLocaleString() : 'Live';
       const status = RAW_DATA.status || 'ok';
       const formattedTitle = getDisplayTeamName(team, RAW_DATA);
 
