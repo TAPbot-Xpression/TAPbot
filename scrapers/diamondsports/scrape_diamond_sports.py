@@ -10,8 +10,8 @@ Site styles ("type" in TEAMS):
 
 Outputs (docs/diamondsports/):
   *_baseball.json, *_softball.json, non_conf_baseball.json, non_conf_softball.json
-  YYYYMMDD_TAPbotBaseballRoster.xlsx (and st_thomas_baseball_roster.xlsx)
-  YYYYMMDD_TAPbotSoftballRoster.xlsx (and st_thomas_softball_roster.xlsx)
+  TAPbot_BaseballRoster.xlsx (Single overwritten Baseball Excel Roster Workbook)
+  TAPbot_SoftballRoster.xlsx (Single overwritten Softball Excel Roster Workbook)
   last_scan.json
 
 Excel Exports:
@@ -281,6 +281,11 @@ DEFAULT_NON_CONF_COLORS = ("D9D9D9", "000000")  # Light Grey / Black Text
 EXCEL_HOME_SLUGS = {
     "baseball": "st_thomas_baseball",
     "softball": "st_thomas_softball"
+}
+
+EXCEL_EXPORT_FILES = {
+    "baseball": "TAPbot_BaseballRoster.xlsx",
+    "softball": "TAPbot_SoftballRoster.xlsx"
 }
 
 BATTER_HEADERS = ["NUM", "POS", "NAME", "YEAR", "AVG", "OPS", "HR", "RBI"]
@@ -1391,7 +1396,7 @@ def write_empty_non_conf(docs_dir: str, sport: str, year: str) -> None:
     logger.info(f"Non-Conf ({sport}) slot is empty - wrote placeholder {out_file}")
 
 
-# ── Excel Export (Dedicated BATTERS and PITCHERS Sheets) ──────────────────────
+# ── Excel Export (Single Overwritten Workbook per Sport) ──────────────────────
 def _away_year(y: Any) -> str:
     y = str(y or "").strip().upper()
     return f"{y.title()}." if y else ""
@@ -1481,8 +1486,9 @@ def export_st_thomas_diamond_workbooks(
     all_teams: List[Dict[str, Any]]
 ) -> None:
     """
-    Builds docs/diamondsports/YYYYMMDD_TAPbot<Sport>Roster.xlsx and
-    docs/diamondsports/st_thomas_<sport>_roster.xlsx with BATTERS and PITCHERS sheets.
+    Builds docs/diamondsports/TAPbot_BaseballRoster.xlsx and
+    docs/diamondsports/TAPbot_SoftballRoster.xlsx with BATTERS and PITCHERS sheets.
+    Overwrites the single file per sport on each run.
     """
     try:
         import openpyxl
@@ -1491,11 +1497,11 @@ def export_st_thomas_diamond_workbooks(
         return
 
     docs_path = Path(docs_dir)
-    today_str = datetime.now().strftime("%Y%m%d")
 
     for sport in sports:
         home_slug = EXCEL_HOME_SLUGS.get(sport)
-        if not home_slug:
+        target_filename = EXCEL_EXPORT_FILES.get(sport)
+        if not home_slug or not target_filename:
             continue
 
         home_file = docs_path / f"{home_slug}.json"
@@ -1597,22 +1603,14 @@ def export_st_thomas_diamond_workbooks(
                 away=True
             )
 
-        # File names: YYYYMMDD_TAPbot<Sport>Roster.xlsx and canonical st_thomas_<sport>_roster.xlsx
-        sport_title = "Baseball" if sport == "baseball" else "Softball"
-        dated_filename = f"{today_str}_TAPbot{sport_title}Roster.xlsx"
-        canonical_filename = f"st_thomas_{sport}_roster.xlsx"
-
         docs_path.mkdir(parents=True, exist_ok=True)
-        
-        dated_path = docs_path / dated_filename
-        canonical_path = docs_path / canonical_filename
+        out_path = docs_path / target_filename
 
         try:
-            wb.save(dated_path)
-            wb.save(canonical_path)
-            logger.info(f"✓ Exported {dated_filename} & {canonical_filename}: BATTERS and PITCHERS tabs (Home + {len(away_cfgs)} Away teams)")
+            wb.save(out_path)
+            logger.info(f"✓ Exported {target_filename}: BATTERS and PITCHERS tabs (Home + {len(away_cfgs)} Away teams)")
         except Exception as e:
-            logger.error(f"[{home_slug}] could not save {dated_filename}: {e}")
+            logger.error(f"[{home_slug}] could not save {target_filename}: {e}")
 
 
 # ── Concurrent Team Scraper ────────────────────────────────────────────────────
