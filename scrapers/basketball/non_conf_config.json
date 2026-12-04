@@ -1,8 +1,8 @@
 {
   "men": {
-    "name": "North Central",
-    "stats_url": "https://ncurams.com/sports/mens-basketball/stats",
-    "roster_url": "https://ncurams.com/sports/mens-basketball/roster?print=true"
+    "name": "UNC Asheville",
+    "stats_url": "https://uncabulldogs.com/sports/mens-basketball/stats/2026-27",
+    "roster_url": "https://uncabulldogs.com/sports/mens-basketball/roster/print"
   },
   "women": {
     "name": "Grand Canyon",
