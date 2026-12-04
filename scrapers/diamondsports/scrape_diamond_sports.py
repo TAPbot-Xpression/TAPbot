@@ -19,7 +19,8 @@ Excel Exports (TEAM ROSTERS sheet):
   - Away rosters shifted horizontally to the right with 2-column spacer gaps (K:R, U:AB, AE:AL, etc.).
   - Away headers styled with each school's official Primary Color (BKGD) and Secondary Color (text),
     defaulting to Light Grey (#D9D9D9) / Black text (#000000) for Non-Conference opponents.
-  - Columns: NUM, POS, NAME, YEAR, AVG, OPS, HR, RBI
+  - Columns: NUM, POS, NAME, YEAR, AVG/IP, OPS/ERA, HR/WHIP, RBI/SO
+  - Shared stat columns: Batters show [AVG, OPS, HR, RBI]; Pitchers show [IP, ERA, WHIP, SO].
   - Fixed 1-99 jersey row grid across rows 3-101 with freeze panes set at A3.
 """
 
@@ -281,8 +282,8 @@ EXCEL_HOME_SLUGS = {
     "softball": "st_thomas_softball"
 }
 
-EXCEL_HEADERS = ["NUM", "POS", "NAME", "YEAR", "AVG", "OPS", "HR", "RBI"]
-EXCEL_COL_WIDTHS = [8.0, 9.0, 36.0, 8.0, 11.0, 11.0, 9.0, 9.0]
+EXCEL_HEADERS = ["NUM", "POS", "NAME", "YEAR", "AVG/IP", "OPS/ERA", "HR/WHIP", "RBI/SO"]
+EXCEL_COL_WIDTHS = [8.0, 9.0, 36.0, 8.0, 11.0, 11.0, 11.0, 11.0]
 SECTION_COL_WIDTH = 8
 AWAY_GAP_COLS = 2
 
@@ -1389,18 +1390,38 @@ def write_empty_non_conf(docs_dir: str, sport: str, year: str) -> None:
 
 
 # ── Excel Export (TEAM ROSTERS Format for Baseball & Softball) ─────────────────
+_PITCHER_POS = {"P", "RHP", "LHP"}
+
+def _is_pitcher_row(p: Dict[str, Any]) -> bool:
+    """Pitcher row = has pitching stats AND (no batting stats OR first listed position is a pitcher)."""
+    if not p.get("pitching_stats"):
+        return False
+    if not p.get("batting_stats"):
+        return True
+    first_pos = re.split(r"[/,]", str(p.get("position") or "").upper())[0].strip()
+    return first_pos in _PITCHER_POS
+
 def _away_year(y: Any) -> str:
     y = str(y or "").strip().upper()
     return f"{y.title()}." if y else ""
 
 def _diamond_stat_values(p: Dict[str, Any]) -> List[Any]:
-    """Returns [AVG, OPS, HR, RBI] for a player."""
+    """Batter: [AVG, OPS, HR, RBI]. Pitcher: [IP, ERA, WHIP, SO]."""
+    if _is_pitcher_row(p):
+        pit = p["pitching_stats"]
+        return [
+            str(pit.get("IP") or "0.0"),
+            str(pit.get("ERA") or "-"),
+            str(pit.get("WHIP") or "-"),
+            str(pit.get("SO") or "0"),
+        ]
     b_stats = p.get("batting_stats") or {}
-    avg = str(b_stats.get("AVG") or p.get("AVG") or ".000")
-    ops = str(b_stats.get("OPS") or p.get("OPS") or ".000")
-    hr = str(b_stats.get("HR") or p.get("HR") or "0")
-    rbi = str(b_stats.get("RBI") or p.get("RBI") or "0")
-    return [avg, ops, hr, rbi]
+    return [
+        str(b_stats.get("AVG") or p.get("AVG") or ".000"),
+        str(b_stats.get("OPS") or p.get("OPS") or ".000"),
+        str(b_stats.get("HR") or p.get("HR") or "0"),
+        str(b_stats.get("RBI") or p.get("RBI") or "0"),
+    ]
 
 def _write_diamond_team_section(
     ws: Any,
@@ -1421,7 +1442,7 @@ def _write_diamond_team_section(
     t.font = Font(name="Calibri", size=11, bold=True, color=text_color)
     t.alignment = Alignment(horizontal="center", vertical="center")
 
-    # Column Headers (Row 2): NUM, POS, NAME, YEAR, AVG, OPS, HR, RBI
+    # Column Headers (Row 2): NUM, POS, NAME, YEAR, AVG/IP, OPS/ERA, HR/WHIP, RBI/SO
     for i, h in enumerate(EXCEL_HEADERS):
         c = ws.cell(row=2, column=c0 + i, value=h)
         c.font = Font(name="Calibri", size=11, bold=True)
@@ -1444,7 +1465,7 @@ def _write_diamond_team_section(
             extra_row += 1
             ws.cell(row=r, column=c0, value=int(num_str) if num_str.isdigit() else num_str)
 
-        pos = str(p.get("position") or "")
+        pos = str(p.get("position") or ("P" if _is_pitcher_row(p) else ""))
         name = str(p.get("player_name") or p.get("player") or p.get("name") or "")
         year = str(p.get("year") or "")
 
@@ -1453,7 +1474,7 @@ def _write_diamond_team_section(
         ws.cell(row=r, column=c0 + 2, value=name if away else name.upper())
         ws.cell(row=r, column=c0 + 3, value=_away_year(year) if away else year.upper())
 
-        # Column E-H/5-8: AVG, OPS, HR, RBI
+        # Column E-H/5-8: AVG/IP, OPS/ERA, HR/WHIP, RBI/SO
         for idx_s, val in enumerate(_diamond_stat_values(p)):
             if val is None:
                 continue
