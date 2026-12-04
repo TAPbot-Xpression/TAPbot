@@ -10,17 +10,18 @@ Site styles ("type" in TEAMS):
 
 Outputs (docs/diamondsports/):
   *_baseball.json, *_softball.json, non_conf_baseball.json, non_conf_softball.json
-  st_thomas_baseball_roster.xlsx (Baseball Excel Roster Workbook)
-  st_thomas_softball_roster.xlsx (Softball Excel Roster Workbook)
+  YYYYMMDD_TAPbotBaseballRoster.xlsx (and st_thomas_baseball_roster.xlsx)
+  YYYYMMDD_TAPbotSoftballRoster.xlsx (and st_thomas_softball_roster.xlsx)
   last_scan.json
 
-Excel Exports (TEAM ROSTERS sheet):
+Excel Exports:
+  - Two dedicated sheets per workbook: "BATTERS" and "PITCHERS"
   - St. Thomas Home Roster in Columns A:H with St. Thomas Purple banner (#510C76 / text #FFFFFF).
-  - Away rosters shifted horizontally to the right with 2-column spacer gaps (K:R, U:AB, AE:AL, etc.).
+  - Away rosters placed horizontally to the right with 2-column spacer gaps (K:R, U:AB, AE:AL, etc.).
   - Away headers styled with each school's official Primary Color (BKGD) and Secondary Color (text),
     defaulting to Light Grey (#D9D9D9) / Black text (#000000) for Non-Conference opponents.
-  - Columns: NUM, POS, NAME, YEAR, AVG/IP, OPS/ERA, HR/WHIP, RBI/SO
-  - Shared stat columns: Batters show [AVG, OPS, HR, RBI]; Pitchers show [IP, ERA, WHIP, SO].
+  - "BATTERS" Columns:  NUM, POS, NAME, YEAR, AVG, OPS, HR, RBI
+  - "PITCHERS" Columns: NUM, POS, NAME, YEAR, IP, ERA, WHIP, SO
   - Fixed 1-99 jersey row grid across rows 3-101 with freeze panes set at A3.
 """
 
@@ -282,8 +283,9 @@ EXCEL_HOME_SLUGS = {
     "softball": "st_thomas_softball"
 }
 
-EXCEL_HEADERS = ["NUM", "POS", "NAME", "YEAR", "AVG/IP", "OPS/ERA", "HR/WHIP", "RBI/SO"]
-EXCEL_COL_WIDTHS = [8.0, 9.0, 36.0, 8.0, 11.0, 11.0, 11.0, 11.0]
+BATTER_HEADERS = ["NUM", "POS", "NAME", "YEAR", "AVG", "OPS", "HR", "RBI"]
+PITCHER_HEADERS = ["NUM", "POS", "NAME", "YEAR", "IP", "ERA", "WHIP", "SO"]
+EXCEL_COL_WIDTHS = [8.0, 9.0, 26.0, 8.0, 10.0, 10.0, 8.0, 8.0]
 SECTION_COL_WIDTH = 8
 AWAY_GAP_COLS = 2
 
@@ -1389,45 +1391,37 @@ def write_empty_non_conf(docs_dir: str, sport: str, year: str) -> None:
     logger.info(f"Non-Conf ({sport}) slot is empty - wrote placeholder {out_file}")
 
 
-# ── Excel Export (TEAM ROSTERS Format for Baseball & Softball) ─────────────────
-_PITCHER_POS = {"P", "RHP", "LHP"}
-
-def _is_pitcher_row(p: Dict[str, Any]) -> bool:
-    """Pitcher row = has pitching stats AND (no batting stats OR first listed position is a pitcher)."""
-    if not p.get("pitching_stats"):
-        return False
-    if not p.get("batting_stats"):
-        return True
-    first_pos = re.split(r"[/,]", str(p.get("position") or "").upper())[0].strip()
-    return first_pos in _PITCHER_POS
-
+# ── Excel Export (Dedicated BATTERS and PITCHERS Sheets) ──────────────────────
 def _away_year(y: Any) -> str:
     y = str(y or "").strip().upper()
     return f"{y.title()}." if y else ""
 
-def _diamond_stat_values(p: Dict[str, Any]) -> List[Any]:
-    """Batter: [AVG, OPS, HR, RBI]. Pitcher: [IP, ERA, WHIP, SO]."""
-    if _is_pitcher_row(p):
-        pit = p["pitching_stats"]
-        return [
-            str(pit.get("IP") or "0.0"),
-            str(pit.get("ERA") or "-"),
-            str(pit.get("WHIP") or "-"),
-            str(pit.get("SO") or "0"),
-        ]
-    b_stats = p.get("batting_stats") or {}
-    return [
-        str(b_stats.get("AVG") or p.get("AVG") or ".000"),
-        str(b_stats.get("OPS") or p.get("OPS") or ".000"),
-        str(b_stats.get("HR") or p.get("HR") or "0"),
-        str(b_stats.get("RBI") or p.get("RBI") or "0"),
-    ]
+def _batter_stat_values(p: Dict[str, Any]) -> List[Any]:
+    """Returns [AVG, OPS, HR, RBI] for a batter row."""
+    b_stats = p.get("batting_stats") or p
+    avg = str(b_stats.get("AVG") or p.get("AVG") or ".000")
+    ops = str(b_stats.get("OPS") or p.get("OPS") or ".000")
+    hr = str(b_stats.get("HR") or p.get("HR") or "0")
+    rbi = str(b_stats.get("RBI") or p.get("RBI") or "0")
+    return [avg, ops, hr, rbi]
 
-def _write_diamond_team_section(
+def _pitcher_stat_values(p: Dict[str, Any]) -> List[Any]:
+    """Returns [IP, ERA, WHIP, SO] for a pitcher row."""
+    pit = p.get("pitching_stats") or p
+    ip = str(pit.get("IP") or p.get("IP") or "0.0")
+    era = str(pit.get("ERA") or p.get("ERA") or "-")
+    whip = str(pit.get("WHIP") or p.get("WHIP") or "-")
+    so = str(pit.get("SO") or p.get("SO") or "0")
+    return [ip, era, whip, so]
+
+def _write_section_to_sheet(
     ws: Any,
     c0: int,
     title: str,
+    headers: List[str],
     players: List[Dict[str, Any]],
+    stat_fn: Any,
+    default_pos: str,
     bg_color: str,
     text_color: str,
     away: bool
@@ -1442,15 +1436,14 @@ def _write_diamond_team_section(
     t.font = Font(name="Calibri", size=11, bold=True, color=text_color)
     t.alignment = Alignment(horizontal="center", vertical="center")
 
-    # Column Headers (Row 2): NUM, POS, NAME, YEAR, AVG/IP, OPS/ERA, HR/WHIP, RBI/SO
-    for i, h in enumerate(EXCEL_HEADERS):
+    # Column Headers (Row 2)
+    for i, h in enumerate(headers):
         c = ws.cell(row=2, column=c0 + i, value=h)
         c.font = Font(name="Calibri", size=11, bold=True)
-        # Left-align NAME (i=2), center all others
         c.alignment = Alignment(horizontal="left" if i == 2 else "center", vertical="center")
         ws.column_dimensions[get_column_letter(c0 + i)].width = EXCEL_COL_WIDTHS[i]
 
-    # Pre-fill NUM column with jersey numbers 1-99
+    # Pre-fill NUM column with jersey numbers 1-99 across rows 3-101
     for n in range(1, 100):
         ws.cell(row=n + 2, column=c0, value=n)
 
@@ -1465,7 +1458,7 @@ def _write_diamond_team_section(
             extra_row += 1
             ws.cell(row=r, column=c0, value=int(num_str) if num_str.isdigit() else num_str)
 
-        pos = str(p.get("position") or ("P" if _is_pitcher_row(p) else ""))
+        pos = str(p.get("position") or default_pos)
         name = str(p.get("player_name") or p.get("player") or p.get("name") or "")
         year = str(p.get("year") or "")
 
@@ -1474,8 +1467,8 @@ def _write_diamond_team_section(
         ws.cell(row=r, column=c0 + 2, value=name if away else name.upper())
         ws.cell(row=r, column=c0 + 3, value=_away_year(year) if away else year.upper())
 
-        # Column E-H/5-8: AVG/IP, OPS/ERA, HR/WHIP, RBI/SO
-        for idx_s, val in enumerate(_diamond_stat_values(p)):
+        # Column E-H/5-8: Stat Columns
+        for idx_s, val in enumerate(stat_fn(p)):
             if val is None:
                 continue
             stat_cell = ws.cell(row=r, column=c0 + 4 + idx_s, value=val)
@@ -1488,8 +1481,8 @@ def export_st_thomas_diamond_workbooks(
     all_teams: List[Dict[str, Any]]
 ) -> None:
     """
-    Builds docs/diamondsports/st_thomas_baseball_roster.xlsx and
-    docs/diamondsports/st_thomas_softball_roster.xlsx (TEAM ROSTERS sheet).
+    Builds docs/diamondsports/YYYYMMDD_TAPbot<Sport>Roster.xlsx and
+    docs/diamondsports/st_thomas_<sport>_roster.xlsx with BATTERS and PITCHERS sheets.
     """
     try:
         import openpyxl
@@ -1498,6 +1491,7 @@ def export_st_thomas_diamond_workbooks(
         return
 
     docs_path = Path(docs_dir)
+    today_str = datetime.now().strftime("%Y%m%d")
 
     for sport in sports:
         home_slug = EXCEL_HOME_SLUGS.get(sport)
@@ -1506,39 +1500,70 @@ def export_st_thomas_diamond_workbooks(
 
         home_file = docs_path / f"{home_slug}.json"
         home_data = read_existing_json(str(home_file))
-        home_players = home_data.get("players") or home_data.get("batters") or []
-        if not home_players:
-            logger.warning(f"[{home_slug}] no players in JSON - skipping Excel export")
+        home_batters = home_data.get("batters") or home_data.get("hitting") or []
+        home_pitchers = home_data.get("pitchers") or home_data.get("pitching") or []
+
+        if not home_batters and not home_pitchers:
+            logger.warning(f"[{home_slug}] no player data in JSON - skipping Excel export")
             continue
 
         wb = openpyxl.Workbook()
-        ws = wb.active
-        ws.title = "TEAM ROSTERS"
+        
+        # ── Sheet 1: BATTERS ──
+        ws_batters = wb.active
+        ws_batters.title = "BATTERS"
+        ws_batters.freeze_panes = "A3"
+
+        # ── Sheet 2: PITCHERS ──
+        ws_pitchers = wb.create_sheet(title="PITCHERS")
+        ws_pitchers.freeze_panes = "A3"
 
         home_bg, home_text = TEAM_COLORS.get(home_slug, ("510C76", "FFFFFF"))
 
-        # 1. HOME TEAM ROSTER (Cols A:H -> c0=1)
-        _write_diamond_team_section(
-            ws,
+        # Write Home Team Sections
+        _write_section_to_sheet(
+            ws_batters,
             c0=1,
-            title="HOME TEAM ROSTER",
-            players=home_players,
+            title="HOME BATTERS",
+            headers=BATTER_HEADERS,
+            players=home_batters,
+            stat_fn=_batter_stat_values,
+            default_pos="INF",
             bg_color=home_bg,
             text_color=home_text,
             away=False
         )
 
-        # 2. AWAY TEAM ROSTERS (Cols K:R -> c0=11, U:AB -> c0=21, etc.)
+        _write_section_to_sheet(
+            ws_pitchers,
+            c0=1,
+            title="HOME PITCHERS",
+            headers=PITCHER_HEADERS,
+            players=home_pitchers,
+            stat_fn=_pitcher_stat_values,
+            default_pos="P" if sport == "softball" else "RHP",
+            bg_color=home_bg,
+            text_color=home_text,
+            away=False
+        )
+
+        # Write Away Team Sections
         away_cfgs = [t for t in all_teams if t.get("sport") == sport and t["id"] != home_slug]
         away_cfgs.sort(key=lambda t: (t["id"].startswith("non_conf_"), t["name"].lower()))
 
         for k, cfg in enumerate(away_cfgs):
             away_file = docs_path / cfg.get("out_file", f"{cfg['id']}.json")
             away_data = read_existing_json(str(away_file))
-            away_players = [
-                p for p in (away_data.get("players") or away_data.get("batters") or [])
+
+            away_batters = [
+                p for p in (away_data.get("batters") or away_data.get("hitting") or [])
                 if str(p.get("player_name") or p.get("player") or p.get("name") or "").strip()
             ]
+            away_pitchers = [
+                p for p in (away_data.get("pitchers") or away_data.get("pitching") or [])
+                if str(p.get("player_name") or p.get("player") or p.get("name") or "").strip()
+            ]
+
             c0 = (SECTION_COL_WIDTH + AWAY_GAP_COLS) + 1 + k * (SECTION_COL_WIDTH + AWAY_GAP_COLS)
 
             if cfg["id"].startswith("non_conf_") or cfg["id"] not in TEAM_COLORS:
@@ -1546,25 +1571,48 @@ def export_st_thomas_diamond_workbooks(
             else:
                 bg_color, text_color = TEAM_COLORS[cfg["id"]]
 
-            _write_diamond_team_section(
-                ws,
+            _write_section_to_sheet(
+                ws_batters,
                 c0=c0,
-                title=f"AWAY TEAM ROSTER - {cfg['name'].upper()}",
-                players=away_players,
+                title=f"AWAY BATTERS - {cfg['name'].upper()}",
+                headers=BATTER_HEADERS,
+                players=away_batters,
+                stat_fn=_batter_stat_values,
+                default_pos="INF",
                 bg_color=bg_color,
                 text_color=text_color,
                 away=True
             )
 
-        ws.freeze_panes = "A3"
+            _write_section_to_sheet(
+                ws_pitchers,
+                c0=c0,
+                title=f"AWAY PITCHERS - {cfg['name'].upper()}",
+                headers=PITCHER_HEADERS,
+                players=away_pitchers,
+                stat_fn=_pitcher_stat_values,
+                default_pos="P" if sport == "softball" else "RHP",
+                bg_color=bg_color,
+                text_color=text_color,
+                away=True
+            )
 
-        out_path = docs_path / f"{home_slug}_roster.xlsx"
+        # File names: YYYYMMDD_TAPbot<Sport>Roster.xlsx and canonical st_thomas_<sport>_roster.xlsx
+        sport_title = "Baseball" if sport == "baseball" else "Softball"
+        dated_filename = f"{today_str}_TAPbot{sport_title}Roster.xlsx"
+        canonical_filename = f"st_thomas_{sport}_roster.xlsx"
+
+        docs_path.mkdir(parents=True, exist_ok=True)
+        
+        dated_path = docs_path / dated_filename
+        canonical_path = docs_path / canonical_filename
+
         try:
-            docs_path.mkdir(parents=True, exist_ok=True)
-            wb.save(out_path)
-            logger.info(f"✓ Exported {out_path.name}: Home (A:H) + {len(away_cfgs)} Away teams side-by-side (1-99 grid)")
+            wb.save(dated_path)
+            wb.save(canonical_path)
+            logger.info(f"✓ Exported {dated_filename} & {canonical_filename}: BATTERS and PITCHERS tabs (Home + {len(away_cfgs)} Away teams)")
         except Exception as e:
-            logger.error(f"[{home_slug}] could not save {out_path}: {e}")
+            logger.error(f"[{home_slug}] could not save {dated_filename}: {e}")
 
 
 # ── Concurrent Team Scraper ────────────────────────────────────────────────────
