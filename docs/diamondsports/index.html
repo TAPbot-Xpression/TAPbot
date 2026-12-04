@@ -358,13 +358,54 @@
 
     .section-caption {
       font-size: 0.8rem;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--text-muted);
       margin-bottom: 0.65rem;
       display: block;
+      font-family: 'JetBrains Mono', monospace;
     }
+
+    /* ── Selector Header Row (caption + Excel download) ─────────────────────── */
+    .selector-head {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.65rem;
+    }
+
+    .selector-head .section-caption { margin-bottom: 0; }
+
+    .excel-download-btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+      background: var(--surface-3);          /* grey background */
+      border: 1px solid var(--border-light);
+      color: #10b981;                        /* green text */
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .excel-download-btn:hover,
+    .excel-download-btn:focus-visible {
+      background: #059669;
+      border-color: #059669;
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+    }
+
+    /* Darker green in light mode so it stays readable on the light grey */
+    [data-color-mode="light"] .excel-download-btn { color: #065f46; }
+    [data-color-mode="light"] .excel-download-btn:hover,
+    [data-color-mode="light"] .excel-download-btn:focus-visible { color: #ffffff; }
 
     .team-pills {
       display: flex;
@@ -893,7 +934,7 @@
       padding: 0.85rem 1.15rem;
     }
 
-    /* ── Footer ─────────────────────────────────────────────────────────────── */
+    /* ── Footer ──────────────────────────────────────────────────────────────── */
     footer {
       margin-top: 3.5rem;
       padding-top: 1.75rem;
@@ -975,9 +1016,13 @@
     </div>
   </header>
 
-  <!-- Team Selector -->
+  <!-- Team Selector (with Roster Excel download beside the title) -->
   <section class="selector-block">
-    <span class="section-caption">Select Team</span>
+    <div class="selector-head">
+      <span class="section-caption">Select Team</span>
+      <a id="teamExcelLink" href="st_thomas_baseball_roster.xlsx" download
+         class="excel-download-btn" title="Direct download Excel Roster Workbook">📥 Roster Excel ⤓</a>
+    </div>
     <div class="team-pills" id="teamPills"></div>
   </section>
 
@@ -1304,6 +1349,15 @@
     document.getElementById('spotBattingTitle').textContent = `${cfg.sportEmoji} Batting Stats`;
     document.getElementById('tabBattingLabel').textContent = `${cfg.sportEmoji} Batting Stats`;
 
+    // Update dynamic Excel direct download link for current sport
+    const excelLink = document.getElementById('teamExcelLink');
+    if (excelLink) {
+      const excelFile = sport === 'softball' ? 'st_thomas_softball_roster.xlsx' : 'st_thomas_baseball_roster.xlsx';
+      excelLink.href = excelFile;
+      excelLink.download = excelFile;
+      excelLink.title = `Download ${cfg.sportLabel} Roster Excel Workbook`;
+    }
+
     renderTeamPills();
     selectTeam(cfg.defaultTeam);
   }
@@ -1438,7 +1492,7 @@
     document.getElementById('tableBody').innerHTML = `<tr><td colspan="16" class="empty">${html}</td></tr>`;
   }
 
-  // ── Load Stats JSON ─────────────────────────────────────────────────────────
+  // ── Load Stats JSON ────────────────────────────────────────────────────────
   async function loadTeamData(teamId) {
     const token = ++LOAD_TOKEN;
     const team = TEAMS_CONFIG[CURRENT_SPORT].teams[teamId];
