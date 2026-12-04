@@ -1,6 +1,9 @@
 {
   "sport": "volleyball",
-  "last_scan": "2026-12-03T22:23:25.196854+00:00",
-  "last_updated": "2026-11-28T02:22:19.020291+00:00",
-  "teams_updated": []
+  "last_scan": "2026-12-04T16:34:15.760617+00:00",
+  "last_updated": "2026-12-04T16:34:14.030793+00:00",
+  "teams_updated": [
+    "kansas_city_wvball",
+    "south_dakota_state_wvball"
+  ]
 }
