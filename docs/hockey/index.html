@@ -1186,6 +1186,35 @@
     </div>
   </div>
 
+  <!-- Team Stat Leaderboard Spotlight Card -->
+  <div class="spotlight-card" id="teamLeaderboardCard">
+    <div class="spotlight-header">
+      <div class="trophy-badge">🏆</div>
+      <div class="spotlight-details">
+        <div class="spotlight-name" id="leaderboardStatTitle">Conference Leaderboard</div>
+        <div class="spotlight-sub" id="leaderboardStatSub">Collegiate Hockey Comparison</div>
+      </div>
+    </div>
+    <div>
+      <div class="leaderboard-grid" id="leaderboardGrid"></div>
+    </div>
+  </div>
+
+  <!-- Team Stats Card (Clickable to rank conference) -->
+  <div class="table-card" id="teamStatsSection">
+    <div class="table-card-header">
+      <div class="table-card-left">
+        <div class="table-card-title-wrap">
+          <span class="table-card-title" id="teamStatsCardTitle">Overall Team Stats</span>
+          <span class="search-hint" id="teamStatsCardHint" style="font-size:0.82rem; margin-left:0.4rem;">(Click any stat below to rank conference programs)</span>
+        </div>
+      </div>
+    </div>
+    <div class="team-stats-grid" id="teamStatsGrid">
+      <div class="empty" style="grid-column: 1 / -1;">Loading team stats…</div>
+    </div>
+  </div>
+
   <!-- Full Player Table Card -->
   <div class="table-card">
     <div class="table-card-header">
@@ -1222,35 +1251,6 @@
     </div>
   </div>
 
-  <!-- Team Stat Leaderboard Spotlight Card -->
-  <div class="spotlight-card" id="teamLeaderboardCard">
-    <div class="spotlight-header">
-      <div class="trophy-badge">🏆</div>
-      <div class="spotlight-details">
-        <div class="spotlight-name" id="leaderboardStatTitle">Conference Leaderboard</div>
-        <div class="spotlight-sub" id="leaderboardStatSub">Collegiate Hockey Comparison</div>
-      </div>
-    </div>
-    <div>
-      <div class="leaderboard-grid" id="leaderboardGrid"></div>
-    </div>
-  </div>
-
-  <!-- Team Stats Card (Clickable to rank conference) -->
-  <div class="table-card" id="teamStatsSection">
-    <div class="table-card-header">
-      <div class="table-card-left">
-        <div class="table-card-title-wrap">
-          <span class="table-card-title" id="teamStatsCardTitle">Overall Team Stats</span>
-          <span class="search-hint" id="teamStatsCardHint" style="font-size:0.82rem; margin-left:0.4rem;">(Click any stat below to rank conference programs)</span>
-        </div>
-      </div>
-    </div>
-    <div class="team-stats-grid" id="teamStatsGrid">
-      <div class="empty" style="grid-column: 1 / -1;">Loading team stats…</div>
-    </div>
-  </div>
-
   <!-- Footer with Repository Link (Standardized Center Alignment) -->
   <footer>
     <a href="https://github.com/TAPbot-Xpression/TAPbot" target="_blank" rel="noopener noreferrer">
@@ -1268,6 +1268,8 @@
       conferenceLabel: "NCHC",
       defaultSlug: "st_thomas_mhockey",
       nonConfSlug: "non_conf_mhockey",
+      excelFile: "st_thomas_mhockey_roster.xlsx",
+      excelPrefix: "TAPbot_MensHockeyRoster",
       teams: [
         {
           id: 'arizona_state_mhockey',
@@ -1376,6 +1378,8 @@
       conferenceLabel: "WCHA",
       defaultSlug: "st_thomas_whockey",
       nonConfSlug: "non_conf_whockey",
+      excelFile: "st_thomas_whockey_roster.xlsx",
+      excelPrefix: "TAPbot_WomensHockeyRoster",
       teams: [
         {
           id: 'bemidji_state_whockey',
@@ -1533,6 +1537,35 @@
     try { localStorage.setItem('tap_color_mode', mode); } catch (e) {}
   }
 
+  // ── Excel Download Dynamic Date Formatter ───────────────────────────────────
+  function updateExcelDownloadLink(division, rawData) {
+    const excelLink = document.getElementById('teamExcelLink');
+    if (!excelLink) return;
+
+    const cfg = TEAMS_CONFIG[division];
+    excelLink.href = cfg.excelFile;
+    excelLink.title = `Download ${cfg.divisionLabel} Roster Excel Workbook`;
+
+    // Determine latest timestamp from loaded team data or fallback to today
+    let dateObj = new Date();
+    if (rawData) {
+      const tsStr = rawData.last_updated || rawData.generated_at || rawData.last_scan;
+      if (tsStr) {
+        const parsed = new Date(tsStr);
+        if (!isNaN(parsed.getTime())) {
+          dateObj = parsed;
+        }
+      }
+    }
+
+    const yyyy = dateObj.getFullYear();
+    const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const dd = String(dateObj.getDate()).padStart(2, '0');
+    const dateStamp = `${yyyy}${mm}${dd}`;
+
+    excelLink.download = `${dateStamp}_${cfg.excelPrefix}.xlsx`;
+  }
+
   // ── Division Switcher ───────────────────────────────────────────────────────
   function switchDivision(division) {
     if (CURRENT_DIVISION === division) return;
@@ -1544,14 +1577,7 @@
     const cfg = TEAMS_CONFIG[division];
     document.getElementById('pageTitle').textContent = `${cfg.conferenceLabel} ${cfg.divisionLabel} Season Stats`;
 
-    // Update dynamic Excel direct download link for current division
-    const excelLink = document.getElementById('teamExcelLink');
-    if (excelLink) {
-      const excelFile = division === 'women' ? 'st_thomas_whockey_roster.xlsx' : 'st_thomas_mhockey_roster.xlsx';
-      excelLink.href = excelFile;
-      excelLink.download = excelFile;
-      excelLink.title = `Download ${cfg.divisionLabel} Roster Excel Workbook`;
-    }
+    updateExcelDownloadLink(division, null);
 
     HOCKEY_CACHE = {};
     renderTeamPills();
@@ -1620,6 +1646,9 @@
       const data = await res.json();
       if (token !== LOAD_TOKEN) return;
       RAW_DATA = data;
+
+      // Dynamically update the Excel download button name based on team last_updated
+      updateExcelDownloadLink(CURRENT_DIVISION, RAW_DATA);
 
       if (!team.isNonConf) {
         HOCKEY_CACHE[team.slug] = data.team_stats || {};
