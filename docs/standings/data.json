@@ -1,7 +1,7 @@
 {
-  "last_scan": "2026-12-05T02:46:16+00:00",
-  "last_updated": "2026-12-05T02:46:16+00:00",
-  "generated_at": "2026-12-05T02:46:16+00:00",
+  "last_scan": "2026-12-05T04:53:08+00:00",
+  "last_updated": "2026-12-05T04:53:08+00:00",
+  "generated_at": "2026-12-05T04:53:08+00:00",
   "sports": {
     "wsoc": {
       "status": "ok",
@@ -74,9 +74,9 @@
           "cpts": "7"
         }
       ],
-      "last_scan": "2026-12-05T02:46:16+00:00",
+      "last_scan": "2026-12-05T04:53:08+00:00",
       "last_updated": "2026-11-26T04:49:06+00:00",
-      "updated_at": "2026-12-05T02:46:16+00:00"
+      "updated_at": "2026-12-05T04:53:08+00:00"
     },
     "msoc": {
       "status": "ok",
@@ -133,9 +133,9 @@
           "cpts": "3"
         }
       ],
-      "last_scan": "2026-12-05T02:46:16+00:00",
+      "last_scan": "2026-12-05T04:53:08+00:00",
       "last_updated": "2026-11-30T02:53:53+00:00",
-      "updated_at": "2026-12-05T02:46:16+00:00"
+      "updated_at": "2026-12-05T04:53:08+00:00"
     },
     "pfl": {
       "status": "ok",
@@ -221,9 +221,9 @@
           "ovr": "1-11"
         }
       ],
-      "last_scan": "2026-12-05T02:46:16+00:00",
+      "last_scan": "2026-12-05T04:53:08+00:00",
       "last_updated": "2026-11-29T02:59:07+00:00",
-      "updated_at": "2026-12-05T02:46:16+00:00"
+      "updated_at": "2026-12-05T04:53:08+00:00"
     },
     "wvball": {
       "status": "ok",
@@ -288,9 +288,9 @@
           "ovr": "6-19"
         }
       ],
-      "last_scan": "2026-12-05T02:46:16+00:00",
+      "last_scan": "2026-12-05T04:53:08+00:00",
       "last_updated": "2026-11-26T04:49:06+00:00",
-      "updated_at": "2026-12-05T02:46:16+00:00"
+      "updated_at": "2026-12-05T04:53:08+00:00"
     },
     "whockey": {
       "status": "ok",
@@ -344,7 +344,7 @@
           "acronym": "STTHMN",
           "conf": "2-11-0",
           "ovr": "6-11-0",
-          "pts": "7"
+          "pts": "8"
         },
         {
           "rank": 7,
@@ -360,12 +360,12 @@
           "acronym": "BEMIDJI",
           "conf": "2-11-0",
           "ovr": "4-13-0",
-          "pts": "6"
+          "pts": "5"
         }
       ],
-      "last_scan": "2026-12-05T02:46:16+00:00",
-      "last_updated": "2026-12-05T02:46:16+00:00",
-      "updated_at": "2026-12-05T02:46:16+00:00"
+      "last_scan": "2026-12-05T04:53:08+00:00",
+      "last_updated": "2026-12-05T04:53:08+00:00",
+      "updated_at": "2026-12-05T04:53:08+00:00"
     },
     "uscho_womens_poll": {
       "status": "ok",
@@ -510,9 +510,9 @@
           "trend_dir": "down"
         }
       ],
-      "last_scan": "2026-12-05T02:46:16+00:00",
+      "last_scan": "2026-12-05T04:53:08+00:00",
       "last_updated": "2026-11-30T22:28:07+00:00",
-      "updated_at": "2026-12-05T02:46:16+00:00"
+      "updated_at": "2026-12-05T04:53:08+00:00"
     },
     "mhockey": {
       "status": "ok",
@@ -522,6 +522,16 @@
       "rows": [
         {
           "rank": 1,
+          "team": "North Dakota",
+          "acronym": "UND",
+          "conf": "6-0-1",
+          "ovr": "11-4-1",
+          "gp": "7",
+          "pts": "18",
+          "ow_ol_sw": "1-0-0"
+        },
+        {
+          "rank": 2,
           "team": "Minnesota Duluth",
           "acronym": "UMD",
           "conf": "6-2-0",
@@ -531,17 +541,17 @@
           "ow_ol_sw": "1-0-0"
         },
         {
-          "rank": 2,
-          "team": "North Dakota",
-          "acronym": "UND",
-          "conf": "5-0-1",
-          "ovr": "10-4-1",
-          "gp": "6",
-          "pts": "16",
-          "ow_ol_sw": "0-0-0"
+          "rank": 3,
+          "team": "Omaha",
+          "acronym": "OMA",
+          "conf": "5-3-1",
+          "ovr": "9-5-1",
+          "gp": "9",
+          "pts": "17",
+          "ow_ol_sw": "0-0-1"
         },
         {
-          "rank": 3,
+          "rank": 4,
           "team": "Miami",
           "acronym": "MIA",
           "conf": "5-4-0",
@@ -551,24 +561,14 @@
           "ow_ol_sw": "0-1-0"
         },
         {
-          "rank": 4,
-          "team": "Omaha",
-          "acronym": "OMA",
-          "conf": "4-3-1",
-          "ovr": "8-5-1",
-          "gp": "8",
-          "pts": "14",
-          "ow_ol_sw": "0-0-1"
-        },
-        {
           "rank": 5,
           "team": "Denver",
           "acronym": "DU",
-          "conf": "4-1-1",
-          "ovr": "10-4-2",
-          "gp": "6",
-          "pts": "13",
-          "ow_ol_sw": "1-1-0"
+          "conf": "4-2-1",
+          "ovr": "10-5-2",
+          "gp": "7",
+          "pts": "14",
+          "ow_ol_sw": "1-2-0"
         },
         {
           "rank": 6,
@@ -584,31 +584,31 @@
           "rank": 7,
           "team": "St. Thomas",
           "acronym": "UST",
-          "conf": "2-3-1",
-          "ovr": "7-6-1",
-          "gp": "6",
+          "conf": "2-4-1",
+          "ovr": "7-7-1",
+          "gp": "7",
           "pts": "7",
           "ow_ol_sw": "1-0-1"
         },
         {
           "rank": 8,
-          "team": "Arizona State",
-          "acronym": "ASU",
-          "conf": "1-5-0",
-          "ovr": "7-7-0",
-          "gp": "6",
-          "pts": "5",
-          "ow_ol_sw": "0-2-0"
+          "team": "Colorado College",
+          "acronym": "CC",
+          "conf": "2-5-0",
+          "ovr": "9-7-1",
+          "gp": "7",
+          "pts": "7",
+          "ow_ol_sw": "0-1-0"
         },
         {
           "rank": 9,
-          "team": "Colorado College",
-          "acronym": "CC",
-          "conf": "1-5-0",
-          "ovr": "8-7-1",
-          "gp": "6",
-          "pts": "4",
-          "ow_ol_sw": "0-1-0"
+          "team": "Arizona State",
+          "acronym": "ASU",
+          "conf": "1-6-0",
+          "ovr": "7-8-0",
+          "gp": "7",
+          "pts": "5",
+          "ow_ol_sw": "0-2-0"
         },
         {
           "rank": 10,
@@ -621,9 +621,9 @@
           "ow_ol_sw": "0-0-0"
         }
       ],
-      "last_scan": "2026-12-05T02:46:16+00:00",
-      "last_updated": "2026-12-05T02:46:16+00:00",
-      "updated_at": "2026-12-05T02:46:16+00:00"
+      "last_scan": "2026-12-05T04:53:08+00:00",
+      "last_updated": "2026-12-05T04:53:08+00:00",
+      "updated_at": "2026-12-05T04:53:08+00:00"
     },
     "uscho_mens_poll": {
       "status": "ok",
@@ -813,9 +813,9 @@
           "trend_dir": "down"
         }
       ],
-      "last_scan": "2026-12-05T02:46:16+00:00",
+      "last_scan": "2026-12-05T04:53:08+00:00",
       "last_updated": "2026-11-30T22:28:07+00:00",
-      "updated_at": "2026-12-05T02:46:16+00:00"
+      "updated_at": "2026-12-05T04:53:08+00:00"
     },
     "wbball": {
       "status": "ok",
@@ -853,15 +853,15 @@
         },
         {
           "rank": 5,
-          "team": "Omaha",
-          "acronym": "OMA",
+          "team": "Kansas City",
+          "acronym": "UMKC",
           "conf": "0-0",
-          "ovr": "4-5"
+          "ovr": "4-6"
         },
         {
           "rank": 6,
-          "team": "Kansas City",
-          "acronym": "UMKC",
+          "team": "Omaha",
+          "acronym": "OMA",
           "conf": "0-0",
           "ovr": "4-6"
         },
@@ -880,9 +880,9 @@
           "ovr": "3-7"
         }
       ],
-      "last_scan": "2026-12-05T02:46:16+00:00",
-      "last_updated": "2026-12-05T02:46:16+00:00",
-      "updated_at": "2026-12-05T02:46:16+00:00"
+      "last_scan": "2026-12-05T04:53:08+00:00",
+      "last_updated": "2026-12-05T04:53:08+00:00",
+      "updated_at": "2026-12-05T04:53:08+00:00"
     },
     "mbball": {
       "status": "ok",
@@ -947,9 +947,9 @@
           "ovr": "3-9"
         }
       ],
-      "last_scan": "2026-12-05T02:46:16+00:00",
+      "last_scan": "2026-12-05T04:53:08+00:00",
       "last_updated": "2026-12-04T08:30:11+00:00",
-      "updated_at": "2026-12-05T02:46:16+00:00"
+      "updated_at": "2026-12-05T04:53:08+00:00"
     },
     "softball": {
       "id": "softball",
@@ -1008,9 +1008,9 @@
           "ovr": "0-0"
         }
       ],
-      "last_scan": "2026-12-05T02:46:16+00:00",
+      "last_scan": "2026-12-05T04:53:08+00:00",
       "last_updated": "2026-12-01T08:56:52+00:00",
-      "updated_at": "2026-12-05T02:46:16+00:00"
+      "updated_at": "2026-12-05T04:53:08+00:00"
     }
   }
 }
