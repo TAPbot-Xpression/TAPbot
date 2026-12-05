@@ -831,9 +831,11 @@
       color: var(--text);
     }
 
-    .table-wrap { overflow-x: auto; }
+    .table-wrap {
+      overflow-x: auto;
+    }
 
-    /* ── Table Styling ───────────────────────────────────────────────────────── */
+    /* ── Table Styling & Sticky Header ───────────────────────────────────────── */
     table {
       width: 100%;
       border-collapse: collapse;
@@ -841,18 +843,22 @@
     }
 
     thead th {
-      background: rgba(0, 0, 0, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--surface-2);
       color: var(--text-muted);
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.82rem;
       font-weight: 700;
       padding: 0.75rem 0.85rem;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 2px solid var(--border);
       white-space: nowrap;
       text-align: right;
       cursor: pointer;
       user-select: none;
       letter-spacing: 0.04em;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
     }
 
     thead th.col-left { text-align: left; }
