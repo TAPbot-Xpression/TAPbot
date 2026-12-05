@@ -19,11 +19,12 @@ Output (repo-relative, resolved from this script's location):
 
 Excel Exports (TEAM ROSTERS sheet):
   - Both Men's and Women's workbooks feature:
-    * Home roster in Cols A:H (A:H for Men and A:H for Women) with St. Thomas Purple banner (#510C76, text #FFFFFF).
+    * Home roster in Cols A:H with St. Thomas Purple banner (#510C76, text #FFFFFF).
     * Away rosters shifted horizontally to the right with 2-column spacer gaps.
     * Away headers styled with each team's Primary Color (BKGD) and Secondary Color (text),
       defaulting to Light Grey (#D9D9D9) / Black text (#000000) for Non-Conference opponents.
     * Freeze panes set at A3.
+    * Clean class year formatting matching the JSON and HTML site ("FR", "SO", "JR", "SR", "GR").
   - Men's Workbook Specifics:
     * Columns: NUM, NAME, POS, YEAR, GOALS/GAA, STAT 2/SV%, STAT 3/REC, STAT 4/SO
     * Fixed 1-99 jersey row grid across rows 3-101.
@@ -485,16 +486,16 @@ MENS_COL_WIDTHS = [8.0, 39.3, 8.0, 8.0, 12.0, 12.0, 12.0, 13.0]
 
 # Women's headers & column widths (8 columns total: NUM, FIRST NAME, LAST NAME, POS, YEAR, GOALS (REC), GP (GAA), ASSISTS (SV%))
 WOMENS_HEADERS = ["NUM", "FIRST NAME", "LAST NAME", "POS", "YEAR", "GOALS (REC)", "GP (GAA)", "ASSISTS (SV%)"]
-WOMENS_COL_WIDTHS = [8.0, 18.0, 22.0, 8.0, 8.0, 14.0, 12.0, 14.0]
+WOMENS_COL_WIDTHS = [8.0, 18.0, 22.0, 8.0, 8.0, 14.0, 14.0, 14.0]
 
 SECTION_COL_WIDTH = 8
 AWAY_GAP_COLS = 2
 
-_NAME_SUFFIXES = {"jr", "sr", "ii", "iii", "iv"}
+_NAME_SUFFIXES = {"jr", "sr", "ii", "iii", "iv", "v"}
 _NAME_PARTICLES = {"van", "von", "de", "del", "di", "da", "du", "la", "le", "der", "den", "ten", "st", "st."}
 
 def _split_name(full: Any) -> Tuple[str, str]:
-    """'Mary Van Der Berg' -> ('Mary', 'Van Der Berg'); 'John Smith Jr.' -> ('John', 'Smith Jr.')"""
+    """Splits 'Mary Van Der Berg' -> ('Mary', 'Van Der Berg') and 'John Smith Jr.' -> ('John', 'Smith Jr.')."""
     parts = str(full or "").split()
     if len(parts) <= 1:
         return (parts[0] if parts else ""), ""
@@ -534,10 +535,6 @@ def _womens_stat_values(p: Dict[str, Any]) -> List[Any]:
         str(p.get("gp") or "0"),
         str(p.get("a") or "0"),
     ]
-
-def _away_year(y: Any) -> str:
-    y = str(y or "").strip()
-    return f"{y.title()}." if y else ""
 
 def _write_mens_team_section(
     ws: Any,
@@ -586,7 +583,7 @@ def _write_mens_team_section(
 
         ws.cell(row=r, column=c0 + 1, value=name if away else name.upper())
         ws.cell(row=r, column=c0 + 2, value=pos.upper())
-        ws.cell(row=r, column=c0 + 3, value=_away_year(year) if away else year.upper())
+        ws.cell(row=r, column=c0 + 3, value=year.upper())
 
         for idx, val in enumerate(_mens_stat_values(p)):
             if val is None:
@@ -634,7 +631,7 @@ def _write_womens_team_section(
         ws.cell(row=r, column=c0 + 1, value=first_name if away else first_name.upper())
         ws.cell(row=r, column=c0 + 2, value=last_name if away else last_name.upper())
         ws.cell(row=r, column=c0 + 3, value=pos.upper())
-        ws.cell(row=r, column=c0 + 4, value=_away_year(year) if away else year.upper())
+        ws.cell(row=r, column=c0 + 4, value=year.upper())
 
         for idx_s, val in enumerate(_womens_stat_values(p)):
             if val is None:
@@ -1469,7 +1466,7 @@ def parse_team_stats_old(soup: BeautifulSoup) -> Dict[str, str]:
                 found["shots_per_game"] = team_val
 
         elif section == "POWER_PLAYS":
-            if "conversion" in n0 or "percentage" in n0:
+            if ("power play percentage" in n0 or "conversion percentage" in n0) and "shooting" not in n0:
                 if "pp_pct" not in found:
                     v = _pct_str(team_val)
                     if v:
@@ -1486,7 +1483,7 @@ def parse_team_stats_old(soup: BeautifulSoup) -> Dict[str, str]:
                 found["pim_per_game"] = team_val
 
         elif section == "FACEOFFS":
-            if ("percentage" in n0 or "pct" in n0 or "faceoff" in n0) and "faceoff_pct" not in found:
+            if "percentage" in n0 and "faceoff_pct" not in found:
                 v = _pct_str(team_val)
                 if v:
                     found["faceoff_pct"] = v
