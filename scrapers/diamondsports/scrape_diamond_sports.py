@@ -22,6 +22,7 @@ Excel Exports:
     defaulting to Light Grey (#D9D9D9) / Black text (#000000) for Non-Conference opponents.
   - "BATTERS" Columns:  NUM, POS, NAME, YEAR, AVG, OPS, HR, RBI
   - "PITCHERS" Columns: NUM, POS, NAME, YEAR, IP, ERA, WHIP, SO
+  - Clean class year formatting matching the JSON and HTML site ("FR", "SO", "JR", "SR", "GR").
   - Fixed 1-99 jersey row grid across rows 3-101 with freeze panes set at A3.
 """
 
@@ -1397,10 +1398,6 @@ def write_empty_non_conf(docs_dir: str, sport: str, year: str) -> None:
 
 
 # ── Excel Export (Single Overwritten Workbook per Sport) ──────────────────────
-def _away_year(y: Any) -> str:
-    y = str(y or "").strip().upper()
-    return f"{y.title()}." if y else ""
-
 def _batter_stat_values(p: Dict[str, Any]) -> List[Any]:
     """Returns [AVG, OPS, HR, RBI] for a batter row."""
     b_stats = p.get("batting_stats") or p
@@ -1467,10 +1464,10 @@ def _write_section_to_sheet(
         name = str(p.get("player_name") or p.get("player") or p.get("name") or "")
         year = str(p.get("year") or "")
 
-        # Column B/2: POS, Column C/3: NAME, Column D/4: YEAR
+        # Column B/2: POS, Column C/3: NAME, Column D/4: YEAR (All uppercase without period)
         ws.cell(row=r, column=c0 + 1, value=pos.upper())
         ws.cell(row=r, column=c0 + 2, value=name if away else name.upper())
-        ws.cell(row=r, column=c0 + 3, value=_away_year(year) if away else year.upper())
+        ws.cell(row=r, column=c0 + 3, value=year.upper())
 
         # Column E-H/5-8: Stat Columns
         for idx_s, val in enumerate(stat_fn(p)):
