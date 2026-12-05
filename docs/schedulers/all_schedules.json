@@ -1,8 +1,8 @@
 {
-  "last_scan": "2026-12-05T04:56:49.240697+00:00",
-  "last_updated": "2026-12-04T16:39:04.313481+00:00",
-  "updated_at": "2026-12-04T16:39:04.313481+00:00",
-  "generated_at": "2026-12-04T16:39:04.313481+00:00",
+  "last_scan": "2026-12-05T18:02:38.234704+00:00",
+  "last_updated": "2026-12-05T18:02:38.234704+00:00",
+  "updated_at": "2026-12-05T18:02:38.234704+00:00",
+  "generated_at": "2026-12-05T18:02:38.234704+00:00",
   "team": "St. Thomas (MN)",
   "sports": {
     "football": {
@@ -58,12 +58,6 @@
       "game_count": 9,
       "games": [
         {
-          "game_id": "6642723",
-          "date": "Dec. 4",
-          "home_away": "VS",
-          "opponent": "{SUP}18{}Omaha"
-        },
-        {
           "game_id": "6642724",
           "date": "Dec. 5",
           "home_away": "VS",
@@ -110,6 +104,12 @@
           "date": "Jan. 15",
           "home_away": "AT",
           "opponent": "{SUP}8{}North Dakota"
+        },
+        {
+          "game_id": "6643219",
+          "date": "Jan. 16",
+          "home_away": "AT",
+          "opponent": "{SUP}8{}North Dakota"
         }
       ],
       "opponent_schedule": {
@@ -117,12 +117,6 @@
         "source": "auto",
         "game_count": 9,
         "games": [
-          {
-            "game_id": "6642723",
-            "date": "Dec. 4",
-            "home_away": "AT",
-            "opponent": "St. Thomas"
-          },
           {
             "game_id": "6642724",
             "date": "Dec. 5",
@@ -170,6 +164,12 @@
             "date": "Jan. 15",
             "home_away": "AT",
             "opponent": "{SUP}10{}Western Michigan"
+          },
+          {
+            "game_id": "6642732",
+            "date": "Jan. 16",
+            "home_away": "AT",
+            "opponent": "{SUP}10{}Western Michigan"
           }
         ]
       }
@@ -178,12 +178,6 @@
       "name": "Women's Hockey",
       "game_count": 9,
       "games": [
-        {
-          "game_id": "6641436",
-          "date": "Dec. 4",
-          "home_away": "AT",
-          "opponent": "Bemidji St."
-        },
         {
           "game_id": "6641437",
           "date": "Dec. 5",
@@ -231,6 +225,12 @@
           "date": "Jan. 22",
           "home_away": "VS",
           "opponent": "Bemidji St."
+        },
+        {
+          "game_id": "6641443",
+          "date": "Jan. 23",
+          "home_away": "VS",
+          "opponent": "Bemidji St."
         }
       ],
       "opponent_schedule": {
@@ -238,12 +238,6 @@
         "source": "auto",
         "game_count": 9,
         "games": [
-          {
-            "game_id": "6641436",
-            "date": "Dec. 4",
-            "home_away": "VS",
-            "opponent": "St. Thomas"
-          },
           {
             "game_id": "6641437",
             "date": "Dec. 5",
@@ -291,6 +285,12 @@
             "date": "Jan. 23",
             "home_away": "AT",
             "opponent": "St. Thomas"
+          },
+          {
+            "game_id": "6641780",
+            "date": "Jan. 29",
+            "home_away": "VS",
+            "opponent": "{SUP}2{}Wisconsin"
           }
         ]
       }

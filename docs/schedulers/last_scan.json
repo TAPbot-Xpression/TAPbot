@@ -1,6 +1,9 @@
 {
   "sport": "schedules",
-  "last_scan": "2026-12-05T04:56:49.240697+00:00",
-  "last_updated": "2026-12-04T16:39:04.313481+00:00",
-  "teams_updated": []
+  "last_scan": "2026-12-05T18:02:38.234704+00:00",
+  "last_updated": "2026-12-05T18:02:38.234704+00:00",
+  "teams_updated": [
+    "mens_hockey",
+    "womens_hockey"
+  ]
 }
