@@ -561,6 +561,37 @@
       color: var(--text);
     }
 
+    /* ── Clickable Box Score Link ────────────────────────────────────────────── */
+    .score-link {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      color: inherit;
+      border-radius: 6px;
+      padding: 0.1rem 0.3rem;
+      margin: -0.1rem -0.3rem;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .score-link:hover {
+      background: var(--surface-3);
+    }
+    .score-link:hover .score-text {
+      color: var(--team-accent);
+      text-decoration: underline;
+    }
+    .score-link .ext-icon {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      margin-left: 0.28rem;
+      color: var(--text-faint);
+      vertical-align: middle;
+      transition: color 0.15s ease, transform 0.15s ease;
+    }
+    .score-link:hover .ext-icon {
+      color: var(--team-accent);
+      transform: translate(1px, -1px);
+    }
+
     .in-chip {
       display: inline-block;
       font-family: 'JetBrains Mono', monospace;
@@ -1116,7 +1147,13 @@
   function outcomeBadge(g) {
     if (!g.outcome) return '';
     const outClass = g.outcome === 'W' ? 'outcome-w' : (g.outcome === 'L' ? 'outcome-l' : 'outcome-t');
-    return `<span class="outcome-badge ${outClass}">${esc(g.outcome)}</span><span class="score-text">${esc(g.score)}</span>`;
+    const badgeContent = `<span class="outcome-badge ${outClass}">${esc(g.outcome)}</span><span class="score-text">${esc(g.score)}</span>`;
+    
+    // Hyperlink directly to the NCAA box score if game_id is present
+    if (g.id) {
+      return `<a href="https://www.ncaa.com/game/${esc(g.id)}/boxscore" target="_blank" rel="noopener noreferrer" class="score-link" title="Open NCAA Box Score">${badgeContent}<span class="ext-icon">↗</span></a>`;
+    }
+    return badgeContent;
   }
 
   function streakChip(streak) {
