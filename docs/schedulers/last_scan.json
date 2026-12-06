@@ -1,6 +1,17 @@
 {
-  "sport": "schedules",
-  "last_scan": "2026-12-06T17:53:36.032735+00:00",
-  "last_updated": "2026-12-06T17:40:48.729499+00:00",
-  "teams_updated": []
+  "sport": "schedules_and_scores",
+  "last_scan": "2026-12-06T17:58:56.264648+00:00",
+  "last_updated": "2026-12-06T17:58:56.264648+00:00",
+  "teams_updated": [
+    "baseball",
+    "football",
+    "mens_basketball",
+    "mens_hockey",
+    "mens_soccer",
+    "softball",
+    "volleyball",
+    "womens_basketball",
+    "womens_hockey",
+    "womens_soccer"
+  ]
 }
