@@ -236,9 +236,7 @@
       letter-spacing: .14em; color: var(--faint);
     }
 
-    /* ── Tally light + "Scan | Data" status text ──────────────────────────────
-       The dot color and the Scan value follow the SCAN age.
-       The Data value is always muted so Scan stands out. */
+    /* ── Tally light + "Scan | Data" status text ────────────────────────────── */
     .tally {
       display: inline-flex; align-items: center; gap: .55rem;
       font-family: 'JetBrains Mono', monospace; font-size: .76rem; font-weight: 600;
@@ -454,9 +452,9 @@
       seasonMonths: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     },
     {
-      name: 'Schedules',
-      league: '10 teams',
-      detail: 'Upcoming 8 games for All Sports',
+      name: 'Schedules & Results',
+      league: 'Full season schedules & final scores',
+      detail: '10 Sports · NCAA D1 + FCS',
       href: 'schedulers/',
       statusFile: 'schedulers/last_scan.json',
       fallbackStatusFile: 'schedulers/all_schedules.json',
