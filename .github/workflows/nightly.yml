@@ -103,7 +103,7 @@ jobs:
       - name: Scrape Schedules
         id: schedules
         continue-on-error: true
-        timeout-minutes: 8
+        timeout-minutes: 15
         run: python scrapers/schedules/scrape_schedules.py
 
       # ── Commit all updated JSONs in one shot ───────────────────────
