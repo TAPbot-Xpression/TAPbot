@@ -534,26 +534,31 @@
     .ha-at { color: var(--badge-stale-txt); background: var(--badge-stale-bg); }
     .ha-na { color: var(--text-faint); }
 
+    /* ── Enhanced Result Badges & Larger Scores ──────────────────────────────── */
     .outcome-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border-radius: 6px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.75rem;
+      font-size: 0.8rem;
       font-weight: 800;
-      margin-right: 0.45rem;
+      margin-right: 0.55rem;
+      vertical-align: middle;
     }
-    .outcome-w { background: var(--badge-ok-bg);    color: var(--badge-ok-txt); border: 1px solid rgba(16, 185, 129, 0.3); }
-    .outcome-l { background: var(--badge-error-bg); color: var(--badge-error-txt); border: 1px solid rgba(239, 68, 68, 0.3); }
-    .outcome-t { background: var(--badge-stale-bg); color: var(--badge-stale-txt); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .outcome-w { background: var(--badge-ok-bg);    color: var(--badge-ok-txt); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .outcome-l { background: var(--badge-error-bg); color: var(--badge-error-txt); border: 1px solid rgba(239, 68, 68, 0.35); }
+    .outcome-t { background: var(--badge-stale-bg); color: var(--badge-stale-txt); border: 1px solid rgba(245, 158, 11, 0.35); }
 
     .score-text {
       font-family: 'JetBrains Mono', monospace;
-      font-weight: 700;
-      font-size: 0.88rem;
+      font-weight: 800;
+      font-size: 1.02rem;
+      letter-spacing: -0.01em;
+      vertical-align: middle;
+      color: var(--text);
     }
 
     .in-chip {
@@ -706,7 +711,7 @@
       color: var(--text-muted);
     }
 
-    /* ── Messages & Legend ───────────────────────────────────────────────────── */
+    /* ── Messages ────────────────────────────────────────────────────────────── */
     .message {
       padding: 3rem 1.5rem;
       text-align: center;
@@ -719,13 +724,6 @@
       font-size: 1.8rem;
       margin-bottom: 0.5rem;
       display: block;
-    }
-
-    .legend {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
-      color: var(--text-faint);
-      line-height: 1.6;
     }
 
     /* ── Footer ──────────────────────────────────────────────────────────────── */
@@ -801,11 +799,6 @@
     <span class="section-caption">No Upcoming Games / Off Season</span>
     <div class="team-pills" id="offSeasonPills"></div>
   </section>
-
-  <div class="legend">
-    VS = home or neutral-site listing · AT = road game · W3 / L2 / T1 = current win, loss or tie streak ·
-    Tables show the 4 most recent results & next 4 games by default · Use "Show All" to expand, including inside Opponent Scouting.
-  </div>
 
   <!-- Footer -->
   <footer>
@@ -1041,6 +1034,7 @@
         opp: {
           team: oppTeamRaw ? parseOpp(oppTeamRaw) : null,
           record: calculateRecord(oppPastGames),
+          streak: calculateStreak(oppPastGames),
           upcomingGames: (oppUpcoming.games || []).map(g => normGame(g, false)),
           pastGames: oppPastGames
         }
@@ -1082,16 +1076,15 @@
   // ══ RENDERING ═══════════════════════════════════════════════════════════════
   function renderMeta() {
     const meta = document.getElementById('metaBar');
-    const team = (SCHEDULE_DATA && SCHEDULE_DATA.team) || (SCORES_DATA && SCORES_DATA.team) || 'St. Thomas (MN)';
     const ts = (SCHEDULE_DATA && (SCHEDULE_DATA.last_updated || SCHEDULE_DATA.updated_at)) ||
                (SCORES_DATA && (SCORES_DATA.last_updated || SCORES_DATA.updated_at));
     const st = ts ? fmtStamp(ts) : null;
 
     if (st) {
       const stale = st.ageHours > STALE_HOURS;
-      meta.innerHTML = `<strong>${esc(team)}</strong> · <span class="${stale ? 'meta-stale' : ''}">${stale ? '⚠ ' : ''}Feeds updated: ${esc(st.text)}</span>`;
+      meta.innerHTML = `<span class="${stale ? 'meta-stale' : ''}">${stale ? '⚠ ' : ''}Feeds updated: ${esc(st.text)}</span>`;
     } else {
-      meta.innerHTML = `<strong>${esc(team)}</strong> · Feeds loaded`;
+      meta.innerHTML = `<span>Feeds loaded</span>`;
     }
   }
 
@@ -1311,11 +1304,12 @@
     const recordHtml = s.record ? `<span class="title-record">(${esc(s.record)})</span>` : '';
     const titleStreak = streakChip(s.streak);
 
-    // Scouting title: "Opponent Scouting • Grand Canyon (6-3)"
+    // Scouting title: "Opponent Scouting • Grand Canyon (6-3)  [W3]"
     const scoutTeamLabel = s.opp.team ? (
       (s.opp.team.rank ? `<span class="rank-chip" title="Ranked #${esc(s.opp.team.rank)}">#${esc(s.opp.team.rank)}</span>` : '') +
       `<span class="scout-team">${esc(s.opp.team.name)}</span>` +
-      (s.opp.record ? ` <span class="scout-record">(${esc(s.opp.record)})</span>` : '')
+      (s.opp.record ? ` <span class="scout-record">(${esc(s.opp.record)})</span>` : '') +
+      (s.opp.streak ? ` ${streakChip(s.opp.streak)}` : '')
     ) : '';
 
     const hasScoutData = s.opp.team && (s.opp.upcomingGames.length > 0 || s.opp.pastGames.length > 0);
