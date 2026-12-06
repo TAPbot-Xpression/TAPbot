@@ -5,18 +5,17 @@ Football, Volleyball, Baseball, Softball, Men's Basketball, Women's Basketball,
 Men's Hockey, Women's Hockey, Men's Soccer, Women's Soccer.
 
 Outputs (all in docs/schedulers/):
-  1. all_schedules.json : next N games from TODAY forward (Central Time, includes today)
+  1. all_schedules.json : all remaining games from TODAY forward (Central Time, includes today)
                           for St. Thomas and for St. Thomas's next opponent.
   2. all_scores.json    : completed games with final scores for St. Thomas and for
                           St. Thomas's next opponent (the same opponent as above).
   3. last_scan.json     : run telemetry (last_scan / last_updated / sports updated).
 
-How past scores are collected:
-  - Football: every weekly scoreboard (weeks 01-16) is read, so past AND upcoming
+How past scores and schedules are collected:
+  - Football: every weekly scoreboard (weeks 01-16) is read, so all past AND all upcoming
     games come from the same pass.
-  - Other sports: every daily scoreboard from the season start through TODAY is read.
-    A daily scoreboard lists every game in the division, so one pass captures
-    St. Thomas AND the opponent's earlier games.
+  - Other sports: schedule-alt provides the full season schedule in one request. For daily
+    scoreboards, every day from season start through TODAY is scanned for final scores.
   - A game counts as "completed" when its status is FINAL and both scores exist.
     Postponed / cancelled / unscored games are never written as scores.
   - A game finished TODAY is included in all_scores.json (and also stays in
@@ -32,8 +31,8 @@ Safeguards:
     full-season rescan is skipped and the previous scores are kept.
 
 Usage:
-    python scrape_schedules.py                  # next 9 games (incl. today) + past scores
-    python scrape_schedules.py --games 5        # custom upcoming game count per sport
+    python scrape_schedules.py                  # all upcoming games (incl. today) + past scores
+    python scrape_schedules.py --games 9        # optional cap on upcoming games (default: all)
     python scrape_schedules.py --season 2026    # academic year start (2026 for 2026-27)
     python scrape_schedules.py --no-past        # upcoming schedules only (skip score scan)
     python scrape_schedules.py --dump           # save raw schedule-alt responses
@@ -60,7 +59,7 @@ logger = logging.getLogger("schedule_scraper")
 BASE_URL = "https://ncaa-api.henrygd.me"   # swap for self-hosted URL if applicable
 TEAM_SEO = "st-thomas-mn"
 TEAM_NAME = "St. Thomas (MN)"
-MAX_GAMES = 9                              # upcoming games to keep PER TEAM, PER SPORT (including today)
+MAX_GAMES: Optional[int] = None            # None = uncapped (keep all remaining games through end of season)
 DELAY = 0.35                               # public API limit: ~3 requests/sec
 SEASON_END_GRACE_DAYS = 14                 # after this, don't rescan a finished season's scores
 
@@ -394,11 +393,13 @@ def build_entry(rec: Dict[str, Any], me: Dict[str, Any]) -> Dict[str, Any]:
 SCHEDULE_KEYS = ("game_id", "date", "home_away", "opponent", "_date", "_epoch")
 
 
-def next_games(games: List[Dict[str, Any]], today: date, limit: int) -> List[Dict[str, Any]]:
-    """Games happening today or later (>= today)."""
+def next_games(games: List[Dict[str, Any]], today: date, limit: Optional[int] = None) -> List[Dict[str, Any]]:
+    """Games happening today or later (>= today). If limit is None, returns all remaining games."""
     keep = [g for g in games if g.get("_date") is None or g["_date"] >= today]
     keep.sort(key=lambda g: (g.get("_date") or date.max, g.get("_epoch") or 0))
-    return keep[:limit]
+    if limit is not None and limit > 0:
+        return keep[:limit]
+    return keep
 
 
 def is_completed(g: Dict[str, Any], today: date) -> bool:
@@ -431,7 +432,7 @@ def _entries_for(records: List[Dict[str, Any]], match: Callable[[Dict[str, Any]]
     return entries
 
 
-def games_for(records: List[Dict[str, Any]], match: Callable[[Dict[str, Any]], bool], today: date, limit: int) -> List[Dict[str, Any]]:
+def games_for(records: List[Dict[str, Any]], match: Callable[[Dict[str, Any]], bool], today: date, limit: Optional[int] = None) -> List[Dict[str, Any]]:
     upcoming = next_games(_entries_for(records, match), today, limit)
     return [{k: g[k] for k in SCHEDULE_KEYS} for g in upcoming]
 
@@ -482,8 +483,11 @@ def pick_opponent(records: List[Dict[str, Any]], today: date, override: Optional
     return None
 
 
-def is_enough(records: List[Dict[str, Any]], today: date, limit: int, override: Optional[str]) -> bool:
-    """True when St. Thomas AND the next opponent each have `limit` upcoming games (>= today)."""
+def is_enough(records: List[Dict[str, Any]], today: date, limit: Optional[int], override: Optional[str]) -> bool:
+    """True when St. Thomas AND the next opponent each have `limit` upcoming games (>= today).
+    If limit is None, we keep scanning until the end of the season window."""
+    if limit is None:
+        return False
     st_count = sum(1 for r in records
                    if any(is_st_thomas(t) for t in r["teams"])
                    and (r["gdate"] is None or r["gdate"] >= today))
@@ -540,7 +544,7 @@ def scan_past_dates(sport: Dict[str, Any], season: int, today: date, records: Di
     return failures
 
 
-def scan_upcoming_dates(sport: Dict[str, Any], season: int, today: date, limit: int,
+def scan_upcoming_dates(sport: Dict[str, Any], season: int, today: date, limit: Optional[int],
                         records: Dict[str, Any], override: Optional[str], first_day: date) -> None:
     """Scan forward from `first_day` until St. Thomas and the opponent each have enough upcoming games."""
     start, end = scan_window(sport, season)
@@ -555,12 +559,12 @@ def scan_upcoming_dates(sport: Dict[str, Any], season: int, today: date, limit: 
 
     while day <= end:
         fetch_day(sport, day, records)
-        if is_enough(list(records.values()), today, limit, override):
+        if limit is not None and is_enough(list(records.values()), today, limit, override):
             break
         day += timedelta(days=1)
 
 
-def scan_weeks(sport: Dict[str, Any], season: int, today: date, limit: int,
+def scan_weeks(sport: Dict[str, Any], season: int, today: date, limit: Optional[int],
                records: Dict[str, Any], override: Optional[str], scan_all: bool) -> int:
     """Football weekly scoreboards. With scan_all=True every week is read (past scores + upcoming).
     Returns the number of weeks that failed to load."""
@@ -576,7 +580,7 @@ def scan_weeks(sport: Dict[str, Any], season: int, today: date, limit: int,
         if data:
             for rec in extract_games(data):
                 records[rec["id"]] = rec
-        if not scan_all and is_enough(list(records.values()), today, limit, override):
+        if not scan_all and limit is not None and is_enough(list(records.values()), today, limit, override):
             break
     return failures
 
@@ -585,7 +589,7 @@ def collect_sport(
     sport: Dict[str, Any],
     season: int,
     today: date,
-    limit: int,
+    limit: Optional[int],
     scan_only: bool,
     dump: bool,
     override: Optional[str],
@@ -614,7 +618,7 @@ def collect_sport(
     # 2) scoreboard scans
     if sport.get("scan") == "week":
         # Weekly scoreboards cover the whole season, so one pass yields past + upcoming
-        if want_past or not is_enough(list(records.values()), today, limit, override):
+        if want_past or (limit is not None and not is_enough(list(records.values()), today, limit, override)):
             failures = scan_weeks(sport, season, today, limit, records, override, scan_all=want_past)
             if want_past and failures:
                 past_mode = "partial"
@@ -639,7 +643,8 @@ def collect_sport(
                 past_mode = "partial"
                 logger.warning("[%s] %d day(s) failed to load - merging with previous scores.", sport["name"], failures)
 
-        if not is_enough(list(records.values()), today, limit, override):
+        # If schedule-alt didn't populate enough upcoming games, scan future dates
+        if not records or (limit is not None and not is_enough(list(records.values()), today, limit, override)):
             # The past scan already covered today, so upcoming can begin tomorrow
             first_day = today + timedelta(days=1) if past_scanned else today
             scan_upcoming_dates(sport, season, today, limit, records, override, first_day)
@@ -673,7 +678,7 @@ def collect_sport(
         }
 
     logger.info(
-        "[%s] Upcoming: %d | Past scores: %d | Opponent: %s (next %d, past %d)",
+        "[%s] Upcoming: %d | Past scores: %d | Opponent: %s (upcoming %d, past %d)",
         sport["name"], len(st_upcoming), len(st_past),
         opp_upcoming_block.get("team") or "None",
         opp_upcoming_block["game_count"], opp_past_block["game_count"],
@@ -914,8 +919,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="St. Thomas (MN) Unified multi-sport schedule and scores scraper")
     ap.add_argument("--season", type=int, default=default_season(),
                     help="academic year start, e.g. 2026 for 2026-27 (default: auto)")
-    ap.add_argument("--games", type=int, default=MAX_GAMES,
-                    help=f"upcoming games to keep per team, per sport, including today (default: {MAX_GAMES})")
+    ap.add_argument("--games", type=int, default=None,
+                    help="optional cap for upcoming games to keep per team (default: all remaining games)")
     ap.add_argument("--no-past", action="store_true",
                     help="skip the past-scores scan (upcoming schedules only; previous scores are kept)")
     ap.add_argument("--dump", action="store_true", help="save raw schedule-alt responses")
