@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TAPbot - Schedules</title>
+  <title>TAPbot - Schedules & Results</title>
   <link rel="icon" type="image/png" href="../favicon.png" />
   <link rel="apple-touch-icon" href="../favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,6 +17,7 @@
       --surface:        #0f1623;
       --surface-2:      #161f30;
       --surface-3:      #1d2840;
+
       --border:         #1e2d47;
       --border-light:   #2a3d5c;
 
@@ -50,11 +51,21 @@
       --badge-error-bg: rgba(239, 68, 68, 0.15);
       --badge-error-txt:#f87171;
 
+      /* Rank chip (dark mode) */
+      --rank-bg:        rgba(251, 191, 36, 0.14);
+      --rank-txt:       #fbbf24;
+      --rank-border:    rgba(251, 191, 36, 0.35);
+
+      /* Scouting Drawer Open Backgrounds */
+      --scout-open-bg:      #121b2b;
+      --scout-open-header:  #18243a;
+      --scout-open-border:  var(--team-accent);
+
       --radius:         12px;
       --radius-sm:      8px;
     }
 
-    /* ── Light Mode Color Overrides (Standardized across TAPbot) ────────────── */
+    /* ── Light Mode Color Overrides ──────────────────────────────────────────── */
     [data-color-mode="light"] {
       --bg:             #f8fafc;
       --surface:        #ffffff;
@@ -81,6 +92,16 @@
       --badge-stale-txt:#a16207;
       --badge-error-bg: #fee2e2;
       --badge-error-txt:#b91c1c;
+
+      /* Rank chip (light mode) */
+      --rank-bg:        #fef3c7;
+      --rank-txt:       #78350f;
+      --rank-border:    #d97706;
+
+      /* Scouting Drawer Open Backgrounds */
+      --scout-open-bg:      #f1f5f9;
+      --scout-open-header:  #e2e8f0;
+      --scout-open-border:  var(--team-accent);
     }
 
     *, *::before, *::after {
@@ -178,7 +199,7 @@
     .meta .meta-stale { color: var(--amber); }
     .meta .meta-bad   { color: var(--red); }
 
-    /* ── Header Right Controls (JSON Link + Theme Switcher) ──────────────────── */
+    /* ── Header Right Controls ───────────────────────────────────────────────── */
     .header-right-controls {
       display: flex;
       align-items: center;
@@ -186,6 +207,7 @@
       gap: 0.65rem;
       flex-shrink: 0;
       margin-left: auto;
+      flex-wrap: wrap;
     }
 
     .site-link-btn {
@@ -267,7 +289,6 @@
       scroll-margin-top: 1rem;
     }
 
-    /* Unified St. Thomas Brand Purple Left Stripe and Glow */
     .card::before {
       content: "";
       position: absolute;
@@ -315,6 +336,15 @@
       font-weight: 800;
       color: var(--text);
       letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .title-record {
+      font-weight: 700;
+      color: var(--text-muted);
     }
 
     .card-header-right {
@@ -338,7 +368,65 @@
     .badge-stale { background: var(--badge-stale-bg); color: var(--badge-stale-txt); }
     .badge-error { background: var(--badge-error-bg); color: var(--badge-error-txt); }
 
-    /* ── Schedule Tables ─────────────────────────────────────────────────────── */
+    /* ── Win / Loss Streak Chip ──────────────────────────────────────────────── */
+    .streak-chip {
+      display: inline-flex;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .streak-w { background: var(--badge-ok-bg);    color: var(--badge-ok-txt);    border-color: rgba(16, 185, 129, 0.35); }
+    .streak-l { background: var(--badge-error-bg); color: var(--badge-error-txt); border-color: rgba(239, 68, 68, 0.35); }
+    .streak-t { background: var(--badge-stale-bg); color: var(--badge-stale-txt); border-color: rgba(245, 158, 11, 0.35); }
+
+    /* ── Section Dividers inside Tables ──────────────────────────────────────── */
+    .section-divider-row td {
+      background: var(--surface-3);
+      padding: 0.5rem 1rem 0.5rem 1.6rem;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .section-divider-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .section-divider-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .section-toggle-btn {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      color: var(--team-accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .section-toggle-btn:hover {
+      background: var(--team-accent);
+      color: #fff;
+    }
+
+    /* ── Schedule Tables & Universal Column Grid Alignment ───────────────────── */
     .table-wrap {
       width: 100%;
       flex: 1;
@@ -349,7 +437,14 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 0.95rem;
+      table-layout: fixed; /* Guarantees strict identical column widths across all sports */
     }
+
+    /* Explicit Standardized Column Widths Across Main & Scout Tables */
+    col.col-w-date   { width: 23%; }
+    col.col-w-status { width: 27%; }
+    col.col-w-ha     { width: 14%; }
+    col.col-w-opp    { width: 36%; }
 
     thead th {
       background: rgba(0, 0, 0, 0.2);
@@ -374,15 +469,17 @@
     tbody tr:last-child { border-bottom: none; }
     tbody tr:hover { background: rgba(255,255,255,0.025); }
     tbody tr.row-next { background: var(--next-bg); }
-    tbody tr.row-past { opacity: 0.5; }
+    tbody tr.row-past { background: rgba(0, 0, 0, 0.08); }
     tbody tr.row-ust .opp-name {
       color: var(--team-accent);
       font-weight: 800;
     }
 
     td {
-      padding: 0.75rem 0.9rem;
+      padding: 0.72rem 0.9rem;
       vertical-align: middle;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     td:first-child { padding-left: 1.6rem; }
 
@@ -399,30 +496,25 @@
       margin-right: 0.45rem;
       text-transform: uppercase;
     }
-    td.col-in  { text-align: center; white-space: nowrap; }
-    td.col-ha  { text-align: center; }
-    td.col-opp { font-weight: 600; }
-    td.col-id  {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
-      color: var(--text-faint);
-      text-align: right;
-      white-space: nowrap;
-    }
+    td.col-in   { text-align: center; white-space: nowrap; }
+    td.col-ha   { text-align: center; white-space: nowrap; }
+    td.col-opp  { font-weight: 600; white-space: nowrap; }
+    td.col-res  { text-align: center; white-space: nowrap; }
 
     .opp-name { color: var(--text); }
 
+    /* Rank chip */
     .rank-chip {
       display: inline-block;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 800;
-      padding: 0.1rem 0.4rem;
+      padding: 0.1rem 0.45rem;
       border-radius: 4px;
       margin-right: 0.45rem;
-      background: var(--gold-bg);
-      color: var(--gold);
-      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: var(--rank-bg);
+      color: var(--rank-txt);
+      border: 1px solid var(--rank-border);
       vertical-align: middle;
     }
 
@@ -441,6 +533,28 @@
     .ha-vs { color: var(--badge-ok-txt);    background: var(--badge-ok-bg); }
     .ha-at { color: var(--badge-stale-txt); background: var(--badge-stale-bg); }
     .ha-na { color: var(--text-faint); }
+
+    .outcome-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 800;
+      margin-right: 0.45rem;
+    }
+    .outcome-w { background: var(--badge-ok-bg);    color: var(--badge-ok-txt); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .outcome-l { background: var(--badge-error-bg); color: var(--badge-error-txt); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .outcome-t { background: var(--badge-stale-bg); color: var(--badge-stale-txt); border: 1px solid rgba(245, 158, 11, 0.3); }
+
+    .score-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
 
     .in-chip {
       display: inline-block;
@@ -462,16 +576,17 @@
       box-shadow: 0 0 10px rgba(251,191,36,0.45);
     }
     .in-chip.tomorrow {
-      color: var(--gold);
-      background: var(--gold-bg);
-      border-color: rgba(251,191,36,0.35);
+      color: var(--rank-txt);
+      background: var(--rank-bg);
+      border-color: var(--rank-border);
     }
     .in-chip.past { color: var(--text-faint); }
 
-    /* ── Opponent Scouting (collapsible) ─────────────────────────────────────── */
+    /* ── Opponent Scouting Drawer (Enhanced Open State) ──────────────────────── */
     .scout {
       border-top: 1px dashed var(--border-light);
       background: var(--surface);
+      transition: background 0.2s ease, border-color 0.2s ease;
     }
 
     .scout summary {
@@ -479,13 +594,14 @@
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 0.6rem;
-      padding: 0.8rem 1.35rem 0.8rem 1.6rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.85rem 1.35rem 0.85rem 1.6rem;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: var(--text-muted);
-      transition: color 0.15s, background 0.15s;
+      transition: all 0.15s ease;
       user-select: none;
     }
     .scout summary::-webkit-details-marker { display: none; }
@@ -494,7 +610,6 @@
       color: var(--team-accent);
       transition: transform 0.15s;
     }
-    .scout[open] summary::before { transform: rotate(90deg); }
     .scout summary:hover {
       color: var(--text);
       background: var(--surface-2);
@@ -503,11 +618,29 @@
       outline: 2px solid var(--team-accent);
       outline-offset: -2px;
     }
-    .scout-team { color: var(--team-accent); }
+
+    /* Distinct Drawer Header & Background when OPEN */
+    .scout[open] {
+      background: var(--scout-open-bg);
+      border-top: 2px solid var(--scout-open-border);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .scout[open] summary {
+      background: var(--scout-open-header);
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+    }
+    .scout[open] summary::before {
+      transform: rotate(90deg);
+    }
+
+    .scout-team   { color: var(--team-accent); font-weight: 800; }
+    .scout-record { color: var(--text); font-weight: 800; }
     .scout-count {
       margin-left: auto;
       font-size: 0.72rem;
-      color: var(--text-faint);
+      color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.06em;
     }
@@ -573,7 +706,7 @@
       color: var(--text-muted);
     }
 
-    /* ── Messages ────────────────────────────────────────────────────────────── */
+    /* ── Messages & Legend ───────────────────────────────────────────────────── */
     .message {
       padding: 3rem 1.5rem;
       text-align: center;
@@ -616,7 +749,6 @@
     @media (max-width: 720px) {
       header { flex-wrap: wrap; }
       .header-right-controls { width: 100%; justify-content: flex-start; margin-left: 0; }
-      .col-id, th.col-id { display: none; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -637,14 +769,17 @@
   <header>
     <div class="wordmark">
       <span class="wordmark-eyebrow" id="eyebrowText">Tommie Athletic Productions Broadcast Operations Tool · 2026-27 Season</span>
-      <h1 id="pageTitle">Schedules</h1>
-      <div class="meta" id="metaBar">Loading schedules…</div>
+      <h1 id="pageTitle">Schedules & Results</h1>
+      <div class="meta" id="metaBar">Loading schedules and scores…</div>
     </div>
 
-    <!-- Header Right Controls: all_schedules.json Link + Theme Toggle -->
+    <!-- Header Right Controls: Direct JSON Links + Theme Toggle -->
     <div class="header-right-controls">
-      <a href="https://tapbot-xpression.github.io/TAPbot/schedulers/all_schedules.json" target="_blank" rel="noopener noreferrer" class="site-link-btn" title="Open live JSON feed">
+      <a href="https://tapbot-xpression.github.io/TAPbot/schedulers/all_schedules.json" target="_blank" rel="noopener noreferrer" class="site-link-btn" title="Open live Schedules JSON feed">
         all_schedules.json ↗
+      </a>
+      <a href="https://tapbot-xpression.github.io/TAPbot/schedulers/all_scores.json" target="_blank" rel="noopener noreferrer" class="site-link-btn" title="Open live Scores JSON feed">
+        all_scores.json ↗
       </a>
       <div class="control-pill-group" role="group" aria-label="Theme Selection">
         <button id="btnThemeToggle" class="control-pill-btn" onclick="toggleColorMode()">
@@ -654,10 +789,10 @@
     </div>
   </header>
 
-  <!-- Schedule Cards Grid -->
+  <!-- Schedule & Scores Cards Grid -->
   <div class="grid" id="cardsGrid">
     <div class="card" style="grid-column: 1 / -1;">
-      <div class="message"><span class="message-icon">⏳</span>Loading live schedules…</div>
+      <div class="message"><span class="message-icon">⏳</span>Loading live schedules and past results…</div>
     </div>
   </div>
 
@@ -668,14 +803,14 @@
   </section>
 
   <div class="legend">
-    VS = home or neutral-site listing · AT = road game · Dates show the weekday for the 2026-27 season ·
-    Expand “Opponent scouting” on a card to see the next opponent’s upcoming schedule.
+    VS = home or neutral-site listing · AT = road game · W3 / L2 / T1 = current win, loss or tie streak ·
+    Tables show the 4 most recent results & next 4 games by default · Use "Show All" to expand, including inside Opponent Scouting.
   </div>
 
   <!-- Footer -->
   <footer>
     <a href="https://github.com/TAPbot-Xpression/TAPbot" target="_blank" rel="noopener noreferrer">
-      TAPbot - Developed by St. Thomas Athletics - Hosted on GitHub
+      TAPbot · Developed by St. Thomas Athletics · Hosted on GitHub
     </a>
   </footer>
 
@@ -684,11 +819,15 @@
 <script>
   // ══ CONFIG ══════════════════════════════════════════════════════════════════
   const SCHEDULE_FILE = 'all_schedules.json';
-  const RAW_FALLBACK  = 'https://raw.githubusercontent.com/TAPbot-Xpression/TAPbot/main/docs/schedulers/all_schedules.json';
+  const SCORES_FILE   = 'all_scores.json';
+
+  const RAW_SCHEDULE_FALLBACK = 'https://raw.githubusercontent.com/TAPbot-Xpression/TAPbot/main/docs/schedulers/all_schedules.json';
+  const RAW_SCORES_FALLBACK   = 'https://raw.githubusercontent.com/TAPbot-Xpression/TAPbot/main/docs/schedulers/all_scores.json';
 
   const REFRESH_MS  = 5 * 60 * 1000;
   const STALE_HOURS = 24;
   const DAY_MS      = 86400000;
+  const PREVIEW_COUNT = 4;   // rows shown per section before "Show All"
 
   const SPORT_ORDER = [
     'football',
@@ -720,8 +859,13 @@
 
   // ══ STATE ═══════════════════════════════════════════════════════════════════
   let SPORTS = [];
-  let FEED_DATA = null;
-  const OPEN_SCOUT = new Set();
+  let SCHEDULE_DATA = null;
+  let SCORES_DATA = null;
+  const OPEN_SCOUT         = new Set();
+  const EXPANDED_PAST      = new Set();   // main table: past results expanded
+  const EXPANDED_UPCOMING  = new Set();   // main table: upcoming expanded
+  const EXPANDED_OPP_PAST  = new Set();   // scouting panel: past results expanded
+  const EXPANDED_OPP_UPCOMING = new Set();// scouting panel: upcoming expanded
   let loading = false;
 
   // ══ HELPERS ═════════════════════════════════════════════════════════════════
@@ -758,7 +902,7 @@
     if (mo === undefined) return null;
     const day = parseInt(m[2], 10);
     const today = startOfDay(new Date());
-    const cutoff = today.getTime() - 45 * DAY_MS;
+    const cutoff = today.getTime() - 120 * DAY_MS;
     const y0 = today.getFullYear();
     for (const y of [y0 - 1, y0, y0 + 1]) {
       const d = new Date(y, mo, day);
@@ -778,18 +922,29 @@
     return { rank: '', name: s.replace(/\{SUP\}|\{\}/g, '').trim() };
   }
 
-  function normGame(g) {
+  function normGame(g, isPast = false) {
     return {
       id: g.game_id,
       dateText: g.date || '',
+      dateIso: g.date_iso || '',
       ha: String(g.home_away || '').toUpperCase(),
       opp: parseOpp(g.opponent),
-      date: parseDate(g.date)
+      myScore: g.my_score !== undefined ? g.my_score : null,
+      oppScore: g.opp_score !== undefined ? g.opp_score : null,
+      outcome: g.outcome || '',
+      score: g.score || '',
+      date: g.date_iso ? new Date(g.date_iso + 'T00:00:00') : parseDate(g.date),
+      isPast
     };
   }
 
+  // Oldest -> newest (stable, so same-day games keep their file order)
+  function sortChronological(games) {
+    return games.slice().sort((a, b) => (a.date ? a.date.getTime() : 0) - (b.date ? b.date.getTime() : 0));
+  }
+
   function nextGame(s) {
-    return s.games.find(g => g.date && daysUntil(g.date) >= 0) || null;
+    return s.upcomingGames.find(g => g.date && daysUntil(g.date) >= 0) || null;
   }
 
   function countdownText(n) {
@@ -812,23 +967,47 @@
   }
 
   // ══ DATA LOADING ════════════════════════════════════════════════════════════
-  async function fetchScheduleData() {
+  async function fetchJsonWithFallback(primaryUrl, fallbackUrl) {
     try {
-      const res = await fetch(`${SCHEDULE_FILE}?t=${Date.now()}`);
+      const res = await fetch(`${primaryUrl}?t=${Date.now()}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return await res.json();
-    } catch (localErr) {
-      const resFallback = await fetch(`${RAW_FALLBACK}?t=${Date.now()}`);
+    } catch (e) {
+      const resFallback = await fetch(`${fallbackUrl}?t=${Date.now()}`);
       if (!resFallback.ok) throw new Error(`Fallback HTTP ${resFallback.status}`);
       return await resFallback.json();
     }
   }
 
-  function parseSports(data) {
+  // Record string like "6-3" (or "6-3-1" when there are ties). Empty if no games.
+  function calculateRecord(pastGames) {
+    let w = 0, l = 0, t = 0;
+    pastGames.forEach(g => {
+      if (g.outcome === 'W') w++;
+      else if (g.outcome === 'L') l++;
+      else if (g.outcome === 'T') t++;
+    });
+    if (w + l + t === 0) return '';
+    return t > 0 ? `${w}-${l}-${t}` : `${w}-${l}`;
+  }
+
+  // Current streak from the most recent game backwards. Expects chronological order.
+  function calculateStreak(pastGames) {
+    const played = pastGames.filter(g => g.outcome === 'W' || g.outcome === 'L' || g.outcome === 'T');
+    if (!played.length) return null;
+    const type = played[played.length - 1].outcome;
+    let count = 0;
+    for (let i = played.length - 1; i >= 0 && played[i].outcome === type; i--) count++;
+    return { type, count };
+  }
+
+  function parseCombinedSports(schedData, scoreData) {
     const out = [];
-    const sportsObj = (data && data.sports) || {};
-    
-    const keys = Object.keys(sportsObj).sort((a, b) => {
+    const schedSports = (schedData && schedData.sports) || {};
+    const scoreSports = (scoreData && scoreData.sports) || {};
+
+    const allKeys = Array.from(new Set([...Object.keys(schedSports), ...Object.keys(scoreSports)]));
+    allKeys.sort((a, b) => {
       const ia = SPORT_ORDER.indexOf(a);
       const ib = SPORT_ORDER.indexOf(b);
       if (ia !== -1 && ib !== -1) return ia - ib;
@@ -837,18 +1016,33 @@
       return a.localeCompare(b);
     });
 
-    keys.forEach(key => {
-      const s = sportsObj[key];
-      const opp = s.opponent_schedule || {};
+    allKeys.forEach(key => {
+      const sSched = schedSports[key] || {};
+      const sScore = scoreSports[key] || {};
+
+      const upcomingGames = (sSched.games || []).map(g => normGame(g, false));
+      const pastGames     = sortChronological((sScore.games || []).map(g => normGame(g, true)));
+
+      const oppUpcoming = sSched.opponent_schedule || {};
+      const oppPast     = sScore.opponent_scores || {};
+      const oppPastGames = sortChronological((oppPast.games || []).map(g => normGame(g, true)));
+
+      const oppTeamRaw = oppUpcoming.team || oppPast.team || '';
+
       out.push({
         uid: safeId(key),
         key,
-        name: s.name || prettify(key),
-        emoji: getSportEmoji(key, s.name),
-        games: (s.games || []).map(normGame),
+        name: sSched.name || sScore.name || prettify(key),
+        emoji: getSportEmoji(key, sSched.name || sScore.name),
+        record: calculateRecord(pastGames),
+        streak: calculateStreak(pastGames),
+        upcomingGames,
+        pastGames,
         opp: {
-          team: opp.team ? parseOpp(opp.team) : null,
-          games: (opp.games || []).map(normGame)
+          team: oppTeamRaw ? parseOpp(oppTeamRaw) : null,
+          record: calculateRecord(oppPastGames),
+          upcomingGames: (oppUpcoming.games || []).map(g => normGame(g, false)),
+          pastGames: oppPastGames
         }
       });
     });
@@ -861,8 +1055,19 @@
     loading = true;
 
     try {
-      FEED_DATA = await fetchScheduleData();
-      SPORTS = parseSports(FEED_DATA);
+      const [schedRes, scoreRes] = await Promise.allSettled([
+        fetchJsonWithFallback(SCHEDULE_FILE, RAW_SCHEDULE_FALLBACK),
+        fetchJsonWithFallback(SCORES_FILE, RAW_SCORES_FALLBACK)
+      ]);
+
+      SCHEDULE_DATA = schedRes.status === 'fulfilled' ? schedRes.value : null;
+      SCORES_DATA   = scoreRes.status === 'fulfilled' ? scoreRes.value : null;
+
+      if (!SCHEDULE_DATA && !SCORES_DATA) {
+        throw new Error('Both schedule and score feeds failed to load.');
+      }
+
+      SPORTS = parseCombinedSports(SCHEDULE_DATA, SCORES_DATA);
       renderMeta();
       render();
     } catch (err) {
@@ -877,16 +1082,16 @@
   // ══ RENDERING ═══════════════════════════════════════════════════════════════
   function renderMeta() {
     const meta = document.getElementById('metaBar');
-    if (!FEED_DATA) return;
+    const team = (SCHEDULE_DATA && SCHEDULE_DATA.team) || (SCORES_DATA && SCORES_DATA.team) || 'St. Thomas (MN)';
+    const ts = (SCHEDULE_DATA && (SCHEDULE_DATA.last_updated || SCHEDULE_DATA.updated_at)) ||
+               (SCORES_DATA && (SCORES_DATA.last_updated || SCORES_DATA.updated_at));
+    const st = ts ? fmtStamp(ts) : null;
 
-    const team = FEED_DATA.team || 'St. Thomas (MN)';
-    const st = fmtStamp(FEED_DATA.updated_at);
-    
     if (st) {
       const stale = st.ageHours > STALE_HOURS;
-      meta.innerHTML = `<strong>${esc(team)}</strong> · <span class="${stale ? 'meta-stale' : ''}">${stale ? '⚠ ' : ''}Feed updated: ${esc(st.text)}</span>`;
+      meta.innerHTML = `<strong>${esc(team)}</strong> · <span class="${stale ? 'meta-stale' : ''}">${stale ? '⚠ ' : ''}Feeds updated: ${esc(st.text)}</span>`;
     } else {
-      meta.innerHTML = `<strong>${esc(team)}</strong> · Feed loaded`;
+      meta.innerHTML = `<strong>${esc(team)}</strong> · Feeds loaded`;
     }
   }
 
@@ -909,64 +1114,188 @@
   function inChip(g) {
     if (!g.date) return '';
     const n = daysUntil(g.date);
-    if (n < 0)  return `<span class="in-chip past">Past</span>`;
+    if (n < 0)   return `<span class="in-chip past">Past</span>`;
     if (n === 0) return `<span class="in-chip today">Today</span>`;
     if (n === 1) return `<span class="in-chip tomorrow">Tomorrow</span>`;
     return `<span class="in-chip">${n} days</span>`;
   }
 
-  function gamesTable(games) {
-    const nextIdx = games.findIndex(g => g.date && daysUntil(g.date) >= 0);
+  function outcomeBadge(g) {
+    if (!g.outcome) return '';
+    const outClass = g.outcome === 'W' ? 'outcome-w' : (g.outcome === 'L' ? 'outcome-l' : 'outcome-t');
+    return `<span class="outcome-badge ${outClass}">${esc(g.outcome)}</span><span class="score-text">${esc(g.score)}</span>`;
+  }
+
+  function streakChip(streak) {
+    if (!streak) return '';
+    const cls  = streak.type === 'W' ? 'streak-w' : (streak.type === 'L' ? 'streak-l' : 'streak-t');
+    const verb = streak.type === 'W' ? 'Won' : (streak.type === 'L' ? 'Lost' : 'Tied');
+    const tip  = streak.count === 1 ? `${verb} last game` : `${verb} last ${streak.count} games`;
+    return `<span class="streak-chip ${cls}" title="${esc(tip)}">${streak.type}${streak.count}</span>`;
+  }
+
+  // ── Shared builders for the section divider row + toggle button ─────────────
+  function sectionDivider(colspan, label, toggleHtml) {
+    return `
+      <tr class="section-divider-row">
+        <td colspan="${colspan}">
+          <div class="section-divider-content">
+            <span class="section-divider-label">${label}</span>
+            ${toggleHtml}
+          </div>
+        </td>
+      </tr>`;
+  }
+
+  function toggleButton(handler, uid, total, expanded, collapsedLabel) {
+    if (total <= PREVIEW_COUNT) return '';
+    return `
+      <button class="section-toggle-btn" onclick="${handler}('${uid}')">
+        ${expanded ? collapsedLabel : `Show All ${total}`}
+      </button>`;
+  }
+
+  // ── Main Card Table (Past 4 + Upcoming 4 with toggles) ──────────────────────
+  function combinedTable(s) {
+    const pastAll = s.pastGames || [];
+    const upcomingAll = s.upcomingGames || [];
+
+    const isPastExpanded = EXPANDED_PAST.has(s.uid);
+    const isUpcomingExpanded = EXPANDED_UPCOMING.has(s.uid);
+
+    const pastVisible = isPastExpanded ? pastAll : pastAll.slice(-PREVIEW_COUNT);
+    const upcomingVisible = isUpcomingExpanded ? upcomingAll : upcomingAll.slice(0, PREVIEW_COUNT);
+
+    const nextIdx = upcomingVisible.findIndex(g => g.date && daysUntil(g.date) >= 0);
+
+    let rowsHtml = '';
+
+    if (pastAll.length > 0) {
+      rowsHtml += sectionDivider(
+        4,
+        `🏆 Past Results (${pastAll.length})`,
+        toggleButton('togglePastSection', s.uid, pastAll.length, isPastExpanded, `Show Recent ${PREVIEW_COUNT}`)
+      );
+      rowsHtml += pastVisible.map(g => `
+        <tr class="row-past">
+          <td class="col-date"><span class="dow">${esc(weekday(g.date))}</span>${esc(g.dateText)}</td>
+          <td class="col-res">${outcomeBadge(g)}</td>
+          <td class="col-ha">${haBadge(g.ha)}</td>
+          <td class="col-opp">${oppCell(g)}</td>
+        </tr>`).join('');
+    }
+
+    if (upcomingAll.length > 0) {
+      rowsHtml += sectionDivider(
+        4,
+        `🗓️ Upcoming Schedule (${upcomingAll.length})`,
+        toggleButton('toggleUpcomingSection', s.uid, upcomingAll.length, isUpcomingExpanded, `Show Next ${PREVIEW_COUNT}`)
+      );
+      rowsHtml += upcomingVisible.map((g, i) => `
+        <tr class="${i === nextIdx ? 'row-next' : ''}">
+          <td class="col-date"><span class="dow">${esc(weekday(g.date))}</span>${esc(g.dateText)}</td>
+          <td class="col-in">${inChip(g)}</td>
+          <td class="col-ha">${haBadge(g.ha)}</td>
+          <td class="col-opp">${oppCell(g)}</td>
+        </tr>`).join('');
+    }
+
+    if (!pastAll.length && !upcomingAll.length) {
+      rowsHtml = `<tr><td colspan="4" class="message" style="padding:1.5rem;">No games scheduled or recorded.</td></tr>`;
+    }
+
     return `
       <div class="table-wrap">
         <table>
+          <colgroup>
+            <col class="col-w-date" />
+            <col class="col-w-status" />
+            <col class="col-w-ha" />
+            <col class="col-w-opp" />
+          </colgroup>
           <thead>
             <tr>
               <th>Date</th>
-              <th class="num">In</th>
+              <th class="num">Status / Score</th>
               <th class="num">H/A</th>
               <th>Opponent</th>
-              <th class="col-id" style="text-align:right;">Game ID</th>
             </tr>
           </thead>
           <tbody>
-            ${games.map((g, i) => {
-              const past = g.date && daysUntil(g.date) < 0;
-              return `
-              <tr class="${i === nextIdx ? 'row-next' : ''} ${past ? 'row-past' : ''}">
-                <td class="col-date"><span class="dow">${esc(weekday(g.date))}</span>${esc(g.dateText)}</td>
-                <td class="col-in">${inChip(g)}</td>
-                <td class="col-ha">${haBadge(g.ha)}</td>
-                <td class="col-opp">${oppCell(g)}</td>
-                <td class="col-id">${esc(g.id || '')}</td>
-              </tr>`;
-            }).join('')}
+            ${rowsHtml}
           </tbody>
         </table>
       </div>`;
   }
 
-  function scoutTable(games) {
+  // ── Scouting Table (opponent's results + upcoming, with toggles) ────────────
+  function scoutTable(opp, uid) {
+    const pastAll = opp.pastGames || [];
+    const upcomingAll = opp.upcomingGames || [];
+
+    const isPastExpanded = EXPANDED_OPP_PAST.has(uid);
+    const isUpcomingExpanded = EXPANDED_OPP_UPCOMING.has(uid);
+
+    const pastVisible = isPastExpanded ? pastAll : pastAll.slice(-PREVIEW_COUNT);
+    const upcomingVisible = isUpcomingExpanded ? upcomingAll : upcomingAll.slice(0, PREVIEW_COUNT);
+
+    let rowsHtml = '';
+
+    if (pastAll.length > 0) {
+      rowsHtml += sectionDivider(
+        4,
+        `🏆 Recent Results (${pastAll.length})`,
+        toggleButton('toggleOppPastSection', uid, pastAll.length, isPastExpanded, `Show Recent ${PREVIEW_COUNT}`)
+      );
+      rowsHtml += pastVisible.map(g => {
+        const isUST = /st\.?\s*thomas/i.test(g.opp.name);
+        return `
+          <tr class="row-past ${isUST ? 'row-ust' : ''}">
+            <td class="col-date"><span class="dow">${esc(weekday(g.date))}</span>${esc(g.dateText)}</td>
+            <td class="col-res">${outcomeBadge(g)}</td>
+            <td class="col-ha">${haBadge(g.ha)}</td>
+            <td class="col-opp">${oppCell(g)}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    if (upcomingAll.length > 0) {
+      rowsHtml += sectionDivider(
+        4,
+        `🗓️ Upcoming Matches (${upcomingAll.length})`,
+        toggleButton('toggleOppUpcomingSection', uid, upcomingAll.length, isUpcomingExpanded, `Show Next ${PREVIEW_COUNT}`)
+      );
+      rowsHtml += upcomingVisible.map(g => {
+        const isUST = /st\.?\s*thomas/i.test(g.opp.name);
+        return `
+          <tr class="${isUST ? 'row-next row-ust' : ''}">
+            <td class="col-date"><span class="dow">${esc(weekday(g.date))}</span>${esc(g.dateText)}</td>
+            <td class="col-in">${inChip(g)}</td>
+            <td class="col-ha">${haBadge(g.ha)}</td>
+            <td class="col-opp">${oppCell(g)}</td>
+          </tr>`;
+      }).join('');
+    }
+
     return `
       <div class="table-wrap">
         <table>
+          <colgroup>
+            <col class="col-w-date" />
+            <col class="col-w-status" />
+            <col class="col-w-ha" />
+            <col class="col-w-opp" />
+          </colgroup>
           <thead>
             <tr>
               <th>Date</th>
+              <th class="num">Status / Score</th>
               <th class="num">H/A</th>
               <th>Opponent</th>
             </tr>
           </thead>
           <tbody>
-            ${games.map(g => {
-              const isUST = /st\.?\s*thomas/i.test(g.opp.name);
-              return `
-              <tr class="${isUST ? 'row-next row-ust' : ''}">
-                <td class="col-date"><span class="dow">${esc(weekday(g.date))}</span>${esc(g.dateText)}</td>
-                <td class="col-ha">${haBadge(g.ha)}</td>
-                <td class="col-opp">${oppCell(g)}</td>
-              </tr>`;
-            }).join('')}
+            ${rowsHtml}
           </tbody>
         </table>
       </div>`;
@@ -976,33 +1305,46 @@
     const next = nextGame(s);
     const badge = next
       ? `<span class="badge badge-ok">Next · ${esc(countdownText(daysUntil(next.date)))}</span>`
-      : `<span class="badge badge-stale">Completed</span>`;
+      : `<span class="badge badge-stale">${s.record ? 'FINAL · OFF-SEASON' : 'OFF-SEASON'}</span>`;
 
+    // Title: "Women's Basketball (6-3)  [W2]"
+    const recordHtml = s.record ? `<span class="title-record">(${esc(s.record)})</span>` : '';
+    const titleStreak = streakChip(s.streak);
+
+    // Scouting title: "Opponent Scouting • Grand Canyon (6-3)"
     const scoutTeamLabel = s.opp.team ? (
       (s.opp.team.rank ? `<span class="rank-chip" title="Ranked #${esc(s.opp.team.rank)}">#${esc(s.opp.team.rank)}</span>` : '') +
-      `<span class="scout-team">${esc(s.opp.team.name)}</span>`
+      `<span class="scout-team">${esc(s.opp.team.name)}</span>` +
+      (s.opp.record ? ` <span class="scout-record">(${esc(s.opp.record)})</span>` : '')
     ) : '';
 
-    const scout = (s.opp.team && s.opp.games.length) ? `
+    const hasScoutData = s.opp.team && (s.opp.upcomingGames.length > 0 || s.opp.pastGames.length > 0);
+    const scout = hasScoutData ? `
       <details class="scout" ${OPEN_SCOUT.has(s.uid) ? 'open' : ''} ontoggle="onScoutToggle('${s.uid}', this.open)">
         <summary>
-          <span>🔎 Opponent scouting ·</span>
+          <span>🔎 Opponent Scouting •</span>
           ${scoutTeamLabel}
-          <span class="scout-count">${s.opp.games.length} game${s.opp.games.length === 1 ? '' : 's'}</span>
+          <span class="scout-count">${s.opp.upcomingGames.length} upcoming / ${s.opp.pastGames.length} past</span>
         </summary>
-        ${scoutTable(s.opp.games)}
+        ${scoutTable(s.opp, s.uid)}
       </details>` : '';
 
     return `
       <article class="card" id="card-${s.uid}">
         <div class="card-header">
           <div class="card-title-group">
-            <div class="card-league">${s.games.length} upcoming game${s.games.length === 1 ? '' : 's'}</div>
-            <h2 class="card-title">${s.emoji} ${esc(s.name)}</h2>
+            <div class="card-league">
+              ${s.upcomingGames.length} upcoming · ${s.pastGames.length} played
+            </div>
+            <h2 class="card-title">
+              <span>${s.emoji} ${esc(s.name)}</span>
+              ${recordHtml}
+              ${titleStreak}
+            </h2>
           </div>
           <div class="card-header-right">${badge}</div>
         </div>
-        ${gamesTable(s.games)}
+        ${combinedTable(s)}
         ${scout}
       </article>`;
   }
@@ -1015,15 +1357,16 @@
         <div class="card" style="grid-column: 1 / -1;">
           <div class="message">
             <span class="message-icon">⚠️</span>
-            Could not load schedule data.<br/><small style="color:var(--text-faint);display:block;margin-top:.5rem;">
-            Make sure all_schedules.json is in docs/schedulers/ or verify your internet connection for GitHub raw fallback.</small>
+            Could not load schedule/score data.<br/><small style="color:var(--text-faint);display:block;margin-top:.5rem;">
+            Make sure all_schedules.json and all_scores.json are in docs/schedulers/.</small>
           </div>
         </div>`;
       return;
     }
 
+    // Active cards: sports with either upcoming games OR past results
     const active = SPORTS
-      .filter(s => s.games.length > 0)
+      .filter(s => s.upcomingGames.length > 0 || s.pastGames.length > 0)
       .sort((a, b) => {
         const na = nextGame(a), nb = nextGame(b);
         if (na && nb) return na.date - nb.date;
@@ -1035,7 +1378,7 @@
     if (!active.length) {
       grid.innerHTML = `
         <div class="card" style="grid-column: 1 / -1;">
-          <div class="message"><span class="message-icon">🗓️</span>No upcoming games across all sports.</div>
+          <div class="message"><span class="message-icon">🗓️</span>No games recorded across all sports.</div>
         </div>`;
       return;
     }
@@ -1045,14 +1388,14 @@
 
   function renderOffSeason() {
     const block = document.getElementById('offSeasonBlock');
-    const off = SPORTS.filter(s => s.games.length === 0);
+    const off = SPORTS.filter(s => s.upcomingGames.length === 0 && s.pastGames.length === 0);
     if (!off.length) { block.style.display = 'none'; return; }
 
     document.getElementById('offSeasonPills').innerHTML = off.map(s => `
       <span class="team-pill non-conf static" title="${esc(s.name)}">
         <span class="team-pill-emoji">${s.emoji}</span>
         <span>${esc(s.name)}</span>
-        <span class="pill-count">Off Season</span>
+        <span class="pill-count">Starts Spring</span>
       </span>`).join('');
     block.style.display = 'block';
   }
@@ -1061,6 +1404,16 @@
   function onScoutToggle(uid, open) {
     if (open) OPEN_SCOUT.add(uid); else OPEN_SCOUT.delete(uid);
   }
+
+  function flip(set, uid) {
+    if (set.has(uid)) set.delete(uid); else set.add(uid);
+    renderCards();
+  }
+
+  function togglePastSection(uid)        { flip(EXPANDED_PAST, uid); }
+  function toggleUpcomingSection(uid)    { flip(EXPANDED_UPCOMING, uid); }
+  function toggleOppPastSection(uid)     { flip(EXPANDED_OPP_PAST, uid); }
+  function toggleOppUpcomingSection(uid) { flip(EXPANDED_OPP_UPCOMING, uid); }
 
   // ── Color Mode (Dark / Light) ────────────────────────────────────────────────
   function toggleColorMode() {
