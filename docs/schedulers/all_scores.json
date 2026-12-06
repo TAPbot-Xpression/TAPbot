@@ -1,8 +1,8 @@
 {
-  "last_scan": "2026-12-06T17:58:56.264648+00:00",
-  "last_updated": "2026-12-06T17:58:56.264648+00:00",
-  "updated_at": "2026-12-06T17:58:56.264648+00:00",
-  "generated_at": "2026-12-06T17:58:56.264648+00:00",
+  "last_scan": "2026-12-06T18:18:59.319705+00:00",
+  "last_updated": "2026-12-06T18:18:59.319705+00:00",
+  "updated_at": "2026-12-06T18:18:59.319705+00:00",
+  "generated_at": "2026-12-06T18:18:59.319705+00:00",
   "team": "St. Thomas (MN)",
   "sports": {
     "football": {
@@ -12,6 +12,7 @@
         {
           "game_id": "6604631",
           "date": "Aug. 27",
+          "date_iso": "2026-08-27",
           "home_away": "VS",
           "opponent": "Winona St.",
           "my_score": 15,
@@ -22,6 +23,7 @@
         {
           "game_id": "6604632",
           "date": "Sept. 5",
+          "date_iso": "2026-09-05",
           "home_away": "AT",
           "opponent": "North Dakota",
           "my_score": 26,
@@ -32,6 +34,7 @@
         {
           "game_id": "6604633",
           "date": "Sept. 12",
+          "date_iso": "2026-09-12",
           "home_away": "VS",
           "opponent": "Northern Mich.",
           "my_score": 56,
@@ -42,6 +45,7 @@
         {
           "game_id": "6604590",
           "date": "Sept. 19",
+          "date_iso": "2026-09-19",
           "home_away": "VS",
           "opponent": "Southern Utah",
           "my_score": 28,
@@ -52,6 +56,7 @@
         {
           "game_id": "6604634",
           "date": "Sept. 26",
+          "date_iso": "2026-09-26",
           "home_away": "VS",
           "opponent": "San Diego",
           "my_score": 50,
@@ -62,6 +67,7 @@
         {
           "game_id": "6604635",
           "date": "Oct. 3",
+          "date_iso": "2026-10-03",
           "home_away": "AT",
           "opponent": "Presbyterian",
           "my_score": 21,
@@ -72,6 +78,7 @@
         {
           "game_id": "6604636",
           "date": "Oct. 10",
+          "date_iso": "2026-10-10",
           "home_away": "VS",
           "opponent": "Stetson",
           "my_score": 64,
@@ -82,6 +89,7 @@
         {
           "game_id": "6604637",
           "date": "Oct. 24",
+          "date_iso": "2026-10-24",
           "home_away": "AT",
           "opponent": "Marist",
           "my_score": 35,
@@ -92,6 +100,7 @@
         {
           "game_id": "6604638",
           "date": "Oct. 31",
+          "date_iso": "2026-10-31",
           "home_away": "VS",
           "opponent": "Davidson",
           "my_score": 35,
@@ -102,6 +111,7 @@
         {
           "game_id": "6604639",
           "date": "Nov. 7",
+          "date_iso": "2026-11-07",
           "home_away": "AT",
           "opponent": "Butler",
           "my_score": 14,
@@ -112,6 +122,7 @@
         {
           "game_id": "6604640",
           "date": "Nov. 14",
+          "date_iso": "2026-11-14",
           "home_away": "VS",
           "opponent": "Drake",
           "my_score": 55,
@@ -122,6 +133,7 @@
         {
           "game_id": "6604641",
           "date": "Nov. 21",
+          "date_iso": "2026-11-21",
           "home_away": "AT",
           "opponent": "Valparaiso",
           "my_score": 13,
@@ -140,8 +152,284 @@
     },
     "volleyball": {
       "name": "Volleyball",
-      "game_count": 0,
-      "games": [],
+      "game_count": 25,
+      "games": [
+        {
+          "game_id": "6628023",
+          "date": "Aug. 29",
+          "date_iso": "2026-08-29",
+          "home_away": "VS",
+          "opponent": "Texas Tech",
+          "my_score": 2,
+          "opp_score": 3,
+          "outcome": "L",
+          "score": "2-3"
+        },
+        {
+          "game_id": "6627472",
+          "date": "Aug. 30",
+          "date_iso": "2026-08-30",
+          "home_away": "AT",
+          "opponent": "Wyoming",
+          "my_score": 0,
+          "opp_score": 3,
+          "outcome": "L",
+          "score": "0-3"
+        },
+        {
+          "game_id": "6627776",
+          "date": "Sept. 3",
+          "date_iso": "2026-09-03",
+          "home_away": "VS",
+          "opponent": "Montana St.",
+          "my_score": 3,
+          "opp_score": 1,
+          "outcome": "W",
+          "score": "3-1"
+        },
+        {
+          "game_id": "6628700",
+          "date": "Sept. 4",
+          "date_iso": "2026-09-04",
+          "home_away": "VS",
+          "opponent": "UIC",
+          "my_score": 2,
+          "opp_score": 3,
+          "outcome": "L",
+          "score": "2-3"
+        },
+        {
+          "game_id": "6624726",
+          "date": "Sept. 5",
+          "date_iso": "2026-09-05",
+          "home_away": "VS",
+          "opponent": "Milwaukee",
+          "my_score": 1,
+          "opp_score": 3,
+          "outcome": "L",
+          "score": "1-3"
+        },
+        {
+          "game_id": "6625902",
+          "date": "Sept. 12",
+          "date_iso": "2026-09-12",
+          "home_away": "VS",
+          "opponent": "Miami (FL)",
+          "my_score": 3,
+          "opp_score": 0,
+          "outcome": "W",
+          "score": "3-0"
+        },
+        {
+          "game_id": "6624831",
+          "date": "Sept. 13",
+          "date_iso": "2026-09-13",
+          "home_away": "AT",
+          "opponent": "{SUP}13{}Minnesota",
+          "my_score": 0,
+          "opp_score": 3,
+          "outcome": "L",
+          "score": "0-3"
+        },
+        {
+          "game_id": "6626634",
+          "date": "Sept. 18",
+          "date_iso": "2026-09-18",
+          "home_away": "VS",
+          "opponent": "Western Michigan",
+          "my_score": 2,
+          "opp_score": 3,
+          "outcome": "L",
+          "score": "2-3"
+        },
+        {
+          "game_id": "6626289",
+          "date": "Sept. 19",
+          "date_iso": "2026-09-19",
+          "home_away": "AT",
+          "opponent": "Marquette",
+          "my_score": 2,
+          "opp_score": 3,
+          "outcome": "L",
+          "score": "2-3"
+        },
+        {
+          "game_id": "6637165",
+          "date": "Sept. 24",
+          "date_iso": "2026-09-24",
+          "home_away": "AT",
+          "opponent": "North Dakota St.",
+          "my_score": 2,
+          "opp_score": 3,
+          "outcome": "L",
+          "score": "2-3"
+        },
+        {
+          "game_id": "6627757",
+          "date": "Sept. 26",
+          "date_iso": "2026-09-26",
+          "home_away": "AT",
+          "opponent": "North Dakota",
+          "my_score": 3,
+          "opp_score": 1,
+          "outcome": "W",
+          "score": "3-1"
+        },
+        {
+          "game_id": "6625716",
+          "date": "Oct. 1",
+          "date_iso": "2026-10-01",
+          "home_away": "VS",
+          "opponent": "South Dakota",
+          "my_score": 0,
+          "opp_score": 3,
+          "outcome": "L",
+          "score": "0-3"
+        },
+        {
+          "game_id": "6627698",
+          "date": "Oct. 3",
+          "date_iso": "2026-10-03",
+          "home_away": "VS",
+          "opponent": "South Dakota St.",
+          "my_score": 2,
+          "opp_score": 3,
+          "outcome": "L",
+          "score": "2-3"
+        },
+        {
+          "game_id": "6628378",
+          "date": "Oct. 9",
+          "date_iso": "2026-10-09",
+          "home_away": "AT",
+          "opponent": "Omaha",
+          "my_score": 3,
+          "opp_score": 0,
+          "outcome": "W",
+          "score": "3-0"
+        },
+        {
+          "game_id": "6638114",
+          "date": "Oct. 15",
+          "date_iso": "2026-10-15",
+          "home_away": "AT",
+          "opponent": "Kansas City",
+          "my_score": 3,
+          "opp_score": 0,
+          "outcome": "W",
+          "score": "3-0"
+        },
+        {
+          "game_id": "6638639",
+          "date": "Oct. 17",
+          "date_iso": "2026-10-17",
+          "home_away": "AT",
+          "opponent": "Oral Roberts",
+          "my_score": 3,
+          "opp_score": 0,
+          "outcome": "W",
+          "score": "3-0"
+        },
+        {
+          "game_id": "6627771",
+          "date": "Oct. 22",
+          "date_iso": "2026-10-22",
+          "home_away": "VS",
+          "opponent": "North Dakota",
+          "my_score": 3,
+          "opp_score": 0,
+          "outcome": "W",
+          "score": "3-0"
+        },
+        {
+          "game_id": "6628701",
+          "date": "Oct. 24",
+          "date_iso": "2026-10-24",
+          "home_away": "VS",
+          "opponent": "North Dakota St.",
+          "my_score": 3,
+          "opp_score": 2,
+          "outcome": "W",
+          "score": "3-2"
+        },
+        {
+          "game_id": "6627703",
+          "date": "Oct. 29",
+          "date_iso": "2026-10-29",
+          "home_away": "AT",
+          "opponent": "South Dakota St.",
+          "my_score": 3,
+          "opp_score": 2,
+          "outcome": "W",
+          "score": "3-2"
+        },
+        {
+          "game_id": "6625730",
+          "date": "Oct. 31",
+          "date_iso": "2026-10-31",
+          "home_away": "AT",
+          "opponent": "South Dakota",
+          "my_score": 0,
+          "opp_score": 3,
+          "outcome": "L",
+          "score": "0-3"
+        },
+        {
+          "game_id": "6628384",
+          "date": "Nov. 6",
+          "date_iso": "2026-11-06",
+          "home_away": "VS",
+          "opponent": "Omaha",
+          "my_score": 3,
+          "opp_score": 1,
+          "outcome": "W",
+          "score": "3-1"
+        },
+        {
+          "game_id": "6628702",
+          "date": "Nov. 12",
+          "date_iso": "2026-11-12",
+          "home_away": "VS",
+          "opponent": "Oral Roberts",
+          "my_score": 3,
+          "opp_score": 0,
+          "outcome": "W",
+          "score": "3-0"
+        },
+        {
+          "game_id": "6628703",
+          "date": "Nov. 14",
+          "date_iso": "2026-11-14",
+          "home_away": "VS",
+          "opponent": "Kansas City",
+          "my_score": 3,
+          "opp_score": 2,
+          "outcome": "W",
+          "score": "3-2"
+        },
+        {
+          "game_id": "6679379",
+          "date": "Nov. 22",
+          "date_iso": "2026-11-22",
+          "home_away": "VS",
+          "opponent": "Kansas City",
+          "my_score": 3,
+          "opp_score": 0,
+          "outcome": "W",
+          "score": "3-0"
+        },
+        {
+          "game_id": "6679377",
+          "date": "Nov. 23",
+          "date_iso": "2026-11-23",
+          "home_away": "AT",
+          "opponent": "South Dakota St.",
+          "my_score": 0,
+          "opp_score": 3,
+          "outcome": "L",
+          "score": "0-3"
+        }
+      ],
       "opponent_scores": {
         "team": "",
         "source": "auto",
@@ -152,8 +440,218 @@
     },
     "mens_soccer": {
       "name": "Men's Soccer",
-      "game_count": 0,
-      "games": [],
+      "game_count": 19,
+      "games": [
+        {
+          "game_id": "6617217",
+          "date": "Aug. 20",
+          "date_iso": "2026-08-20",
+          "home_away": "VS",
+          "opponent": "Detroit Mercy",
+          "my_score": 0,
+          "opp_score": 2,
+          "outcome": "L",
+          "score": "0-2"
+        },
+        {
+          "game_id": "6616779",
+          "date": "Aug. 23",
+          "date_iso": "2026-08-23",
+          "home_away": "VS",
+          "opponent": "Green Bay",
+          "my_score": 1,
+          "opp_score": 1,
+          "outcome": "T",
+          "score": "1-1"
+        },
+        {
+          "game_id": "6616607",
+          "date": "Aug. 27",
+          "date_iso": "2026-08-27",
+          "home_away": "VS",
+          "opponent": "Chicago St.",
+          "my_score": 4,
+          "opp_score": 1,
+          "outcome": "W",
+          "score": "4-1"
+        },
+        {
+          "game_id": "6616867",
+          "date": "Aug. 30",
+          "date_iso": "2026-08-30",
+          "home_away": "AT",
+          "opponent": "Eastern Ill.",
+          "my_score": 1,
+          "opp_score": 1,
+          "outcome": "T",
+          "score": "1-1"
+        },
+        {
+          "game_id": "6617235",
+          "date": "Sept. 2",
+          "date_iso": "2026-09-02",
+          "home_away": "VS",
+          "opponent": "St. Cloud State",
+          "my_score": 2,
+          "opp_score": 0,
+          "outcome": "W",
+          "score": "2-0"
+        },
+        {
+          "game_id": "6637303",
+          "date": "Sept. 5",
+          "date_iso": "2026-09-05",
+          "home_away": "AT",
+          "opponent": "Milwaukee",
+          "my_score": 1,
+          "opp_score": 0,
+          "outcome": "W",
+          "score": "1-0"
+        },
+        {
+          "game_id": "6617151",
+          "date": "Sept. 9",
+          "date_iso": "2026-09-09",
+          "home_away": "AT",
+          "opponent": "Marquette",
+          "my_score": 0,
+          "opp_score": 2,
+          "outcome": "L",
+          "score": "0-2"
+        },
+        {
+          "game_id": "6637304",
+          "date": "Sept. 13",
+          "date_iso": "2026-09-13",
+          "home_away": "VS",
+          "opponent": "Xavier",
+          "my_score": 0,
+          "opp_score": 1,
+          "outcome": "L",
+          "score": "0-1"
+        },
+        {
+          "game_id": "6615779",
+          "date": "Sept. 18",
+          "date_iso": "2026-09-18",
+          "home_away": "AT",
+          "opponent": "Utah Tech",
+          "my_score": 2,
+          "opp_score": 1,
+          "outcome": "W",
+          "score": "2-1"
+        },
+        {
+          "game_id": "6615914",
+          "date": "Sept. 25",
+          "date_iso": "2026-09-25",
+          "home_away": "AT",
+          "opponent": "Belmont",
+          "my_score": 0,
+          "opp_score": 3,
+          "outcome": "L",
+          "score": "0-3"
+        },
+        {
+          "game_id": "6637305",
+          "date": "Oct. 3",
+          "date_iso": "2026-10-03",
+          "home_away": "VS",
+          "opponent": "{SUP}5{}Kansas City",
+          "my_score": 0,
+          "opp_score": 1,
+          "outcome": "L",
+          "score": "0-1"
+        },
+        {
+          "game_id": "6615985",
+          "date": "Oct. 6",
+          "date_iso": "2026-10-06",
+          "home_away": "AT",
+          "opponent": "Western Michigan",
+          "my_score": 0,
+          "opp_score": 4,
+          "outcome": "L",
+          "score": "0-4"
+        },
+        {
+          "game_id": "6616749",
+          "date": "Oct. 10",
+          "date_iso": "2026-10-10",
+          "home_away": "VS",
+          "opponent": "Delaware",
+          "my_score": 0,
+          "opp_score": 0,
+          "outcome": "T",
+          "score": "0-0"
+        },
+        {
+          "game_id": "6615961",
+          "date": "Oct. 17",
+          "date_iso": "2026-10-17",
+          "home_away": "AT",
+          "opponent": "Massachusetts",
+          "my_score": 0,
+          "opp_score": 1,
+          "outcome": "L",
+          "score": "0-1"
+        },
+        {
+          "game_id": "6617174",
+          "date": "Oct. 24",
+          "date_iso": "2026-10-24",
+          "home_away": "VS",
+          "opponent": "Omaha",
+          "my_score": 4,
+          "opp_score": 0,
+          "outcome": "W",
+          "score": "4-0"
+        },
+        {
+          "game_id": "6616702",
+          "date": "Oct. 31",
+          "date_iso": "2026-10-31",
+          "home_away": "AT",
+          "opponent": "Oral Roberts",
+          "my_score": 0,
+          "opp_score": 3,
+          "outcome": "L",
+          "score": "0-3"
+        },
+        {
+          "game_id": "6666771",
+          "date": "Nov. 6",
+          "date_iso": "2026-11-06",
+          "home_away": "AT",
+          "opponent": "Oral Roberts",
+          "my_score": 0,
+          "opp_score": 0,
+          "outcome": "W",
+          "score": "0-0"
+        },
+        {
+          "game_id": "6666769",
+          "date": "Nov. 11",
+          "date_iso": "2026-11-11",
+          "home_away": "AT",
+          "opponent": "{SUP}14{}Kansas City",
+          "my_score": 2,
+          "opp_score": 2,
+          "outcome": "W",
+          "score": "2-2"
+        },
+        {
+          "game_id": "6666767",
+          "date": "Nov. 14",
+          "date_iso": "2026-11-14",
+          "home_away": "AT",
+          "opponent": "Omaha",
+          "my_score": 2,
+          "opp_score": 4,
+          "outcome": "L",
+          "score": "2-4"
+        }
+      ],
       "opponent_scores": {
         "team": "",
         "source": "auto",
@@ -164,8 +662,207 @@
     },
     "womens_soccer": {
       "name": "Women's Soccer",
-      "game_count": 0,
-      "games": [],
+      "game_count": 18,
+      "games": [
+        {
+          "game_id": "6608044",
+          "date": "Aug. 23",
+          "date_iso": "2026-08-23",
+          "home_away": "AT",
+          "opponent": "Drake",
+          "my_score": 0,
+          "opp_score": 2,
+          "outcome": "L",
+          "score": "0-2"
+        },
+        {
+          "game_id": "6608578",
+          "date": "Aug. 27",
+          "date_iso": "2026-08-27",
+          "home_away": "AT",
+          "opponent": "Green Bay",
+          "my_score": 1,
+          "opp_score": 1,
+          "outcome": "T",
+          "score": "1-1"
+        },
+        {
+          "game_id": "6607067",
+          "date": "Aug. 30",
+          "date_iso": "2026-08-30",
+          "home_away": "AT",
+          "opponent": "Minnesota",
+          "my_score": 1,
+          "opp_score": 2,
+          "outcome": "L",
+          "score": "1-2"
+        },
+        {
+          "game_id": "6608579",
+          "date": "Sept. 5",
+          "date_iso": "2026-09-05",
+          "home_away": "VS",
+          "opponent": "Butler",
+          "my_score": 1,
+          "opp_score": 2,
+          "outcome": "L",
+          "score": "1-2"
+        },
+        {
+          "game_id": "6607510",
+          "date": "Sept. 10",
+          "date_iso": "2026-09-10",
+          "home_away": "AT",
+          "opponent": "UNI",
+          "my_score": 2,
+          "opp_score": 1,
+          "outcome": "W",
+          "score": "2-1"
+        },
+        {
+          "game_id": "6607104",
+          "date": "Sept. 17",
+          "date_iso": "2026-09-17",
+          "home_away": "AT",
+          "opponent": "Lindenwood",
+          "my_score": 2,
+          "opp_score": 3,
+          "outcome": "L",
+          "score": "2-3"
+        },
+        {
+          "game_id": "6608580",
+          "date": "Sept. 24",
+          "date_iso": "2026-09-24",
+          "home_away": "AT",
+          "opponent": "Omaha",
+          "my_score": 2,
+          "opp_score": 3,
+          "outcome": "L",
+          "score": "2-3"
+        },
+        {
+          "game_id": "6608582",
+          "date": "Sept. 27",
+          "date_iso": "2026-09-27",
+          "home_away": "VS",
+          "opponent": "Kansas City",
+          "my_score": 0,
+          "opp_score": 1,
+          "outcome": "L",
+          "score": "0-1"
+        },
+        {
+          "game_id": "6608583",
+          "date": "Oct. 2",
+          "date_iso": "2026-10-02",
+          "home_away": "AT",
+          "opponent": "Oral Roberts",
+          "my_score": 0,
+          "opp_score": 3,
+          "outcome": "L",
+          "score": "0-3"
+        },
+        {
+          "game_id": "6608584",
+          "date": "Oct. 8",
+          "date_iso": "2026-10-08",
+          "home_away": "AT",
+          "opponent": "North Dakota St.",
+          "my_score": 2,
+          "opp_score": 1,
+          "outcome": "W",
+          "score": "2-1"
+        },
+        {
+          "game_id": "6608585",
+          "date": "Oct. 11",
+          "date_iso": "2026-10-11",
+          "home_away": "AT",
+          "opponent": "North Dakota",
+          "my_score": 2,
+          "opp_score": 1,
+          "outcome": "W",
+          "score": "2-1"
+        },
+        {
+          "game_id": "6608587",
+          "date": "Oct. 15",
+          "date_iso": "2026-10-15",
+          "home_away": "VS",
+          "opponent": "South Dakota St.",
+          "my_score": 1,
+          "opp_score": 0,
+          "outcome": "W",
+          "score": "1-0"
+        },
+        {
+          "game_id": "6608061",
+          "date": "Oct. 18",
+          "date_iso": "2026-10-18",
+          "home_away": "VS",
+          "opponent": "South Dakota",
+          "my_score": 0,
+          "opp_score": 3,
+          "outcome": "L",
+          "score": "0-3"
+        },
+        {
+          "game_id": "6608588",
+          "date": "Oct. 24",
+          "date_iso": "2026-10-24",
+          "home_away": "VS",
+          "opponent": "Omaha",
+          "my_score": 0,
+          "opp_score": 1,
+          "outcome": "L",
+          "score": "0-1"
+        },
+        {
+          "game_id": "6608589",
+          "date": "Oct. 29",
+          "date_iso": "2026-10-29",
+          "home_away": "AT",
+          "opponent": "Kansas City",
+          "my_score": 0,
+          "opp_score": 0,
+          "outcome": "T",
+          "score": "0-0"
+        },
+        {
+          "game_id": "6608590",
+          "date": "Nov. 1",
+          "date_iso": "2026-11-01",
+          "home_away": "VS",
+          "opponent": "Oral Roberts",
+          "my_score": 1,
+          "opp_score": 4,
+          "outcome": "L",
+          "score": "1-4"
+        },
+        {
+          "game_id": "6666837",
+          "date": "Nov. 6",
+          "date_iso": "2026-11-06",
+          "home_away": "AT",
+          "opponent": "South Dakota St.",
+          "my_score": 3,
+          "opp_score": 2,
+          "outcome": "W",
+          "score": "3-2"
+        },
+        {
+          "game_id": "6666835",
+          "date": "Nov. 12",
+          "date_iso": "2026-11-12",
+          "home_away": "AT",
+          "opponent": "Oral Roberts",
+          "my_score": 0,
+          "opp_score": 3,
+          "outcome": "L",
+          "score": "0-3"
+        }
+      ],
       "opponent_scores": {
         "team": "",
         "source": "auto",
@@ -176,46 +873,1286 @@
     },
     "mens_hockey": {
       "name": "Men's Hockey",
-      "game_count": 0,
-      "games": [],
+      "game_count": 16,
+      "games": [
+        {
+          "game_id": "6643308",
+          "date": "Oct. 9",
+          "date_iso": "2026-10-09",
+          "home_away": "VS",
+          "opponent": "Air Force",
+          "my_score": 1,
+          "opp_score": 5,
+          "outcome": "L",
+          "score": "1-5"
+        },
+        {
+          "game_id": "6643309",
+          "date": "Oct. 10",
+          "date_iso": "2026-10-10",
+          "home_away": "VS",
+          "opponent": "Air Force",
+          "my_score": 4,
+          "opp_score": 2,
+          "outcome": "W",
+          "score": "4-2"
+        },
+        {
+          "game_id": "6642673",
+          "date": "Oct. 23",
+          "date_iso": "2026-10-23",
+          "home_away": "VS",
+          "opponent": "Minnesota St.",
+          "my_score": 1,
+          "opp_score": 3,
+          "outcome": "L",
+          "score": "1-3"
+        },
+        {
+          "game_id": "6642674",
+          "date": "Oct. 24",
+          "date_iso": "2026-10-24",
+          "home_away": "AT",
+          "opponent": "Minnesota St.",
+          "my_score": 0,
+          "opp_score": 2,
+          "outcome": "L",
+          "score": "0-2"
+        },
+        {
+          "game_id": "6643228",
+          "date": "Oct. 30",
+          "date_iso": "2026-10-30",
+          "home_away": "AT",
+          "opponent": "Miami",
+          "my_score": 1,
+          "opp_score": 2,
+          "outcome": "L",
+          "score": "1-2"
+        },
+        {
+          "game_id": "6643229",
+          "date": "Oct. 31",
+          "date_iso": "2026-10-31",
+          "home_away": "AT",
+          "opponent": "Miami",
+          "my_score": 4,
+          "opp_score": 1,
+          "outcome": "W",
+          "score": "4-1"
+        },
+        {
+          "game_id": "6642917",
+          "date": "Nov. 6",
+          "date_iso": "2026-11-06",
+          "home_away": "VS",
+          "opponent": "Alas. Anchorage",
+          "my_score": 5,
+          "opp_score": 2,
+          "outcome": "W",
+          "score": "5-2"
+        },
+        {
+          "game_id": "6642918",
+          "date": "Nov. 7",
+          "date_iso": "2026-11-07",
+          "home_away": "VS",
+          "opponent": "Alas. Anchorage",
+          "my_score": 7,
+          "opp_score": 4,
+          "outcome": "W",
+          "score": "7-4"
+        },
+        {
+          "game_id": "6643208",
+          "date": "Nov. 13",
+          "date_iso": "2026-11-13",
+          "home_away": "VS",
+          "opponent": "{SUP}8{}North Dakota",
+          "my_score": 0,
+          "opp_score": 2,
+          "outcome": "L",
+          "score": "0-2"
+        },
+        {
+          "game_id": "6643209",
+          "date": "Nov. 14",
+          "date_iso": "2026-11-14",
+          "home_away": "VS",
+          "opponent": "{SUP}8{}North Dakota",
+          "my_score": 2,
+          "opp_score": 6,
+          "outcome": "L",
+          "score": "2-6"
+        },
+        {
+          "game_id": "6643331",
+          "date": "Nov. 20",
+          "date_iso": "2026-11-20",
+          "home_away": "AT",
+          "opponent": "{SUP}3{}Denver",
+          "my_score": 1,
+          "opp_score": 1,
+          "outcome": "T",
+          "score": "1-1"
+        },
+        {
+          "game_id": "6643332",
+          "date": "Nov. 21",
+          "date_iso": "2026-11-21",
+          "home_away": "AT",
+          "opponent": "{SUP}3{}Denver",
+          "my_score": 5,
+          "opp_score": 4,
+          "outcome": "W",
+          "score": "5-4"
+        },
+        {
+          "game_id": "6643423",
+          "date": "Nov. 25",
+          "date_iso": "2026-11-25",
+          "home_away": "AT",
+          "opponent": "Bemidji St.",
+          "my_score": 4,
+          "opp_score": 2,
+          "outcome": "W",
+          "score": "4-2"
+        },
+        {
+          "game_id": "6643424",
+          "date": "Nov. 28",
+          "date_iso": "2026-11-28",
+          "home_away": "VS",
+          "opponent": "Bemidji St.",
+          "my_score": 2,
+          "opp_score": 1,
+          "outcome": "W",
+          "score": "2-1"
+        },
+        {
+          "game_id": "6642723",
+          "date": "Dec. 4",
+          "date_iso": "2026-12-04",
+          "home_away": "VS",
+          "opponent": "{SUP}18{}Omaha",
+          "my_score": 3,
+          "opp_score": 4,
+          "outcome": "L",
+          "score": "3-4"
+        },
+        {
+          "game_id": "6642724",
+          "date": "Dec. 5",
+          "date_iso": "2026-12-05",
+          "home_away": "VS",
+          "opponent": "{SUP}18{}Omaha",
+          "my_score": 2,
+          "opp_score": 3,
+          "outcome": "L",
+          "score": "2-3"
+        }
+      ],
       "opponent_scores": {
         "team": "Colorado College",
         "source": "auto",
-        "game_count": 0,
-        "games": []
+        "game_count": 18,
+        "games": [
+          {
+            "game_id": "6643488",
+            "date": "Oct. 2",
+            "date_iso": "2026-10-02",
+            "home_away": "VS",
+            "opponent": "Massachusetts",
+            "my_score": 2,
+            "opp_score": 0,
+            "outcome": "W",
+            "score": "2-0"
+          },
+          {
+            "game_id": "6643489",
+            "date": "Oct. 3",
+            "date_iso": "2026-10-03",
+            "home_away": "VS",
+            "opponent": "Massachusetts",
+            "my_score": 6,
+            "opp_score": 1,
+            "outcome": "W",
+            "score": "6-1"
+          },
+          {
+            "game_id": "6643506",
+            "date": "Oct. 16",
+            "date_iso": "2026-10-16",
+            "home_away": "AT",
+            "opponent": "{SUP}17{}UConn",
+            "my_score": 2,
+            "opp_score": 3,
+            "outcome": "L",
+            "score": "2-3"
+          },
+          {
+            "game_id": "6643507",
+            "date": "Oct. 17",
+            "date_iso": "2026-10-17",
+            "home_away": "AT",
+            "opponent": "{SUP}17{}UConn",
+            "my_score": 4,
+            "opp_score": 1,
+            "outcome": "W",
+            "score": "4-1"
+          },
+          {
+            "game_id": "6643310",
+            "date": "Oct. 23",
+            "date_iso": "2026-10-23",
+            "home_away": "VS",
+            "opponent": "Air Force",
+            "my_score": 6,
+            "opp_score": 2,
+            "outcome": "W",
+            "score": "6-2"
+          },
+          {
+            "game_id": "6643311",
+            "date": "Oct. 24",
+            "date_iso": "2026-10-24",
+            "home_away": "AT",
+            "opponent": "Air Force",
+            "my_score": 4,
+            "opp_score": 0,
+            "outcome": "W",
+            "score": "4-0"
+          },
+          {
+            "game_id": "6642813",
+            "date": "Oct. 30",
+            "date_iso": "2026-10-30",
+            "home_away": "VS",
+            "opponent": "{SUP}7{}Minnesota Duluth",
+            "my_score": 0,
+            "opp_score": 1,
+            "outcome": "L",
+            "score": "0-1"
+          },
+          {
+            "game_id": "6642814",
+            "date": "Oct. 31",
+            "date_iso": "2026-10-31",
+            "home_away": "VS",
+            "opponent": "{SUP}7{}Minnesota Duluth",
+            "my_score": 5,
+            "opp_score": 3,
+            "outcome": "W",
+            "score": "5-3"
+          },
+          {
+            "game_id": "6642788",
+            "date": "Nov. 6",
+            "date_iso": "2026-11-06",
+            "home_away": "VS",
+            "opponent": "Lindenwood",
+            "my_score": 4,
+            "opp_score": 2,
+            "outcome": "W",
+            "score": "4-2"
+          },
+          {
+            "game_id": "6642789",
+            "date": "Nov. 7",
+            "date_iso": "2026-11-07",
+            "home_away": "VS",
+            "opponent": "Lindenwood",
+            "my_score": 2,
+            "opp_score": 2,
+            "outcome": "T",
+            "score": "2-2"
+          },
+          {
+            "game_id": "6642760",
+            "date": "Nov. 13",
+            "date_iso": "2026-11-13",
+            "home_away": "AT",
+            "opponent": "{SUP}6{}Western Michigan",
+            "my_score": 0,
+            "opp_score": 4,
+            "outcome": "L",
+            "score": "0-4"
+          },
+          {
+            "game_id": "6642761",
+            "date": "Nov. 14",
+            "date_iso": "2026-11-14",
+            "home_away": "AT",
+            "opponent": "{SUP}6{}Western Michigan",
+            "my_score": 4,
+            "opp_score": 5,
+            "outcome": "L",
+            "score": "4-5"
+          },
+          {
+            "game_id": "6643230",
+            "date": "Nov. 20",
+            "date_iso": "2026-11-20",
+            "home_away": "VS",
+            "opponent": "{SUP}18{}Miami",
+            "my_score": 2,
+            "opp_score": 5,
+            "outcome": "L",
+            "score": "2-5"
+          },
+          {
+            "game_id": "6643231",
+            "date": "Nov. 21",
+            "date_iso": "2026-11-21",
+            "home_away": "VS",
+            "opponent": "{SUP}18{}Miami",
+            "my_score": 3,
+            "opp_score": 5,
+            "outcome": "L",
+            "score": "3-5"
+          },
+          {
+            "game_id": "6643510",
+            "date": "Nov. 27",
+            "date_iso": "2026-11-27",
+            "home_away": "VS",
+            "opponent": "Alas. Fairbanks",
+            "my_score": 1,
+            "opp_score": 2,
+            "outcome": "L",
+            "score": "1-2"
+          },
+          {
+            "game_id": "6643511",
+            "date": "Nov. 28",
+            "date_iso": "2026-11-28",
+            "home_away": "VS",
+            "opponent": "Alas. Fairbanks",
+            "my_score": 4,
+            "opp_score": 1,
+            "outcome": "W",
+            "score": "4-1"
+          },
+          {
+            "game_id": "6643512",
+            "date": "Dec. 4",
+            "date_iso": "2026-12-04",
+            "home_away": "AT",
+            "opponent": "Arizona St.",
+            "my_score": 5,
+            "opp_score": 3,
+            "outcome": "W",
+            "score": "5-3"
+          },
+          {
+            "game_id": "6643513",
+            "date": "Dec. 5",
+            "date_iso": "2026-12-05",
+            "home_away": "AT",
+            "opponent": "Arizona St.",
+            "my_score": 5,
+            "opp_score": 2,
+            "outcome": "W",
+            "score": "5-2"
+          }
+        ]
       }
     },
     "womens_hockey": {
       "name": "Women's Hockey",
-      "game_count": 0,
-      "games": [],
+      "game_count": 18,
+      "games": [
+        {
+          "game_id": "6641424",
+          "date": "Sept. 25",
+          "date_iso": "2026-09-25",
+          "home_away": "VS",
+          "opponent": "New Hampshire",
+          "my_score": 7,
+          "opp_score": 2,
+          "outcome": "W",
+          "score": "7-2"
+        },
+        {
+          "game_id": "6641425",
+          "date": "Sept. 26",
+          "date_iso": "2026-09-26",
+          "home_away": "VS",
+          "opponent": "New Hampshire",
+          "my_score": 3,
+          "opp_score": 1,
+          "outcome": "W",
+          "score": "3-1"
+        },
+        {
+          "game_id": "6641426",
+          "date": "Oct. 2",
+          "date_iso": "2026-10-02",
+          "home_away": "VS",
+          "opponent": "{SUP}2{}Ohio St.",
+          "my_score": 2,
+          "opp_score": 5,
+          "outcome": "L",
+          "score": "2-5"
+        },
+        {
+          "game_id": "6641427",
+          "date": "Oct. 3",
+          "date_iso": "2026-10-03",
+          "home_away": "VS",
+          "opponent": "{SUP}2{}Ohio St.",
+          "my_score": 2,
+          "opp_score": 5,
+          "outcome": "L",
+          "score": "2-5"
+        },
+        {
+          "game_id": "6641208",
+          "date": "Oct. 9",
+          "date_iso": "2026-10-09",
+          "home_away": "AT",
+          "opponent": "{SUP}10{}Minnesota Duluth",
+          "my_score": 2,
+          "opp_score": 1,
+          "outcome": "W",
+          "score": "2-1"
+        },
+        {
+          "game_id": "6641209",
+          "date": "Oct. 10",
+          "date_iso": "2026-10-10",
+          "home_away": "AT",
+          "opponent": "{SUP}10{}Minnesota Duluth",
+          "my_score": 0,
+          "opp_score": 3,
+          "outcome": "L",
+          "score": "0-3"
+        },
+        {
+          "game_id": "6641428",
+          "date": "Oct. 16",
+          "date_iso": "2026-10-16",
+          "home_away": "VS",
+          "opponent": "{SUP}10{}St. Cloud State",
+          "my_score": 2,
+          "opp_score": 3,
+          "outcome": "L",
+          "score": "2-3"
+        },
+        {
+          "game_id": "6641429",
+          "date": "Oct. 17",
+          "date_iso": "2026-10-17",
+          "home_away": "VS",
+          "opponent": "{SUP}10{}St. Cloud State",
+          "my_score": 0,
+          "opp_score": 1,
+          "outcome": "L",
+          "score": "0-1"
+        },
+        {
+          "game_id": "6641178",
+          "date": "Oct. 30",
+          "date_iso": "2026-10-30",
+          "home_away": "VS",
+          "opponent": "Minnesota St.",
+          "my_score": 4,
+          "opp_score": 1,
+          "outcome": "W",
+          "score": "4-1"
+        },
+        {
+          "game_id": "6641179",
+          "date": "Oct. 31",
+          "date_iso": "2026-10-31",
+          "home_away": "AT",
+          "opponent": "Minnesota St.",
+          "my_score": 1,
+          "opp_score": 2,
+          "outcome": "L",
+          "score": "1-2"
+        },
+        {
+          "game_id": "6641430",
+          "date": "Nov. 14",
+          "date_iso": "2026-11-14",
+          "home_away": "AT",
+          "opponent": "{SUP}3{}Wisconsin",
+          "my_score": 2,
+          "opp_score": 9,
+          "outcome": "L",
+          "score": "2-9"
+        },
+        {
+          "game_id": "6641431",
+          "date": "Nov. 15",
+          "date_iso": "2026-11-15",
+          "home_away": "AT",
+          "opponent": "{SUP}3{}Wisconsin",
+          "my_score": 1,
+          "opp_score": 2,
+          "outcome": "L",
+          "score": "1-2"
+        },
+        {
+          "game_id": "6641432",
+          "date": "Nov. 20",
+          "date_iso": "2026-11-20",
+          "home_away": "VS",
+          "opponent": "{SUP}2{}Minnesota",
+          "my_score": 1,
+          "opp_score": 4,
+          "outcome": "L",
+          "score": "1-4"
+        },
+        {
+          "game_id": "6641433",
+          "date": "Nov. 21",
+          "date_iso": "2026-11-21",
+          "home_away": "VS",
+          "opponent": "{SUP}2{}Minnesota",
+          "my_score": 1,
+          "opp_score": 6,
+          "outcome": "L",
+          "score": "1-6"
+        },
+        {
+          "game_id": "6641434",
+          "date": "Nov. 27",
+          "date_iso": "2026-11-27",
+          "home_away": "VS",
+          "opponent": "Holy Cross",
+          "my_score": 4,
+          "opp_score": 0,
+          "outcome": "W",
+          "score": "4-0"
+        },
+        {
+          "game_id": "6641435",
+          "date": "Nov. 28",
+          "date_iso": "2026-11-28",
+          "home_away": "VS",
+          "opponent": "Holy Cross",
+          "my_score": 1,
+          "opp_score": 0,
+          "outcome": "W",
+          "score": "1-0"
+        },
+        {
+          "game_id": "6641436",
+          "date": "Dec. 4",
+          "date_iso": "2026-12-04",
+          "home_away": "AT",
+          "opponent": "Bemidji St.",
+          "my_score": 2,
+          "opp_score": 3,
+          "outcome": "L",
+          "score": "2-3"
+        },
+        {
+          "game_id": "6641437",
+          "date": "Dec. 5",
+          "date_iso": "2026-12-05",
+          "home_away": "AT",
+          "opponent": "Bemidji St.",
+          "my_score": 5,
+          "opp_score": 1,
+          "outcome": "W",
+          "score": "5-1"
+        }
+      ],
       "opponent_scores": {
         "team": "Providence",
         "source": "auto",
-        "game_count": 0,
-        "games": []
+        "game_count": 19,
+        "games": [
+          {
+            "game_id": "6641293",
+            "date": "Sept. 25",
+            "date_iso": "2026-09-25",
+            "home_away": "AT",
+            "opponent": "Sacred Heart",
+            "my_score": 4,
+            "opp_score": 2,
+            "outcome": "W",
+            "score": "4-2"
+          },
+          {
+            "game_id": "6641294",
+            "date": "Sept. 26",
+            "date_iso": "2026-09-26",
+            "home_away": "VS",
+            "opponent": "Sacred Heart",
+            "my_score": 3,
+            "opp_score": 0,
+            "outcome": "W",
+            "score": "3-0"
+          },
+          {
+            "game_id": "6641322",
+            "date": "Oct. 2",
+            "date_iso": "2026-10-02",
+            "home_away": "AT",
+            "opponent": "{SUP}6{}Quinnipiac",
+            "my_score": 1,
+            "opp_score": 3,
+            "outcome": "L",
+            "score": "1-3"
+          },
+          {
+            "game_id": "6641323",
+            "date": "Oct. 3",
+            "date_iso": "2026-10-03",
+            "home_away": "VS",
+            "opponent": "{SUP}6{}Quinnipiac",
+            "my_score": 1,
+            "opp_score": 6,
+            "outcome": "L",
+            "score": "1-6"
+          },
+          {
+            "game_id": "6641324",
+            "date": "Oct. 9",
+            "date_iso": "2026-10-09",
+            "home_away": "VS",
+            "opponent": "{SUP}7{}Northeastern",
+            "my_score": 0,
+            "opp_score": 2,
+            "outcome": "L",
+            "score": "0-2"
+          },
+          {
+            "game_id": "6641325",
+            "date": "Oct. 10",
+            "date_iso": "2026-10-10",
+            "home_away": "AT",
+            "opponent": "Boston College",
+            "my_score": 3,
+            "opp_score": 2,
+            "outcome": "W",
+            "score": "3-2"
+          },
+          {
+            "game_id": "6641326",
+            "date": "Oct. 23",
+            "date_iso": "2026-10-23",
+            "home_away": "AT",
+            "opponent": "{SUP}10{}Clarkson",
+            "my_score": 1,
+            "opp_score": 5,
+            "outcome": "L",
+            "score": "1-5"
+          },
+          {
+            "game_id": "6641327",
+            "date": "Oct. 24",
+            "date_iso": "2026-10-24",
+            "home_away": "AT",
+            "opponent": "{SUP}10{}Clarkson",
+            "my_score": 1,
+            "opp_score": 6,
+            "outcome": "L",
+            "score": "1-6"
+          },
+          {
+            "game_id": "6641328",
+            "date": "Oct. 30",
+            "date_iso": "2026-10-30",
+            "home_away": "AT",
+            "opponent": "Maine",
+            "my_score": 3,
+            "opp_score": 1,
+            "outcome": "W",
+            "score": "3-1"
+          },
+          {
+            "game_id": "6641329",
+            "date": "Oct. 31",
+            "date_iso": "2026-10-31",
+            "home_away": "AT",
+            "opponent": "Maine",
+            "my_score": 1,
+            "opp_score": 3,
+            "outcome": "L",
+            "score": "1-3"
+          },
+          {
+            "game_id": "6641330",
+            "date": "Nov. 6",
+            "date_iso": "2026-11-06",
+            "home_away": "AT",
+            "opponent": "New Hampshire",
+            "my_score": 1,
+            "opp_score": 3,
+            "outcome": "L",
+            "score": "1-3"
+          },
+          {
+            "game_id": "6641331",
+            "date": "Nov. 7",
+            "date_iso": "2026-11-07",
+            "home_away": "VS",
+            "opponent": "New Hampshire",
+            "my_score": 4,
+            "opp_score": 2,
+            "outcome": "W",
+            "score": "4-2"
+          },
+          {
+            "game_id": "6641332",
+            "date": "Nov. 13",
+            "date_iso": "2026-11-13",
+            "home_away": "AT",
+            "opponent": "{SUP}11{}UConn",
+            "my_score": 0,
+            "opp_score": 3,
+            "outcome": "L",
+            "score": "0-3"
+          },
+          {
+            "game_id": "6641333",
+            "date": "Nov. 14",
+            "date_iso": "2026-11-14",
+            "home_away": "VS",
+            "opponent": "{SUP}11{}UConn",
+            "my_score": 0,
+            "opp_score": 3,
+            "outcome": "L",
+            "score": "0-3"
+          },
+          {
+            "game_id": "6641334",
+            "date": "Nov. 20",
+            "date_iso": "2026-11-20",
+            "home_away": "VS",
+            "opponent": "Boston U.",
+            "my_score": 0,
+            "opp_score": 0,
+            "outcome": "T",
+            "score": "0-0"
+          },
+          {
+            "game_id": "6641335",
+            "date": "Nov. 21",
+            "date_iso": "2026-11-21",
+            "home_away": "AT",
+            "opponent": "Boston U.",
+            "my_score": 2,
+            "opp_score": 4,
+            "outcome": "L",
+            "score": "2-4"
+          },
+          {
+            "game_id": "6641336",
+            "date": "Nov. 28",
+            "date_iso": "2026-11-28",
+            "home_away": "VS",
+            "opponent": "Brown",
+            "my_score": 0,
+            "opp_score": 3,
+            "outcome": "L",
+            "score": "0-3"
+          },
+          {
+            "game_id": "6641337",
+            "date": "Dec. 4",
+            "date_iso": "2026-12-04",
+            "home_away": "AT",
+            "opponent": "Merrimack",
+            "my_score": 2,
+            "opp_score": 1,
+            "outcome": "W",
+            "score": "2-1"
+          },
+          {
+            "game_id": "6641338",
+            "date": "Dec. 5",
+            "date_iso": "2026-12-05",
+            "home_away": "VS",
+            "opponent": "Merrimack",
+            "my_score": 2,
+            "opp_score": 0,
+            "outcome": "W",
+            "score": "2-0"
+          }
+        ]
       }
     },
     "mens_basketball": {
       "name": "Men's Basketball",
-      "game_count": 0,
-      "games": [],
+      "game_count": 13,
+      "games": [
+        {
+          "game_id": "6653913",
+          "date": "Nov. 2",
+          "date_iso": "2026-11-02",
+          "home_away": "AT",
+          "opponent": "Presbyterian",
+          "my_score": 87,
+          "opp_score": 78,
+          "outcome": "W",
+          "score": "87-78"
+        },
+        {
+          "game_id": "6653893",
+          "date": "Nov. 6",
+          "date_iso": "2026-11-06",
+          "home_away": "AT",
+          "opponent": "Minnesota",
+          "my_score": 62,
+          "opp_score": 76,
+          "outcome": "L",
+          "score": "62-76"
+        },
+        {
+          "game_id": "6653914",
+          "date": "Nov. 8",
+          "date_iso": "2026-11-08",
+          "home_away": "VS",
+          "opponent": "Green Bay",
+          "my_score": 67,
+          "opp_score": 76,
+          "outcome": "L",
+          "score": "67-76"
+        },
+        {
+          "game_id": "6653915",
+          "date": "Nov. 11",
+          "date_iso": "2026-11-11",
+          "home_away": "VS",
+          "opponent": "Macalester",
+          "my_score": 119,
+          "opp_score": 82,
+          "outcome": "W",
+          "score": "119-82"
+        },
+        {
+          "game_id": "6649650",
+          "date": "Nov. 14",
+          "date_iso": "2026-11-14",
+          "home_away": "AT",
+          "opponent": "Army West Point",
+          "my_score": 77,
+          "opp_score": 79,
+          "outcome": "L",
+          "score": "77-79"
+        },
+        {
+          "game_id": "6653916",
+          "date": "Nov. 16",
+          "date_iso": "2026-11-16",
+          "home_away": "AT",
+          "opponent": "LIU",
+          "my_score": 79,
+          "opp_score": 70,
+          "outcome": "W",
+          "score": "79-70"
+        },
+        {
+          "game_id": "6653917",
+          "date": "Nov. 19",
+          "date_iso": "2026-11-19",
+          "home_away": "VS",
+          "opponent": "Southeast Mo. St.",
+          "my_score": 93,
+          "opp_score": 61,
+          "outcome": "W",
+          "score": "93-61"
+        },
+        {
+          "game_id": "6651778",
+          "date": "Nov. 21",
+          "date_iso": "2026-11-21",
+          "home_away": "AT",
+          "opponent": "Milwaukee",
+          "my_score": 98,
+          "opp_score": 70,
+          "outcome": "W",
+          "score": "98-70"
+        },
+        {
+          "game_id": "6652486",
+          "date": "Nov. 25",
+          "date_iso": "2026-11-25",
+          "home_away": "AT",
+          "opponent": "UNCW",
+          "my_score": 77,
+          "opp_score": 86,
+          "outcome": "L",
+          "score": "77-86"
+        },
+        {
+          "game_id": "6650583",
+          "date": "Nov. 27",
+          "date_iso": "2026-11-27",
+          "home_away": "AT",
+          "opponent": "Liberty",
+          "my_score": 67,
+          "opp_score": 76,
+          "outcome": "L",
+          "score": "67-76"
+        },
+        {
+          "game_id": "6653918",
+          "date": "Nov. 28",
+          "date_iso": "2026-11-28",
+          "home_away": "AT",
+          "opponent": "Princeton",
+          "my_score": 76,
+          "opp_score": 77,
+          "outcome": "L",
+          "score": "76-77"
+        },
+        {
+          "game_id": "6652275",
+          "date": "Dec. 3",
+          "date_iso": "2026-12-03",
+          "home_away": "VS",
+          "opponent": "North Central (MN)",
+          "my_score": 106,
+          "opp_score": 44,
+          "outcome": "W",
+          "score": "106-44"
+        },
+        {
+          "game_id": "6653919",
+          "date": "Dec. 5",
+          "date_iso": "2026-12-05",
+          "home_away": "AT",
+          "opponent": "Bucknell",
+          "my_score": 69,
+          "opp_score": 79,
+          "outcome": "L",
+          "score": "69-79"
+        }
+      ],
       "opponent_scores": {
         "team": "UNC Asheville",
         "source": "auto",
-        "game_count": 0,
-        "games": []
+        "game_count": 10,
+        "games": [
+          {
+            "game_id": "6655038",
+            "date": "Nov. 2",
+            "date_iso": "2026-11-02",
+            "home_away": "AT",
+            "opponent": "Richmond",
+            "my_score": 77,
+            "opp_score": 100,
+            "outcome": "L",
+            "score": "77-100"
+          },
+          {
+            "game_id": "6655039",
+            "date": "Nov. 4",
+            "date_iso": "2026-11-04",
+            "home_away": "VS",
+            "opponent": "Erskine",
+            "my_score": 101,
+            "opp_score": 74,
+            "outcome": "W",
+            "score": "101-74"
+          },
+          {
+            "game_id": "6649536",
+            "date": "Nov. 7",
+            "date_iso": "2026-11-07",
+            "home_away": "VS",
+            "opponent": "Western Caro.",
+            "my_score": 75,
+            "opp_score": 83,
+            "outcome": "L",
+            "score": "75-83"
+          },
+          {
+            "game_id": "6654463",
+            "date": "Nov. 11",
+            "date_iso": "2026-11-11",
+            "home_away": "AT",
+            "opponent": "West Ga.",
+            "my_score": 73,
+            "opp_score": 70,
+            "outcome": "W",
+            "score": "73-70"
+          },
+          {
+            "game_id": "6655040",
+            "date": "Nov. 14",
+            "date_iso": "2026-11-14",
+            "home_away": "AT",
+            "opponent": "Georgia Tech",
+            "my_score": 74,
+            "opp_score": 75,
+            "outcome": "L",
+            "score": "74-75"
+          },
+          {
+            "game_id": "6654288",
+            "date": "Nov. 18",
+            "date_iso": "2026-11-18",
+            "home_away": "VS",
+            "opponent": "Tennessee Tech",
+            "my_score": 77,
+            "opp_score": 98,
+            "outcome": "L",
+            "score": "77-98"
+          },
+          {
+            "game_id": "6655041",
+            "date": "Nov. 22",
+            "date_iso": "2026-11-22",
+            "home_away": "AT",
+            "opponent": "Samford",
+            "my_score": 77,
+            "opp_score": 80,
+            "outcome": "L",
+            "score": "77-80"
+          },
+          {
+            "game_id": "6652256",
+            "date": "Nov. 24",
+            "date_iso": "2026-11-24",
+            "home_away": "AT",
+            "opponent": "Florida St.",
+            "my_score": 61,
+            "opp_score": 97,
+            "outcome": "L",
+            "score": "61-97"
+          },
+          {
+            "game_id": "6652886",
+            "date": "Nov. 28",
+            "date_iso": "2026-11-28",
+            "home_away": "VS",
+            "opponent": "Ga. Southern",
+            "my_score": 91,
+            "opp_score": 84,
+            "outcome": "W",
+            "score": "91-84"
+          },
+          {
+            "game_id": "6654380",
+            "date": "Dec. 2",
+            "date_iso": "2026-12-02",
+            "home_away": "AT",
+            "opponent": "Lipscomb",
+            "my_score": 75,
+            "opp_score": 60,
+            "outcome": "W",
+            "score": "75-60"
+          }
+        ]
       }
     },
     "womens_basketball": {
       "name": "Women's Basketball",
-      "game_count": 0,
-      "games": [],
+      "game_count": 9,
+      "games": [
+        {
+          "game_id": "6648416",
+          "date": "Nov. 2",
+          "date_iso": "2026-11-02",
+          "home_away": "AT",
+          "opponent": "UNI",
+          "my_score": 59,
+          "opp_score": 67,
+          "outcome": "L",
+          "score": "59-67"
+        },
+        {
+          "game_id": "6660849",
+          "date": "Nov. 4",
+          "date_iso": "2026-11-04",
+          "home_away": "VS",
+          "opponent": "Bethel (MN)",
+          "my_score": 77,
+          "opp_score": 43,
+          "outcome": "W",
+          "score": "77-43"
+        },
+        {
+          "game_id": "6660850",
+          "date": "Nov. 10",
+          "date_iso": "2026-11-10",
+          "home_away": "VS",
+          "opponent": "St. Catherine",
+          "my_score": 76,
+          "opp_score": 29,
+          "outcome": "W",
+          "score": "76-29"
+        },
+        {
+          "game_id": "6650235",
+          "date": "Nov. 14",
+          "date_iso": "2026-11-14",
+          "home_away": "AT",
+          "opponent": "Army West Point",
+          "my_score": 39,
+          "opp_score": 57,
+          "outcome": "L",
+          "score": "39-57"
+        },
+        {
+          "game_id": "6648034",
+          "date": "Nov. 17",
+          "date_iso": "2026-11-17",
+          "home_away": "AT",
+          "opponent": "Drake",
+          "my_score": 68,
+          "opp_score": 41,
+          "outcome": "W",
+          "score": "68-41"
+        },
+        {
+          "game_id": "6645805",
+          "date": "Nov. 24",
+          "date_iso": "2026-11-24",
+          "home_away": "VS",
+          "opponent": "Central Mich.",
+          "my_score": 68,
+          "opp_score": 40,
+          "outcome": "W",
+          "score": "68-40"
+        },
+        {
+          "game_id": "6660862",
+          "date": "Nov. 27",
+          "date_iso": "2026-11-27",
+          "home_away": "AT",
+          "opponent": "CSUN",
+          "my_score": 60,
+          "opp_score": 54,
+          "outcome": "W",
+          "score": "60-54"
+        },
+        {
+          "game_id": "6660863",
+          "date": "Nov. 28",
+          "date_iso": "2026-11-28",
+          "home_away": "AT",
+          "opponent": "California Baptist",
+          "my_score": 61,
+          "opp_score": 60,
+          "outcome": "W",
+          "score": "61-60"
+        },
+        {
+          "game_id": "6650123",
+          "date": "Dec. 2",
+          "date_iso": "2026-12-02",
+          "home_away": "AT",
+          "opponent": "{SUP}17{}Minnesota",
+          "my_score": 47,
+          "opp_score": 55,
+          "outcome": "L",
+          "score": "47-55"
+        }
+      ],
       "opponent_scores": {
         "team": "Grand Canyon",
         "source": "auto",
-        "game_count": 0,
-        "games": []
+        "game_count": 9,
+        "games": [
+          {
+            "game_id": "6646422",
+            "date": "Nov. 4",
+            "date_iso": "2026-11-04",
+            "home_away": "VS",
+            "opponent": "Jackson St.",
+            "my_score": 77,
+            "opp_score": 55,
+            "outcome": "W",
+            "score": "77-55"
+          },
+          {
+            "game_id": "6646423",
+            "date": "Nov. 9",
+            "date_iso": "2026-11-09",
+            "home_away": "VS",
+            "opponent": "Oregon",
+            "my_score": 81,
+            "opp_score": 74,
+            "outcome": "W",
+            "score": "81-74"
+          },
+          {
+            "game_id": "6646424",
+            "date": "Nov. 13",
+            "date_iso": "2026-11-13",
+            "home_away": "VS",
+            "opponent": "Gonzaga",
+            "my_score": 82,
+            "opp_score": 62,
+            "outcome": "W",
+            "score": "82-62"
+          },
+          {
+            "game_id": "6646425",
+            "date": "Nov. 17",
+            "date_iso": "2026-11-17",
+            "home_away": "AT",
+            "opponent": "Santa Clara",
+            "my_score": 72,
+            "opp_score": 82,
+            "outcome": "L",
+            "score": "72-82"
+          },
+          {
+            "game_id": "6646426",
+            "date": "Nov. 21",
+            "date_iso": "2026-11-21",
+            "home_away": "AT",
+            "opponent": "SMU",
+            "my_score": 59,
+            "opp_score": 69,
+            "outcome": "L",
+            "score": "59-69"
+          },
+          {
+            "game_id": "6646289",
+            "date": "Nov. 23",
+            "date_iso": "2026-11-23",
+            "home_away": "VS",
+            "opponent": "High Point",
+            "my_score": 60,
+            "opp_score": 54,
+            "outcome": "W",
+            "score": "60-54"
+          },
+          {
+            "game_id": "6651717",
+            "date": "Nov. 25",
+            "date_iso": "2026-11-25",
+            "home_away": "AT",
+            "opponent": "Winthrop",
+            "my_score": 61,
+            "opp_score": 55,
+            "outcome": "W",
+            "score": "61-55"
+          },
+          {
+            "game_id": "6646427",
+            "date": "Nov. 30",
+            "date_iso": "2026-11-30",
+            "home_away": "AT",
+            "opponent": "San Francisco",
+            "my_score": 73,
+            "opp_score": 87,
+            "outcome": "L",
+            "score": "73-87"
+          },
+          {
+            "game_id": "6646428",
+            "date": "Dec. 3",
+            "date_iso": "2026-12-03",
+            "home_away": "VS",
+            "opponent": "Georgia St.",
+            "my_score": 72,
+            "opp_score": 57,
+            "outcome": "W",
+            "score": "72-57"
+          }
+        ]
       }
     },
     "baseball": {

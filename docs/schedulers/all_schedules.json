@@ -1,8 +1,8 @@
 {
-  "last_scan": "2026-12-06T17:58:56.264648+00:00",
-  "last_updated": "2026-12-06T17:58:56.264648+00:00",
-  "updated_at": "2026-12-06T17:58:56.264648+00:00",
-  "generated_at": "2026-12-06T17:58:56.264648+00:00",
+  "last_scan": "2026-12-06T18:18:59.319705+00:00",
+  "last_updated": "2026-12-06T18:18:59.319705+00:00",
+  "updated_at": "2026-12-06T18:18:59.319705+00:00",
+  "generated_at": "2026-12-06T18:18:59.319705+00:00",
   "team": "St. Thomas (MN)",
   "sports": {
     "football": {
@@ -61,91 +61,55 @@
           "game_id": "6643425",
           "date": "Dec. 11",
           "home_away": "AT",
-          "opponent": "Colorado College",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "Colorado College"
         },
         {
           "game_id": "6643426",
           "date": "Dec. 12",
           "home_away": "AT",
-          "opponent": "Colorado College",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "Colorado College"
         },
         {
           "game_id": "6643185",
           "date": "Jan. 1",
           "home_away": "AT",
-          "opponent": "{SUP}3{}Providence",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "{SUP}3{}Providence"
         },
         {
           "game_id": "6643186",
           "date": "Jan. 2",
           "home_away": "AT",
-          "opponent": "{SUP}3{}Providence",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "{SUP}3{}Providence"
         },
         {
           "game_id": "6643427",
           "date": "Jan. 8",
           "home_away": "VS",
-          "opponent": "St. Cloud State",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "St. Cloud State"
         },
         {
           "game_id": "6643428",
           "date": "Jan. 9",
           "home_away": "VS",
-          "opponent": "St. Cloud State",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "St. Cloud State"
         },
         {
           "game_id": "6643218",
           "date": "Jan. 15",
           "home_away": "AT",
-          "opponent": "{SUP}8{}North Dakota",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "{SUP}8{}North Dakota"
         },
         {
           "game_id": "6643219",
           "date": "Jan. 16",
           "home_away": "AT",
-          "opponent": "{SUP}8{}North Dakota",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "{SUP}8{}North Dakota"
         },
         {
           "game_id": "6642768",
           "date": "Jan. 22",
           "home_away": "VS",
-          "opponent": "{SUP}10{}Western Michigan",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "{SUP}10{}Western Michigan"
         }
       ],
       "opponent_schedule": {
@@ -157,91 +121,55 @@
             "game_id": "6643425",
             "date": "Dec. 11",
             "home_away": "VS",
-            "opponent": "St. Thomas",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "St. Thomas"
           },
           {
             "game_id": "6643426",
             "date": "Dec. 12",
             "home_away": "VS",
-            "opponent": "St. Thomas",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "St. Thomas"
           },
           {
             "game_id": "6642925",
             "date": "Dec. 31",
             "home_away": "AT",
-            "opponent": "Alas. Anchorage",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "Alas. Anchorage"
           },
           {
             "game_id": "6642926",
             "date": "Jan. 1",
             "home_away": "AT",
-            "opponent": "Alas. Anchorage",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "Alas. Anchorage"
           },
           {
             "game_id": "6642824",
             "date": "Jan. 8",
             "home_away": "AT",
-            "opponent": "{SUP}5{}Minnesota Duluth",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "{SUP}5{}Minnesota Duluth"
           },
           {
             "game_id": "6642825",
             "date": "Jan. 9",
             "home_away": "AT",
-            "opponent": "{SUP}5{}Minnesota Duluth",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "{SUP}5{}Minnesota Duluth"
           },
           {
             "game_id": "6643339",
             "date": "Jan. 16",
             "home_away": "AT",
-            "opponent": "{SUP}7{}Denver",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "{SUP}7{}Denver"
           },
           {
             "game_id": "6643514",
             "date": "Jan. 22",
             "home_away": "VS",
-            "opponent": "St. Cloud State",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "St. Cloud State"
           },
           {
             "game_id": "6643515",
             "date": "Jan. 23",
             "home_away": "VS",
-            "opponent": "St. Cloud State",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "St. Cloud State"
           }
         ]
       }
@@ -254,91 +182,55 @@
           "game_id": "6641339",
           "date": "Jan. 1",
           "home_away": "AT",
-          "opponent": "Providence",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "Providence"
         },
         {
           "game_id": "6641340",
           "date": "Jan. 2",
           "home_away": "AT",
-          "opponent": "Providence",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "Providence"
         },
         {
           "game_id": "6641438",
           "date": "Jan. 8",
           "home_away": "VS",
-          "opponent": "{SUP}2{}Wisconsin",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "{SUP}2{}Wisconsin"
         },
         {
           "game_id": "6641439",
           "date": "Jan. 9",
           "home_away": "VS",
-          "opponent": "{SUP}2{}Wisconsin",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "{SUP}2{}Wisconsin"
         },
         {
           "game_id": "6641440",
           "date": "Jan. 15",
           "home_away": "AT",
-          "opponent": "{SUP}15{}St. Cloud State",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "{SUP}15{}St. Cloud State"
         },
         {
           "game_id": "6641441",
           "date": "Jan. 16",
           "home_away": "AT",
-          "opponent": "{SUP}15{}St. Cloud State",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "{SUP}15{}St. Cloud State"
         },
         {
           "game_id": "6641442",
           "date": "Jan. 22",
           "home_away": "VS",
-          "opponent": "Bemidji St.",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "Bemidji St."
         },
         {
           "game_id": "6641443",
           "date": "Jan. 23",
           "home_away": "VS",
-          "opponent": "Bemidji St.",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "Bemidji St."
         },
         {
           "game_id": "6641444",
           "date": "Jan. 29",
           "home_away": "AT",
-          "opponent": "{SUP}3{}Minnesota",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "{SUP}3{}Minnesota"
         }
       ],
       "opponent_schedule": {
@@ -350,91 +242,55 @@
             "game_id": "6641339",
             "date": "Jan. 1",
             "home_away": "VS",
-            "opponent": "St. Thomas",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "St. Thomas"
           },
           {
             "game_id": "6641340",
             "date": "Jan. 2",
             "home_away": "VS",
-            "opponent": "St. Thomas",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "St. Thomas"
           },
           {
             "game_id": "6641341",
             "date": "Jan. 8",
             "home_away": "AT",
-            "opponent": "{SUP}6{}Northeastern",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "{SUP}6{}Northeastern"
           },
           {
             "game_id": "6641342",
             "date": "Jan. 15",
             "home_away": "VS",
-            "opponent": "Boston College",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "Boston College"
           },
           {
             "game_id": "6641343",
             "date": "Jan. 18",
             "home_away": "VS",
-            "opponent": "{SUP}12{}Yale",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "{SUP}12{}Yale"
           },
           {
             "game_id": "6641344",
             "date": "Jan. 22",
             "home_away": "VS",
-            "opponent": "Holy Cross",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "Holy Cross"
           },
           {
             "game_id": "6641345",
             "date": "Jan. 23",
             "home_away": "AT",
-            "opponent": "Holy Cross",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "Holy Cross"
           },
           {
             "game_id": "6641346",
             "date": "Jan. 29",
             "home_away": "VS",
-            "opponent": "Vermont",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "Vermont"
           },
           {
             "game_id": "6641347",
             "date": "Jan. 30",
             "home_away": "VS",
-            "opponent": "Vermont",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "Vermont"
           }
         ]
       }
@@ -447,91 +303,55 @@
           "game_id": "6653920",
           "date": "Dec. 10",
           "home_away": "VS",
-          "opponent": "UNC Asheville",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "UNC Asheville"
         },
         {
           "game_id": "6653921",
           "date": "Dec. 12",
           "home_away": "VS",
-          "opponent": "Arkansas St.",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "Arkansas St."
         },
         {
           "game_id": "6653922",
           "date": "Dec. 15",
           "home_away": "VS",
-          "opponent": "UC San Diego",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "UC San Diego"
         },
         {
           "game_id": "6653923",
           "date": "Dec. 22",
           "home_away": "AT",
-          "opponent": "Stanford",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "Stanford"
         },
         {
           "game_id": "6653924",
           "date": "Jan. 2",
           "home_away": "VS",
-          "opponent": "St. Olaf",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "St. Olaf"
         },
         {
           "game_id": "6653925",
           "date": "Jan. 7",
           "home_away": "VS",
-          "opponent": "North Dakota St.",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "North Dakota St."
         },
         {
           "game_id": "6650875",
           "date": "Jan. 10",
           "home_away": "VS",
-          "opponent": "North Dakota",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "North Dakota"
         },
         {
           "game_id": "6653926",
           "date": "Jan. 16",
           "home_away": "VS",
-          "opponent": "Omaha",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "Omaha"
         },
         {
           "game_id": "6653927",
           "date": "Jan. 21",
           "home_away": "AT",
-          "opponent": "Oral Roberts",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "Oral Roberts"
         }
       ],
       "opponent_schedule": {
@@ -543,91 +363,55 @@
             "game_id": "6655042",
             "date": "Dec. 6",
             "home_away": "VS",
-            "opponent": "Alice Lloyd",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "Alice Lloyd"
           },
           {
             "game_id": "6653920",
             "date": "Dec. 10",
             "home_away": "AT",
-            "opponent": "St. Thomas",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "St. Thomas"
           },
           {
             "game_id": "6653166",
             "date": "Dec. 16",
             "home_away": "AT",
-            "opponent": "Queens (NC)",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "Queens (NC)"
           },
           {
             "game_id": "6655043",
             "date": "Dec. 19",
             "home_away": "VS",
-            "opponent": "Morehead St.",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "Morehead St."
           },
           {
             "game_id": "6652428",
             "date": "Dec. 21",
             "home_away": "AT",
-            "opponent": "UAB",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "UAB"
           },
           {
             "game_id": "6655142",
             "date": "Dec. 29",
             "home_away": "VS",
-            "opponent": "Spartanburg Meth.",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "Spartanburg Meth."
           },
           {
             "game_id": "6656122",
             "date": "Jan. 1",
             "home_away": "AT",
-            "opponent": "USC Upstate",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "USC Upstate"
           },
           {
             "game_id": "6656109",
             "date": "Jan. 3",
             "home_away": "VS",
-            "opponent": "Winthrop",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "Winthrop"
           },
           {
             "game_id": "6656123",
             "date": "Jan. 9",
             "home_away": "VS",
-            "opponent": "Charleston So.",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "Charleston So."
           }
         ]
       }
@@ -640,91 +424,55 @@
           "game_id": "6646430",
           "date": "Dec. 10",
           "home_away": "VS",
-          "opponent": "Grand Canyon",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "Grand Canyon"
         },
         {
           "game_id": "6660864",
           "date": "Dec. 13",
           "home_away": "AT",
-          "opponent": "Detroit Mercy",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "Detroit Mercy"
         },
         {
           "game_id": "6647885",
           "date": "Dec. 15",
           "home_away": "AT",
-          "opponent": "Bowling Green",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "Bowling Green"
         },
         {
           "game_id": "6652003",
           "date": "Dec. 22",
           "home_away": "VS",
-          "opponent": "Green Bay",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "Green Bay"
         },
         {
           "game_id": "6660851",
           "date": "Dec. 28",
           "home_away": "VS",
-          "opponent": "Wis.-Superior",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "Wis.-Superior"
         },
         {
           "game_id": "6660673",
           "date": "Jan. 2",
           "home_away": "AT",
-          "opponent": "Gonzaga",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "Gonzaga"
         },
         {
           "game_id": "6649078",
           "date": "Jan. 7",
           "home_away": "AT",
-          "opponent": "North Dakota St.",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "North Dakota St."
         },
         {
           "game_id": "6648267",
           "date": "Jan. 9",
           "home_away": "AT",
-          "opponent": "North Dakota",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "North Dakota"
         },
         {
           "game_id": "6660865",
           "date": "Jan. 16",
           "home_away": "AT",
-          "opponent": "Omaha",
-          "my_score": null,
-          "opp_score": null,
-          "outcome": null,
-          "score": null
+          "opponent": "Omaha"
         }
       ],
       "opponent_schedule": {
@@ -736,91 +484,55 @@
             "game_id": "6646429",
             "date": "Dec. 7",
             "home_away": "VS",
-            "opponent": "Southeast Mo. St.",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "Southeast Mo. St."
           },
           {
             "game_id": "6646430",
             "date": "Dec. 10",
             "home_away": "AT",
-            "opponent": "St. Thomas",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "St. Thomas"
           },
           {
             "game_id": "6646431",
             "date": "Dec. 19",
             "home_away": "AT",
-            "opponent": "Northern Ariz.",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "Northern Ariz."
           },
           {
             "game_id": "6651365",
             "date": "Dec. 30",
             "home_away": "AT",
-            "opponent": "San Jose St.",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "San Jose St."
           },
           {
             "game_id": "6650196",
             "date": "Jan. 2",
             "home_away": "AT",
-            "opponent": "Air Force",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "Air Force"
           },
           {
             "game_id": "6651719",
             "date": "Jan. 6",
             "home_away": "VS",
-            "opponent": "New Mexico",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "New Mexico"
           },
           {
             "game_id": "6651721",
             "date": "Jan. 9",
             "home_away": "AT",
-            "opponent": "UC Davis",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "UC Davis"
           },
           {
             "game_id": "6649008",
             "date": "Jan. 13",
             "home_away": "VS",
-            "opponent": "UTEP",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "UTEP"
           },
           {
             "game_id": "6648402",
             "date": "Jan. 16",
             "home_away": "VS",
-            "opponent": "Wyoming",
-            "my_score": null,
-            "opp_score": null,
-            "outcome": null,
-            "score": null
+            "opponent": "Wyoming"
           }
         ]
       }
