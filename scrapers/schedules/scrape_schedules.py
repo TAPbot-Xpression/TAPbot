@@ -1,44 +1,28 @@
 #!/usr/bin/env python3
 """
-St. Thomas (MN) Multi-Sport Unified Schedule Scraper:
+St. Thomas (MN) Multi-Sport Unified Schedule & Score Scraper:
 Football, Volleyball, Baseball, Softball, Men's Basketball, Women's Basketball,
 Men's Hockey, Women's Hockey, Men's Soccer, Women's Soccer.
 
-Outputs all sport schedules to a single JSON file: 'docs/schedulers/all_schedules.json',
-and writes sport-wide run status to 'docs/schedulers/last_scan.json'.
+Outputs:
+  1. Upcoming Schedules: 'docs/schedulers/all_schedules.json'
+  2. Past Game Scores:    'docs/schedulers/all_scores.json'
+  3. Telemetry / Status:  'docs/schedulers/last_scan.json'
 
-Features:
-  1. Pulls schedules via the NCAA API (schedule-alt route) keeping up to 9 games
-     from TODAY forward (Central Time / UTC -06:00, including today's game).
-  2. Finds the opponent for St. Thomas's current/next upcoming game (including today)
-     and pulls THAT team's next games too (opponent_schedule).
-  3. Automatic fallback:
+Features & Logic:
+  1. Upcoming Schedules ('all_schedules.json'):
+     - Pulls next 9 upcoming games from TODAY forward (Central Time / UTC -06:00, >= today).
+     - Identifies next opponent (including today's opponent) and pulls their upcoming schedule.
+  2. Past Scores ('all_scores.json'):
+     - Pulls all completed past games (< today) with final scores, outcome (W/L/T),
+       score line, and opponent details for St. Thomas.
+     - Also resolves that same next opponent and extracts their previously played games/scores.
+  3. Automatic Scoreboard Scanning Fallbacks:
      - Football: weekly scoreboard scanning (weeks 01-16).
-     - Other sports: daily scoreboard scanning forward from today.
+     - Other sports: daily scoreboard scanning across season windows.
   4. Formats ranked opponents with XPression superscript tags: '{SUP}14{}Opponent Name'.
   5. Config overrides: specify opponent override per sport in config_all.txt (or fallback config.txt).
-
-Optimizations & Safeguards Applied:
-  1. Timezone Guard: Calculates 'today' strictly against Central Time (UTC -06:00),
-     preventing evening UTC day-rollover bugs on GitHub Actions runners.
-  2. Rate Limiting: Dynamic time sleep to respect the 3 req/sec API limit without wasting idle time.
-  3. Preserves Last-Good Data: If a sport's API fetch fails or errors out, the previous schedule
-     data for that sport is kept instead of being overwritten with empty arrays.
-  4. Dual Timestamps:
-     - last_scan: advances on every run to confirm scraper execution.
-     - last_updated: only updates when games, dates, or opponent schedules change.
-     - updated_at / generated_at: maintained for backwards compatibility.
-  5. Run Status: Writes docs/schedulers/last_scan.json with sport, last_scan, last_updated, and teams_updated.
-  6. Out-of-Season Guard: Avoids scanning hundreds of empty daily scoreboards when a sport is well
-     outside its active season window.
-  7. Optimized Game Resolution: Efficient lookup avoiding repeated full-array re-sorting per scanned day.
-
-Usage:
-    python scrape_schedules.py                 # next 9 games per sport (including today)
-    python scrape_schedules.py --games 5       # custom game count per sport
-    python scrape_schedules.py --season 2026   # academic year start (2026 for 2026-27)
-    python scrape_schedules.py --dump          # save raw responses
-    python scrape_schedules.py --scan          # skip schedule-alt, use scoreboard scan
+  6. Dual-timestamp tracking with anti-churn comparison and empty-data safeguards.
 """
 
 from __future__ import annotations
@@ -59,7 +43,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 logger = logging.getLogger("schedule_scraper")
 
 # ---------- CONFIG ----------
-BASE_URL = "https://ncaa-api.henrygd.me"   # swap for your self-hosted URL if you have one
+BASE_URL = "https://ncaa-api.henrygd.me"   # swap for self-hosted URL if applicable
 TEAM_SEO = "st-thomas-mn"
 TEAM_NAME = "St. Thomas (MN)"
 MAX_GAMES = 9                              # upcoming games to keep PER TEAM, PER SPORT (including today)
@@ -88,11 +72,11 @@ def find_repo_root(start: Path) -> Path:
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = find_repo_root(SCRIPT_DIR)
 OUTPUT_DIR = REPO_ROOT / "docs" / "schedulers"
-OUTPUT_FILE = OUTPUT_DIR / "all_schedules.json"
-LEGACY_OUTPUT_FILE = SCRIPT_DIR / "all_schedules.json"
+OUTPUT_SCHEDULES_FILE = OUTPUT_DIR / "all_schedules.json"
+OUTPUT_SCORES_FILE = OUTPUT_DIR / "all_scores.json"
 RUN_STATUS_FILE = "last_scan.json"
 CONFIG_FILE = SCRIPT_DIR / "config_all.txt"               # primary override file
-CONFIG_FALLBACK = SCRIPT_DIR / "config.txt"               # fallback if config_all.txt isn't present
+CONFIG_FALLBACK = SCRIPT_DIR / "config.txt"              # fallback if config_all.txt isn't present
 
 # Complete Sport Matrix (All Campuses + Women's Hockey)
 SPORTS = [
@@ -166,7 +150,7 @@ MONTHS = {
 }
 
 _ABBREV = {"col": "college", "mich": "michigan", "minn": "minnesota"}
-_LOOKUP = {}
+_LOOKUP: Dict[str, str] = {}
 
 
 def _init_lookup() -> None:
@@ -280,11 +264,14 @@ def walk(node: Any):
 def team_info(t: Dict[str, Any]) -> Dict[str, Any]:
     names = t.get("names") or {}
     rank = t.get("teamRank") or t.get("gameRank") or t.get("rank") or names.get("rank")
+    score_raw = t.get("score") or t.get("currentScore") or t.get("finalScore")
     return {
         "name": t.get("nameShort") or names.get("short") or t.get("nameFull") or names.get("full"),
         "seo": t.get("seoname") or names.get("seo"),
         "home": t.get("isHome"),
         "rank": rank,
+        "score": to_int(score_raw) if score_raw is not None else None,
+        "winner": t.get("winner") or t.get("isWinner"),
     }
 
 
@@ -309,12 +296,14 @@ def normalize(o: Dict[str, Any]) -> Optional[Dict[str, Any]]:
 
     raw_date = o.get("startDate") or o.get("contestDate")
     epoch = to_int(o.get("startTimeEpoch"))
+    status = str(o.get("gameState") or o.get("status") or o.get("gameStatus") or "").upper()
     return {
         "id": str(gid),
         "teams": teams,
         "epoch": epoch,
         "date": raw_date,
         "gdate": parse_game_date(raw_date, epoch),
+        "status": status,
     }
 
 
@@ -328,7 +317,7 @@ def extract_games(data: Any) -> List[Dict[str, Any]]:
 
 
 def build_entry(rec: Dict[str, Any], me: Dict[str, Any]) -> Dict[str, Any]:
-    other = next((t for t in rec["teams"] if t is not me), {"name": None, "rank": None})
+    other = next((t for t in rec["teams"] if t is not me), {"name": None, "rank": None, "score": None, "winner": None})
 
     if me.get("home") is True:
         home_away = "VS"
@@ -337,22 +326,49 @@ def build_entry(rec: Dict[str, Any], me: Dict[str, Any]) -> Dict[str, Any]:
     else:
         home_away = None
 
+    my_score = me.get("score")
+    opp_score = other.get("score")
+
+    # Determine outcome
+    outcome = None
+    if my_score is not None and opp_score is not None:
+        if my_score > opp_score or me.get("winner") is True:
+            outcome = "W"
+        elif my_score < opp_score or other.get("winner") is True:
+            outcome = "L"
+        else:
+            outcome = "T"
+
+    score_display = f"{my_score}-{opp_score}" if my_score is not None and opp_score is not None else None
+
     game_date = rec["gdate"]
     return {
         "game_id": rec["id"],
         "date": format_date(game_date) if game_date else str(rec["date"]),
         "home_away": home_away,
         "opponent": format_xpression_name(other.get("name"), other.get("rank")),
+        "my_score": my_score,
+        "opp_score": opp_score,
+        "outcome": outcome,
+        "score": score_display,
         "_date": game_date,
         "_epoch": rec["epoch"] or 0,
     }
 
 
 def next_games(games: List[Dict[str, Any]], today: date, limit: int) -> List[Dict[str, Any]]:
-    # Includes games happening today (>= today)
+    """Keeps upcoming games happening today and in the future (>= today)."""
     keep = [g for g in games if g.get("_date") is None or g["_date"] >= today]
     keep.sort(key=lambda g: (g.get("_date") or date.max, g.get("_epoch") or 0))
     return keep[:limit]
+
+
+def past_games(games: List[Dict[str, Any]], today: date) -> List[Dict[str, Any]]:
+    """Keeps completed/past games happening strictly before today (< today or has final scores)."""
+    keep = [g for g in games if g.get("_date") is not None and g["_date"] < today]
+    # Chronological sort (oldest to newest)
+    keep.sort(key=lambda g: (g.get("_date") or date.min, g.get("_epoch") or 0))
+    return keep
 
 
 def games_for(records: List[Dict[str, Any]], match: Callable[[Dict[str, Any]], bool], today: date, limit: int) -> List[Dict[str, Any]]:
@@ -362,6 +378,15 @@ def games_for(records: List[Dict[str, Any]], match: Callable[[Dict[str, Any]], b
         if me is not None:
             entries.append(build_entry(rec, me))
     return next_games(entries, today, limit)
+
+
+def scores_for(records: List[Dict[str, Any]], match: Callable[[Dict[str, Any]], bool], today: date) -> List[Dict[str, Any]]:
+    entries = []
+    for rec in records:
+        me = next((t for t in rec["teams"] if match(t)), None)
+        if me is not None:
+            entries.append(build_entry(rec, me))
+    return past_games(entries, today)
 
 
 # ---------- Opponent Lookup ----------
@@ -429,7 +454,7 @@ def scan_window(sport: Dict[str, Any], season: int) -> Tuple[date, date]:
 
 def scan_dates(sport: Dict[str, Any], season: int, today: date, limit: int, records: Dict[str, Any], override: Optional[str]) -> None:
     start, end = scan_window(sport, season)
-    # Start scanning from today forward
+    # Start scanning from today forward for upcoming matches
     day = max(today, start)
 
     if day > end:
@@ -509,28 +534,51 @@ def collect_sport(
             scan_dates(sport, season, today, limit, records, override)
 
     recs = list(records.values())
-    st_games = games_for(recs, is_st_thomas, today, limit)
 
+    # 1. Upcoming Games (for all_schedules.json)
+    st_upcoming = games_for(recs, is_st_thomas, today, limit)
+
+    # 2. Past Scores (for all_scores.json)
+    st_past = scores_for(recs, is_st_thomas, today)
+
+    # 3. Next Opponent Resolution (upcoming opponent for both next games and past scores)
     source = "config" if override else "auto"
     opp = pick_opponent(recs, today, override, warn=True)
+
     if opp is None:
         note = (f"'{override}' was not found in the API data." if override
                 else "No upcoming St. Thomas game, so there is no opponent to look up.")
-        opp_block = {"team": override or "", "source": source, "game_count": 0, "games": [], "note": note}
+        opp_upcoming_block = {"team": override or "", "source": source, "game_count": 0, "games": [], "note": note}
+        opp_past_block = {"team": override or "", "source": source, "game_count": 0, "games": [], "note": note}
     else:
-        opp_games = games_for(recs, matcher_for_team(opp), today, limit)
-        opp_block = {
-            "team": format_xpression_name(opp.get("name"), opp.get("rank")),
+        opp_matcher = matcher_for_team(opp)
+        opp_upcoming_games = games_for(recs, opp_matcher, today, limit)
+        opp_past_games = scores_for(recs, opp_matcher, today)
+
+        formatted_opp_name = format_xpression_name(opp.get("name"), opp.get("rank"))
+        opp_upcoming_block = {
+            "team": formatted_opp_name,
             "source": source,
-            "game_count": len(opp_games),
-            "games": opp_games,
+            "game_count": len(opp_upcoming_games),
+            "games": opp_upcoming_games,
+        }
+        opp_past_block = {
+            "team": formatted_opp_name,
+            "source": source,
+            "game_count": len(opp_past_games),
+            "games": opp_past_games,
         }
 
-    opp_name = opp_block.get("team") or "None"
-    opp_count = opp_block.get("game_count", 0)
-    logger.info(f"[{sport['name']}] {len(st_games)} game(s) kept, opponent: {opp_name} ({opp_count} game(s))")
+    opp_name = opp_upcoming_block.get("team") or "None"
+    logger.info(f"[{sport['name']}] Upcoming: {len(st_upcoming)} game(s), Past Scores: {len(st_past)} game(s) | Opponent: {opp_name} (Past: {opp_past_block['game_count']} game(s), Next: {opp_upcoming_block['game_count']} game(s))")
 
-    return {"games": st_games, "opponent": opp_block, "success": bool(st_games or recs)}
+    return {
+        "upcoming_games": st_upcoming,
+        "past_scores": st_past,
+        "opponent_upcoming": opp_upcoming_block,
+        "opponent_past": opp_past_block,
+        "success": bool(st_upcoming or st_past or recs)
+    }
 
 
 # ---------- Config & Output ----------
@@ -562,15 +610,14 @@ def strip(games: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return games
 
 
-def read_existing_schedules() -> Dict[str, Any]:
-    for path in (OUTPUT_FILE, LEGACY_OUTPUT_FILE):
-        if path.exists():
-            try:
-                data = json.loads(path.read_text(encoding="utf-8"))
-                if isinstance(data, dict):
-                    return data
-            except Exception:
-                pass
+def read_existing_file(path: Path) -> Dict[str, Any]:
+    if path.exists():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data
+        except Exception:
+            pass
     return {}
 
 
@@ -592,79 +639,141 @@ def write_run_status(sport: str, last_scan_ts: str, last_updated_ts: str, sports
     logger.info(f"Run status written to {RUN_STATUS_FILE}: {len(sports_updated)} sport(s) updated this run")
 
 
-def write_output(results: Dict[str, Any]) -> None:
-    existing_payload = read_existing_schedules()
-    existing_sports = existing_payload.get("sports", {})
+def write_outputs(results: Dict[str, Any]) -> None:
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    now = datetime.now(timezone.utc).isoformat()
 
-    sports_out = {}
-    sports_updated = []
+    # 1. ── Write all_schedules.json ──
+    existing_schedules = read_existing_file(OUTPUT_SCHEDULES_FILE)
+    existing_sched_sports = existing_schedules.get("sports", {})
+
+    sched_sports_out = {}
+    sched_sports_updated = []
 
     for sport in SPORTS:
         s_key = sport["key"]
         res = results.get(s_key)
-        old_sport_data = existing_sports.get(s_key)
+        old_data = existing_sched_sports.get(s_key)
 
-        # Safeguard: If new scrape yielded no games or failed, preserve last known good data
-        if (not res or (len(res.get("games", [])) == 0 and not res.get("success", True))) and old_sport_data:
-            logger.warning(f"[{sport['name']}] Failed to fetch fresh schedule — preserving previous good data")
-            sports_out[s_key] = old_sport_data
+        # Safeguard: preserve last known good data if scrape failed completely
+        if (not res or (len(res.get("upcoming_games", [])) == 0 and not res.get("success", True))) and old_data:
+            logger.warning(f"[{sport['name']}] Failed to fetch fresh upcoming schedule — preserving previous good data")
+            sched_sports_out[s_key] = old_data
             continue
 
         if not res:
-            res = {"games": [], "opponent": {"team": "", "source": "auto", "game_count": 0, "games": []}}
+            res = {"upcoming_games": [], "opponent_upcoming": {"team": "", "source": "auto", "game_count": 0, "games": []}}
 
-        opp = res["opponent"]
-        opp["games"] = strip(opp.get("games", []))
-        new_sport_data = {
+        opp_sched = res.get("opponent_upcoming") or {}
+        opp_sched["games"] = strip(opp_sched.get("games", []))
+        new_sched_data = {
             "name": sport["name"],
-            "game_count": len(res.get("games", [])),
-            "games": strip(res.get("games", [])),
-            "opponent_schedule": opp,
+            "game_count": len(res.get("upcoming_games", [])),
+            "games": strip(res.get("upcoming_games", [])),
+            "opponent_schedule": opp_sched,
         }
-        sports_out[s_key] = new_sport_data
+        sched_sports_out[s_key] = new_sched_data
 
-        if old_sport_data is None or _strip_volatile(old_sport_data) != _strip_volatile(new_sport_data):
-            sports_updated.append(s_key)
+        if old_data is None or _strip_volatile(old_data) != _strip_volatile(new_sched_data):
+            sched_sports_updated.append(s_key)
 
-    now = datetime.now(timezone.utc).isoformat()
-    payload = {
+    schedules_payload = {
         "last_scan": now,
         "last_updated": now,
         "updated_at": now,
         "generated_at": now,
         "team": TEAM_NAME,
-        "sports": sports_out,
+        "sports": sched_sports_out,
     }
 
-    # Dual-timestamp comparison: check if schedule data changed
-    if existing_payload and _strip_volatile(existing_payload) == _strip_volatile(payload):
-        # Unchanged: preserve previous last_updated, advance last_scan
+    if existing_schedules and _strip_volatile(existing_schedules) == _strip_volatile(schedules_payload):
         prev_updated = (
-            existing_payload.get("last_updated")
-            or existing_payload.get("updated_at")
-            or existing_payload.get("generated_at")
+            existing_schedules.get("last_updated")
+            or existing_schedules.get("updated_at")
+            or existing_schedules.get("generated_at")
             or now
         )
-        payload["last_updated"] = prev_updated
-        payload["updated_at"] = prev_updated
-        payload["generated_at"] = prev_updated
-        final_updated = prev_updated
+        schedules_payload["last_updated"] = prev_updated
+        schedules_payload["updated_at"] = prev_updated
+        schedules_payload["generated_at"] = prev_updated
+        final_sched_updated = prev_updated
         logger.info(f"Schedules unchanged — updated last_scan ({now[:16]})")
     else:
-        final_updated = now
-        logger.info(f"Fresh schedules found! Updated last_updated ({now[:16]}) across {len(sports_updated)} sport(s)")
+        final_sched_updated = now
+        logger.info(f"Fresh schedules found! Updated last_updated ({now[:16]}) across {len(sched_sports_updated)} sport(s)")
 
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    tmp = OUTPUT_FILE.with_suffix(".tmp")
-    tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    os.replace(tmp, OUTPUT_FILE)
+    tmp_sched = OUTPUT_SCHEDULES_FILE.with_suffix(".tmp")
+    tmp_sched.write_text(json.dumps(schedules_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(tmp_sched, OUTPUT_SCHEDULES_FILE)
 
-    # Write status tracker (docs/schedulers/last_scan.json)
-    write_run_status("schedules", now, final_updated, sports_updated)
+    # 2. ── Write all_scores.json ──
+    existing_scores = read_existing_file(OUTPUT_SCORES_FILE)
+    existing_score_sports = existing_scores.get("sports", {})
+
+    score_sports_out = {}
+    score_sports_updated = []
+
+    for sport in SPORTS:
+        s_key = sport["key"]
+        res = results.get(s_key)
+        old_data = existing_score_sports.get(s_key)
+
+        # Safeguard: preserve last known good data if scrape failed completely
+        if (not res or (len(res.get("past_scores", [])) == 0 and not res.get("success", True))) and old_data:
+            logger.warning(f"[{sport['name']}] Failed to fetch fresh past scores — preserving previous good data")
+            score_sports_out[s_key] = old_data
+            continue
+
+        if not res:
+            res = {"past_scores": [], "opponent_past": {"team": "", "source": "auto", "game_count": 0, "games": []}}
+
+        opp_scores = res.get("opponent_past") or {}
+        opp_scores["games"] = strip(opp_scores.get("games", []))
+        new_score_data = {
+            "name": sport["name"],
+            "game_count": len(res.get("past_scores", [])),
+            "games": strip(res.get("past_scores", [])),
+            "opponent_scores": opp_scores,
+        }
+        score_sports_out[s_key] = new_score_data
+
+        if old_data is None or _strip_volatile(old_data) != _strip_volatile(new_score_data):
+            score_sports_updated.append(s_key)
+
+    scores_payload = {
+        "last_scan": now,
+        "last_updated": now,
+        "updated_at": now,
+        "generated_at": now,
+        "team": TEAM_NAME,
+        "sports": score_sports_out,
+    }
+
+    if existing_scores and _strip_volatile(existing_scores) == _strip_volatile(scores_payload):
+        prev_updated = (
+            existing_scores.get("last_updated")
+            or existing_scores.get("updated_at")
+            or existing_scores.get("generated_at")
+            or now
+        )
+        scores_payload["last_updated"] = prev_updated
+        scores_payload["updated_at"] = prev_updated
+        scores_payload["generated_at"] = prev_updated
+        logger.info(f"Scores unchanged — updated last_scan ({now[:16]})")
+    else:
+        logger.info(f"Fresh scores found! Updated all_scores.json ({now[:16]}) across {len(score_sports_updated)} sport(s)")
+
+    tmp_score = OUTPUT_SCORES_FILE.with_suffix(".tmp")
+    tmp_score.write_text(json.dumps(scores_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(tmp_score, OUTPUT_SCORES_FILE)
+
+    # 3. ── Write last_scan.json ──
+    combined_updated = sorted(set(sched_sports_updated + score_sports_updated))
+    write_run_status("schedules_and_scores", now, final_sched_updated, combined_updated)
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="St. Thomas (MN) Unified multi-sport schedule scraper")
+    ap = argparse.ArgumentParser(description="St. Thomas (MN) Unified multi-sport schedule and scores scraper")
     ap.add_argument("--season", type=int, default=default_season(),
                     help="academic year start, e.g. 2026 for 2026-27 (default: auto)")
     ap.add_argument("--games", type=int, default=MAX_GAMES,
@@ -674,7 +783,7 @@ def main() -> None:
     args = ap.parse_args()
 
     today = central_today()
-    logger.info(f"=== Starting Scraping for {len(SPORTS)} Sport Schedule(s) (Central Date: {today}) -> {OUTPUT_DIR} ===")
+    logger.info(f"=== Starting Scraping for {len(SPORTS)} Sport Schedule(s) & Scores (Central Date: {today}) -> {OUTPUT_DIR} ===")
     start_time = time.time()
 
     config = load_config()
@@ -685,10 +794,10 @@ def main() -> None:
                 sport, args.season, today, args.games, args.scan, args.dump, config.get(sport["key"])
             )
         except Exception as e:
-            logger.error(f"[{sport['name']}] Failed to collect schedule: {e}")
+            logger.error(f"[{sport['name']}] Failed to collect schedule and scores: {e}")
             results[sport["key"]] = None
 
-    write_output(results)
+    write_outputs(results)
     logger.info(f"Finished in {time.time() - start_time:.1f}s")
 
 
