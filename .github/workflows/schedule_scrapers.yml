@@ -4,7 +4,7 @@
 # copies the JSON into docs/schedulers/, commits it to main,
 # then calls the shared deploy.yml so GitHub Pages publishes the new file.
 #
-# Scraper lives in: others/schedulers/schedule_scrape_all.py
+# Scraper lives in: scrapers/schedules/scrape_schedule.py
 # Published JSON:   docs/schedulers/all_schedules.json
 
 name: Scrape Schedules
@@ -15,7 +15,7 @@ on:
     branches: [main]
     paths:
       # only schedule scraper changes trigger this workflow
-      - "others/schedulers/**"
+      - "scrapers/schedules/**"
       - ".github/workflows/schedule_scrapers.yml"
 
 permissions:
@@ -64,15 +64,15 @@ jobs:
       # It reads config_all.txt (or falls back to config.txt) from its own folder.
       - name: Run unified schedule scraper
         if: steps.tz.outputs.go == 'true'
-        run: python others/schedulers/schedule_scrape_all.py
+        run: python scrapers/schedules/scrape_schedules.py
 
       - name: Copy JSON into docs/schedulers
         if: always() && steps.tz.outputs.go == 'true'
         run: |
           mkdir -p docs/schedulers
           f="all_schedules.json"
-          if [ -f "others/schedulers/$f" ]; then
-            cp "others/schedulers/$f" "docs/schedulers/$f"
+          if [ -f "scrapers/schedules/$f" ]; then
+            cp "scrapers/schedules/$f" "docs/schedulers/$f"
             echo "Copied $f"
           else
             echo "$f was not created. Keeping the previous version, if any."
