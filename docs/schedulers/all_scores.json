@@ -1,8 +1,8 @@
 {
-  "last_scan": "2026-12-06T20:51:02.374074+00:00",
-  "last_updated": "2026-12-06T19:22:26.203951+00:00",
-  "updated_at": "2026-12-06T19:22:26.203951+00:00",
-  "generated_at": "2026-12-06T19:22:26.203951+00:00",
+  "last_scan": "2026-12-07T17:51:24.001634+00:00",
+  "last_updated": "2026-12-07T17:51:24.001634+00:00",
+  "updated_at": "2026-12-07T17:51:24.001634+00:00",
+  "generated_at": "2026-12-07T17:51:24.001634+00:00",
   "team": "St. Thomas (MN)",
   "sports": {
     "football": {
@@ -1053,7 +1053,7 @@
         }
       ],
       "opponent_scores": {
-        "team": "Colorado College",
+        "team": "{SUP}18{}Colorado College",
         "source": "auto",
         "game_count": 18,
         "games": [
@@ -1829,7 +1829,7 @@
       "opponent_scores": {
         "team": "UNC Asheville",
         "source": "auto",
-        "game_count": 10,
+        "game_count": 11,
         "games": [
           {
             "game_id": "6655038",
@@ -1940,6 +1940,17 @@
             "opp_score": 60,
             "outcome": "W",
             "score": "75-60"
+          },
+          {
+            "game_id": "6655042",
+            "date": "Dec. 6",
+            "date_iso": "2026-12-06",
+            "home_away": "VS",
+            "opponent": "Alice Lloyd",
+            "my_score": 109,
+            "opp_score": 59,
+            "outcome": "W",
+            "score": "109-59"
           }
         ]
       }

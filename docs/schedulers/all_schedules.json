@@ -1,8 +1,8 @@
 {
-  "last_scan": "2026-12-06T20:51:02.374074+00:00",
-  "last_updated": "2026-12-06T19:43:08.907287+00:00",
-  "updated_at": "2026-12-06T19:43:08.907287+00:00",
-  "generated_at": "2026-12-06T19:43:08.907287+00:00",
+  "last_scan": "2026-12-07T17:51:24.001634+00:00",
+  "last_updated": "2026-12-07T17:51:24.001634+00:00",
+  "updated_at": "2026-12-07T17:51:24.001634+00:00",
+  "generated_at": "2026-12-07T17:51:24.001634+00:00",
   "team": "St. Thomas (MN)",
   "sports": {
     "football": {
@@ -61,25 +61,25 @@
           "game_id": "6643425",
           "date": "Dec. 11",
           "home_away": "AT",
-          "opponent": "Colorado College"
+          "opponent": "{SUP}18{}Colorado College"
         },
         {
           "game_id": "6643426",
           "date": "Dec. 12",
           "home_away": "AT",
-          "opponent": "Colorado College"
+          "opponent": "{SUP}18{}Colorado College"
         },
         {
           "game_id": "6643185",
           "date": "Jan. 1",
           "home_away": "AT",
-          "opponent": "{SUP}3{}Providence"
+          "opponent": "{SUP}2{}Providence"
         },
         {
           "game_id": "6643186",
           "date": "Jan. 2",
           "home_away": "AT",
-          "opponent": "{SUP}3{}Providence"
+          "opponent": "{SUP}2{}Providence"
         },
         {
           "game_id": "6643427",
@@ -139,13 +139,13 @@
           "game_id": "6642830",
           "date": "Feb. 12",
           "home_away": "AT",
-          "opponent": "{SUP}5{}Minnesota Duluth"
+          "opponent": "{SUP}4{}Minnesota Duluth"
         },
         {
           "game_id": "6642831",
           "date": "Feb. 13",
           "home_away": "AT",
-          "opponent": "{SUP}5{}Minnesota Duluth"
+          "opponent": "{SUP}4{}Minnesota Duluth"
         },
         {
           "game_id": "6643429",
@@ -173,7 +173,7 @@
         }
       ],
       "opponent_schedule": {
-        "team": "Colorado College",
+        "team": "{SUP}18{}Colorado College",
         "source": "auto",
         "game_count": 18,
         "games": [
@@ -205,13 +205,13 @@
             "game_id": "6642824",
             "date": "Jan. 8",
             "home_away": "AT",
-            "opponent": "{SUP}5{}Minnesota Duluth"
+            "opponent": "{SUP}4{}Minnesota Duluth"
           },
           {
             "game_id": "6642825",
             "date": "Jan. 9",
             "home_away": "AT",
-            "opponent": "{SUP}5{}Minnesota Duluth"
+            "opponent": "{SUP}4{}Minnesota Duluth"
           },
           {
             "game_id": "6643339",
@@ -265,13 +265,13 @@
             "game_id": "6642739",
             "date": "Feb. 19",
             "home_away": "AT",
-            "opponent": "{SUP}18{}Omaha"
+            "opponent": "{SUP}14{}Omaha"
           },
           {
             "game_id": "6642740",
             "date": "Feb. 20",
             "home_away": "AT",
-            "opponent": "{SUP}18{}Omaha"
+            "opponent": "{SUP}14{}Omaha"
           },
           {
             "game_id": "6643345",
@@ -320,13 +320,13 @@
           "game_id": "6641440",
           "date": "Jan. 15",
           "home_away": "AT",
-          "opponent": "{SUP}15{}St. Cloud State"
+          "opponent": "St. Cloud State"
         },
         {
           "game_id": "6641441",
           "date": "Jan. 16",
           "home_away": "AT",
-          "opponent": "{SUP}15{}St. Cloud State"
+          "opponent": "St. Cloud State"
         },
         {
           "game_id": "6641442",
@@ -344,13 +344,13 @@
           "game_id": "6641444",
           "date": "Jan. 29",
           "home_away": "AT",
-          "opponent": "{SUP}3{}Minnesota"
+          "opponent": "{SUP}4{}Minnesota"
         },
         {
           "game_id": "6641445",
           "date": "Jan. 30",
           "home_away": "AT",
-          "opponent": "{SUP}3{}Minnesota"
+          "opponent": "{SUP}4{}Minnesota"
         },
         {
           "game_id": "6641196",
@@ -380,13 +380,13 @@
           "game_id": "6641232",
           "date": "Feb. 19",
           "home_away": "VS",
-          "opponent": "{SUP}11{}Minnesota Duluth"
+          "opponent": "{SUP}10{}Minnesota Duluth"
         },
         {
           "game_id": "6641233",
           "date": "Feb. 20",
           "home_away": "VS",
-          "opponent": "{SUP}11{}Minnesota Duluth"
+          "opponent": "{SUP}10{}Minnesota Duluth"
         }
       ],
       "opponent_schedule": {
@@ -410,7 +410,7 @@
             "game_id": "6641341",
             "date": "Jan. 8",
             "home_away": "AT",
-            "opponent": "{SUP}6{}Northeastern"
+            "opponent": "{SUP}5{}Northeastern"
           },
           {
             "game_id": "6641342",
@@ -609,14 +609,8 @@
       "opponent_schedule": {
         "team": "UNC Asheville",
         "source": "auto",
-        "game_count": 22,
+        "game_count": 21,
         "games": [
-          {
-            "game_id": "6655042",
-            "date": "Dec. 6",
-            "home_away": "VS",
-            "opponent": "Alice Lloyd"
-          },
           {
             "game_id": "6653920",
             "date": "Dec. 10",
