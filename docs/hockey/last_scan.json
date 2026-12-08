@@ -1,6 +1,8 @@
 {
   "sport": "hockey",
-  "last_scan": "2026-12-07T22:46:46.444896+00:00",
-  "last_updated": "2026-12-06T17:35:40.450666+00:00",
-  "teams_updated": []
+  "last_scan": "2026-12-08T20:50:30.060483+00:00",
+  "last_updated": "2026-12-08T20:49:25.696930+00:00",
+  "teams_updated": [
+    "arizona_state_mhockey"
+  ]
 }

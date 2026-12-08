@@ -1,8 +1,8 @@
 {
-  "last_scan": "2026-12-07T22:56:24.689322+00:00",
-  "last_updated": "2026-12-07T17:51:24.001634+00:00",
-  "updated_at": "2026-12-07T17:51:24.001634+00:00",
-  "generated_at": "2026-12-07T17:51:24.001634+00:00",
+  "last_scan": "2026-12-08T20:59:33.588725+00:00",
+  "last_updated": "2026-12-08T20:59:33.588725+00:00",
+  "updated_at": "2026-12-08T20:59:33.588725+00:00",
+  "generated_at": "2026-12-08T20:59:33.588725+00:00",
   "team": "St. Thomas (MN)",
   "sports": {
     "football": {
@@ -868,14 +868,8 @@
       "opponent_schedule": {
         "team": "Grand Canyon",
         "source": "auto",
-        "game_count": 21,
+        "game_count": 20,
         "games": [
-          {
-            "game_id": "6646429",
-            "date": "Dec. 7",
-            "home_away": "VS",
-            "opponent": "Southeast Mo. St."
-          },
           {
             "game_id": "6646430",
             "date": "Dec. 10",
