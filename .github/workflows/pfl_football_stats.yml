@@ -1,0 +1,63 @@
+# .github/workflows/pfl_football_stats.yml
+name: PFL Football Team Stats
+
+on:
+  schedule:
+    # Every 3 hours (UTC), August through December (football season). Adjust as needed.
+    - cron: "15 */3 * 8-12 *"
+  workflow_dispatch:
+    inputs:
+      teams:
+        description: "Optional: only these teams (space-separated names/slugs, e.g. 'dayton drake'). Blank = all."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+# Never let two runs write/push at the same time.
+concurrency:
+  group: pfl-football-stats
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install beautifulsoup4 playwright
+          playwright install --with-deps chromium
+
+      - name: Run football team stats scraper
+        env:
+          TEAMS: ${{ github.event.inputs.teams }}
+        run: |
+          if [ -n "$TEAMS" ]; then
+            python scrapers/football/scrape_pfl_football.py --only $TEAMS
+          else
+            python scrapers/football/scrape_pfl_football.py
+          fi
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/football
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "chore: update PFL football team stats [skip ci]"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
