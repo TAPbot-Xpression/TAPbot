@@ -1,0 +1,36 @@
+{
+  "team": "San Diego",
+  "slug": "san_diego",
+  "acronym": "SAND",
+  "sport": "football",
+  "conference": "PFL",
+  "style": "old",
+  "source_stats_url": "https://usdtoreros.com/sports/football/stats/2026",
+  "last_scan": "2026-12-11T20:45:00.733516+00:00",
+  "last_updated": "2026-12-11T20:45:00.733516+00:00",
+  "generated_at": "2026-12-11T20:45:00.733516+00:00",
+  "team_stats_status": "partial",
+  "team_stats_missing": [
+    "third_down_pct",
+    "fourth_down_pct"
+  ],
+  "team_stats": {
+    "ppg": "33.82",
+    "opp_ppg": "34.18",
+    "rush_avg_att": "4.5",
+    "rush_avg_game": "183.5",
+    "rush_td": "27",
+    "pass_avg_att": "7.56",
+    "pass_avg_game": "265.45",
+    "pass_td": "18",
+    "pen_avg_game_yds": "67.73",
+    "pen_total_yds": "75-745",
+    "top_avg_game": "33:49",
+    "third_down_pct": "-",
+    "fourth_down_pct": "-",
+    "fumbles_lost": "5-3",
+    "sacks_yds_lost": "17-100",
+    "rz_att_scores": "33-41",
+    "rz_td": "27-41"
+  }
+}

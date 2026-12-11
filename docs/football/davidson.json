@@ -1,0 +1,33 @@
+{
+  "team": "Davidson",
+  "slug": "davidson",
+  "acronym": "DC",
+  "sport": "football",
+  "conference": "PFL",
+  "style": "new",
+  "source_stats_url": "https://davidsonwildcats.com/sports/football/stats/2026",
+  "last_scan": "2026-12-11T20:44:58.244349+00:00",
+  "last_updated": "2026-12-11T20:44:58.244349+00:00",
+  "generated_at": "2026-12-11T20:44:58.244349+00:00",
+  "team_stats_status": "ok",
+  "team_stats_missing": [],
+  "team_stats": {
+    "ppg": "20.08",
+    "opp_ppg": "34.83",
+    "rush_avg_att": "3.3",
+    "rush_avg_game": "104.3",
+    "rush_td": "15",
+    "pass_avg_att": "6.070",
+    "pass_avg_game": "225.583",
+    "pass_td": "16",
+    "pen_avg_game_yds": "47.583",
+    "pen_total_yds": "69-571",
+    "top_avg_game": "31:25",
+    "third_down_pct": "30.8%",
+    "fourth_down_pct": "43.8%",
+    "fumbles_lost": "12-5",
+    "sacks_yds_lost": "20-160",
+    "rz_att_scores": "29-41",
+    "rz_td": "23-41"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "team": "Morehead State",
+  "slug": "morehead_state",
+  "acronym": "MOSU",
+  "sport": "football",
+  "conference": "PFL",
+  "style": "old",
+  "source_stats_url": "https://msueagles.com/sports/football/stats/2026",
+  "last_scan": "2026-12-11T20:44:58.826233+00:00",
+  "last_updated": "2026-12-11T20:44:58.826233+00:00",
+  "generated_at": "2026-12-11T20:44:58.826233+00:00",
+  "team_stats_status": "partial",
+  "team_stats_missing": [
+    "third_down_pct",
+    "fourth_down_pct"
+  ],
+  "team_stats": {
+    "ppg": "25.58",
+    "opp_ppg": "37.83",
+    "rush_avg_att": "3.0",
+    "rush_avg_game": "100.3",
+    "rush_td": "11",
+    "pass_avg_att": "8.06",
+    "pass_avg_game": "263.17",
+    "pass_td": "28",
+    "pen_avg_game_yds": "42.75",
+    "pen_total_yds": "57-513",
+    "top_avg_game": "29:12",
+    "third_down_pct": "-",
+    "fourth_down_pct": "-",
+    "fumbles_lost": "18-9",
+    "sacks_yds_lost": "13-79",
+    "rz_att_scores": "31-38",
+    "rz_td": "26-38"
+  }
+}

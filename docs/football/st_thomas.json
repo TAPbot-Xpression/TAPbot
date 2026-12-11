@@ -1,0 +1,33 @@
+{
+  "team": "St. Thomas",
+  "slug": "st_thomas",
+  "acronym": "UST",
+  "sport": "football",
+  "conference": "PFL",
+  "style": "new",
+  "source_stats_url": "https://tommiesports.com/sports/football/stats/2026",
+  "last_scan": "2026-12-11T20:44:54.415651+00:00",
+  "last_updated": "2026-12-11T20:44:54.415651+00:00",
+  "generated_at": "2026-12-11T20:44:54.415651+00:00",
+  "team_stats_status": "ok",
+  "team_stats_missing": [],
+  "team_stats": {
+    "ppg": "34.33",
+    "opp_ppg": "25.58",
+    "rush_avg_att": "5.0",
+    "rush_avg_game": "192.2",
+    "rush_td": "32",
+    "pass_avg_att": "8.348",
+    "pass_avg_game": "229.583",
+    "pass_td": "20",
+    "pen_avg_game_yds": "62.417",
+    "pen_total_yds": "81-749",
+    "top_avg_game": "30:27",
+    "third_down_pct": "41.2%",
+    "fourth_down_pct": "40.9%",
+    "fumbles_lost": "20-8",
+    "sacks_yds_lost": "29-185",
+    "rz_att_scores": "40-46",
+    "rz_td": "34-46"
+  }
+}

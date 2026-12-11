@@ -1,0 +1,36 @@
+{
+  "team": "Presbyterian",
+  "slug": "presbyterian",
+  "acronym": "PC",
+  "sport": "football",
+  "conference": "PFL",
+  "style": "old",
+  "source_stats_url": "https://gobluehose.com/sports/football/stats/2026",
+  "last_scan": "2026-12-11T20:44:57.227078+00:00",
+  "last_updated": "2026-12-11T20:44:57.227078+00:00",
+  "generated_at": "2026-12-11T20:44:57.227078+00:00",
+  "team_stats_status": "partial",
+  "team_stats_missing": [
+    "third_down_pct",
+    "fourth_down_pct"
+  ],
+  "team_stats": {
+    "ppg": "24.00",
+    "opp_ppg": "35.45",
+    "rush_avg_att": "3.9",
+    "rush_avg_game": "157.9",
+    "rush_td": "19",
+    "pass_avg_att": "6.91",
+    "pass_avg_game": "222.91",
+    "pass_td": "16",
+    "pen_avg_game_yds": "50.45",
+    "pen_total_yds": "66-555",
+    "top_avg_game": "27:57",
+    "third_down_pct": "-",
+    "fourth_down_pct": "-",
+    "fumbles_lost": "13-8",
+    "sacks_yds_lost": "15-98",
+    "rz_att_scores": "32-43",
+    "rz_td": "25-43"
+  }
+}

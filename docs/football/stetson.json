@@ -1,0 +1,36 @@
+{
+  "team": "Stetson",
+  "slug": "stetson",
+  "acronym": "STET",
+  "sport": "football",
+  "conference": "PFL",
+  "style": "old",
+  "source_stats_url": "https://gohatters.com/sports/football/stats/2026",
+  "last_scan": "2026-12-11T20:44:59.981535+00:00",
+  "last_updated": "2026-12-11T20:44:59.981535+00:00",
+  "generated_at": "2026-12-11T20:44:59.981535+00:00",
+  "team_stats_status": "partial",
+  "team_stats_missing": [
+    "third_down_pct",
+    "fourth_down_pct"
+  ],
+  "team_stats": {
+    "ppg": "23.83",
+    "opp_ppg": "42.92",
+    "rush_avg_att": "4.0",
+    "rush_avg_game": "99.8",
+    "rush_td": "10",
+    "pass_avg_att": "7.22",
+    "pass_avg_game": "290.17",
+    "pass_td": "27",
+    "pen_avg_game_yds": "61.08",
+    "pen_total_yds": "78-733",
+    "top_avg_game": "27:16",
+    "third_down_pct": "-",
+    "fourth_down_pct": "-",
+    "fumbles_lost": "11-7",
+    "sacks_yds_lost": "12-53",
+    "rz_att_scores": "20-30",
+    "rz_td": "16-30"
+  }
+}
