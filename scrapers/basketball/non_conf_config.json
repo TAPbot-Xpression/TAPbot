@@ -1,12 +1,12 @@
 {
   "men": {
-    "name": "UNC Asheville",
-    "stats_url": "https://uncabulldogs.com/sports/mens-basketball/stats/2026-27",
-    "roster_url": "https://uncabulldogs.com/sports/mens-basketball/roster/print"
+    "name": "Arkansas State",
+    "stats_url": "https://astateredwolves.com/sports/mens-basketball/stats/2026-27",
+    "roster_url": "https://astateredwolves.com/sports/mens-basketball/roster/2026-27?print=true"
   },
   "women": {
-    "name": "Grand Canyon",
-    "stats_url": "https://gculopes.com/sports/womens-basketball/stats/2026-27",
-    "roster_url": "https://gculopes.com/sports/womens-basketball/roster/print"
+    "name": "Green Bay",
+    "stats_url": "https://greenbayphoenix.com/sports/womens-basketball/stats/2026-27",
+    "roster_url": "https://greenbayphoenix.com/sports/womens-basketball/roster?print=true"
   }
 }
