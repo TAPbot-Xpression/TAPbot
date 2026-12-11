@@ -1,17 +1,15 @@
 {
   "sport": "football",
-  "last_scan": "2026-12-11T20:45:00.758653+00:00",
-  "last_updated": "2026-12-11T20:45:00.733516+00:00",
+  "last_scan": "2026-12-11T20:50:31.936368+00:00",
+  "last_updated": "2026-12-11T20:50:31.910166+00:00",
   "teams_updated": [
     "butler",
-    "davidson",
     "dayton",
     "drake",
     "marist",
     "morehead_state",
     "presbyterian",
     "san_diego",
-    "st_thomas",
     "stetson",
     "valparaiso"
   ]
