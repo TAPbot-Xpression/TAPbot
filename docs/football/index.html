@@ -781,7 +781,8 @@
   }
 
   function pflIds() { return TEAMS.filter(t => !t.nonConf && DATA[t.id]).map(t => t.id); }
-  function loadedTeams() { return TEAMS.filter(t => DATA[t.id]); }
+  function loadedTeams() { return TEAMS.filter(t => DATA[t.id]).map(t => DATA[t.id]); }
+
 
   // rank among PFL teams only (ties share a rank: 1,1,3...)
   function rankMap(stat) {
