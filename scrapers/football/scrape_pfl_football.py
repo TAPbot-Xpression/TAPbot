@@ -1,13 +1,26 @@
 #!/usr/bin/env python3
 """
 scrapers/football/scrape_pfl_football.py
-Pioneer Football League TEAM stats scraper (no player stats).
+Pioneer Football League TEAM stats scraper (no player stats) + optional non-conference team.
 
 Reads the "Team Stats" table on each school's Sidearm football stats page.
 Old Style (server-rendered <th scope="row"> labels) and New Style (Nuxt, <td> labels)
 share the same layout: a section row (<th scope="colgroup">) followed by label rows with
 [Team, Opponents] values, so ONE parser handles both. Fetch path mirrors the standings
 scraper: plain HTTP first (fast), Playwright only if the table is not in the static HTML.
+
+Non-conference team (same pattern as basketball/hockey/volleyball/diamondsports):
+  scrapers/football/non_conf_config.json
+    {
+      "football": {
+        "name": "North Dakota",
+        "style": "new",
+        "stats_url": "https://example.com/sports/football/stats/2026"
+      }
+    }
+  -> docs/football/non_conf_football.json   (slug = "non_conf_<key>", conference "Non-Conference")
+  Missing file, or an entry with a blank name/stats_url, is skipped (nothing is written).
+  Extra entries (any key) are supported; each key becomes its own non_conf_<key>.json.
 
 Output (repo-relative, one file per team so Datalinq graphics can use one path pattern):
   docs/football/<slug>.json          e.g. docs/football/st_thomas.json
@@ -37,9 +50,16 @@ exactly as the site prints them. Missing values are "-" and listed in team_stats
 
 Safeguards (same pattern as the other scrapers):
   - Last-good-data preservation: if a team's stats are not found, the previous values are kept
-    (status "kept_previous").
+    (status "kept_previous"). Not carried over if the source_stats_url changed (e.g. new
+    non-conference opponent).
   - last_scan advances every run; last_updated/generated_at only move when the stats change.
   - Atomic writes (.tmp + os.replace).
+
+CLI:
+  python scrape_pfl_football.py                    # PFL teams + non-conference team(s)
+  python scrape_pfl_football.py --only dayton      # names/slugs (also matches non-conf names)
+  python scrape_pfl_football.py --skip-non-conf    # PFL teams only
+  python scrape_pfl_football.py --non-conf-only    # non-conference team(s) only
 """
 from __future__ import annotations
 
@@ -66,6 +86,7 @@ logger = logging.getLogger("pfl_football_scraper")
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parents[1] if len(SCRIPT_DIR.parents) >= 2 else SCRIPT_DIR
 OUT_DIR = REPO_ROOT / "docs" / "football"
+NON_CONF_CONFIG_PATH = SCRIPT_DIR / "non_conf_config.json"
 RUN_STATUS_FILE = "last_scan.json"
 CONCURRENCY_LIMIT = 4
 MISSING = "-"
@@ -106,6 +127,43 @@ PFL_TEAMS: List[Dict[str, str]] = [
      "stats_url": "https://gohatters.com/sports/football/stats/2026"},
 ]
 
+
+def load_non_conf_teams() -> List[Dict[str, str]]:
+    """Read non_conf_config.json (same shape as the other sports). Returns [] if the file is
+    missing/invalid or every entry is blank, so the PFL run is never blocked by it."""
+    if not NON_CONF_CONFIG_PATH.exists():
+        logger.info(f"No {NON_CONF_CONFIG_PATH.name} found - skipping non-conference team")
+        return []
+    try:
+        raw = json.loads(NON_CONF_CONFIG_PATH.read_text(encoding="utf-8"))
+    except Exception as e:
+        logger.error(f"Could not read {NON_CONF_CONFIG_PATH.name}: {e} - skipping non-conference team")
+        return []
+    if not isinstance(raw, dict):
+        logger.error(f"{NON_CONF_CONFIG_PATH.name} must be a JSON object - skipping non-conference team")
+        return []
+
+    teams: List[Dict[str, str]] = []
+    for key, entry in raw.items():
+        if not isinstance(entry, dict):
+            continue
+        name = str(entry.get("name") or "").strip()
+        url = str(entry.get("stats_url") or "").strip()
+        if not name or not url:
+            logger.info(f"Non-conference entry '{key}' is blank - skipping")
+            continue
+        key_slug = re.sub(r"[^a-z0-9]+", "_", str(key).lower()).strip("_") or "football"
+        teams.append({
+            "name": name,
+            "slug": f"non_conf_{key_slug}",
+            "acronym": str(entry.get("acronym") or "NC"),
+            "style": str(entry.get("style") or "unknown"),
+            "conference": "Non-Conference",
+            "stats_url": url,
+        })
+    return teams
+
+
 # ── Stat Definitions ─────────────────────────────────────────────────────────
 # (output key, section, row label, value column [0 = team, 1 = opponents], kind)
 # kind: "raw" = value as printed, "pct" = percentage pulled out of "63-153 (41.176%)"
@@ -132,7 +190,8 @@ TEAM_STAT_KEYS = [s[0] for s in STAT_SPECS]
 
 
 def _norm(text: Any) -> str:
-    """Lowercase, 'average'->'avg', 'third'->'3rd', 'fourth'->'4th', strip non-alphanumerics."""
+    """Lowercase, 'average'->'avg', 'third'->'3rd', 'fourth'->'4th', strip non-alphanumerics.
+    (Old Style aria-labels spell out 'Third/Fourth Down Conversions'; New Style uses '3rd/4th'.)"""
     t = str(text or "").lower().replace("average", "avg")
     t = t.replace("third", "3rd").replace("fourth", "4th")
     return re.sub(r"[^a-z0-9]", "", t)
@@ -371,6 +430,7 @@ async def scrape_team(context: BrowserContext, cfg: Dict[str, str], semaphore: a
         existing = read_existing_json(slug)
         if (status == "not_found" and existing.get("team_stats")
                 and existing.get("source_stats_url") == url
+                and existing.get("team_name", existing.get("team")) == name
                 and existing.get("team_stats_status") in ("ok", "partial", "kept_previous")):
             old = existing["team_stats"]
             team_stats = {k: old.get(k, MISSING) for k in TEAM_STAT_KEYS}
@@ -386,7 +446,7 @@ async def scrape_team(context: BrowserContext, cfg: Dict[str, str], semaphore: a
             "slug": slug,
             "acronym": cfg["acronym"],
             "sport": "football",
-            "conference": "PFL",
+            "conference": cfg.get("conference", "PFL"),
             "style": cfg["style"],
             "source_stats_url": url,
             "last_scan": now,
@@ -399,18 +459,26 @@ async def scrape_team(context: BrowserContext, cfg: Dict[str, str], semaphore: a
         return status
 
 
-async def run_scraper(only: Optional[List[str]] = None) -> int:
+async def run_scraper(only: Optional[List[str]] = None, skip_non_conf: bool = False,
+                      non_conf_only: bool = False) -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     before = snapshot_updated_times()
     semaphore = asyncio.Semaphore(CONCURRENCY_LIMIT)
     start = time.time()
 
-    teams = PFL_TEAMS
+    teams: List[Dict[str, str]] = []
+    if not non_conf_only:
+        teams.extend(PFL_TEAMS)
+    if not skip_non_conf:
+        teams.extend(load_non_conf_teams())
     if only:
         wanted = [o.strip().lower() for o in only if o.strip()]
-        teams = [t for t in PFL_TEAMS
+        teams = [t for t in teams
                  if any(w in t["name"].lower() or w in t["slug"] for w in wanted)]
-    logger.info(f"=== Starting Scraping for {len(teams)} PFL Football Team(s) -> {OUT_DIR} ===")
+    if not teams:
+        logger.error("No teams to scrape (check --only / --non-conf-only and non_conf_config.json)")
+        return 1
+    logger.info(f"=== Starting Scraping for {len(teams)} Football Team(s) -> {OUT_DIR} ===")
 
     async with async_playwright() as p:
         browser = await p.chromium.launch(
@@ -442,8 +510,10 @@ async def run_scraper(only: Optional[List[str]] = None) -> int:
 def main() -> None:
     ap = argparse.ArgumentParser(description="Pioneer Football League team stats scraper")
     ap.add_argument("--only", nargs="*", help="Only scrape teams matching these names/slugs, e.g. --only dayton drake")
+    ap.add_argument("--skip-non-conf", action="store_true", help="Skip the non-conference team in non_conf_config.json")
+    ap.add_argument("--non-conf-only", action="store_true", help="Scrape only the non-conference team(s)")
     args = ap.parse_args()
-    sys.exit(asyncio.run(run_scraper(args.only)))
+    sys.exit(asyncio.run(run_scraper(args.only, args.skip_non_conf, args.non_conf_only)))
 
 
 if __name__ == "__main__":
