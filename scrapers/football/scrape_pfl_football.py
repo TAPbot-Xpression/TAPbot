@@ -132,8 +132,9 @@ TEAM_STAT_KEYS = [s[0] for s in STAT_SPECS]
 
 
 def _norm(text: Any) -> str:
-    """Lowercase, 'average'->'avg', strip everything except letters/digits."""
+    """Lowercase, 'average'->'avg', 'third'->'3rd', 'fourth'->'4th', strip non-alphanumerics."""
     t = str(text or "").lower().replace("average", "avg")
+    t = t.replace("third", "3rd").replace("fourth", "4th")
     return re.sub(r"[^a-z0-9]", "", t)
 
 
