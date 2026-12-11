@@ -1,0 +1,33 @@
+{
+  "team": "North Dakota",
+  "slug": "non_conf_football",
+  "acronym": "NC",
+  "sport": "football",
+  "conference": "Non-Conference",
+  "style": "old",
+  "source_stats_url": "https://fightinghawks.com/sports/football/stats/2026",
+  "last_scan": "2026-12-11T21:16:51.703757+00:00",
+  "last_updated": "2026-12-11T21:16:51.703757+00:00",
+  "generated_at": "2026-12-11T21:16:51.703757+00:00",
+  "team_stats_status": "ok",
+  "team_stats_missing": [],
+  "team_stats": {
+    "ppg": "34.00",
+    "opp_ppg": "28.21",
+    "rush_avg_att": "5.0",
+    "rush_avg_game": "190.3",
+    "rush_td": "27",
+    "pass_avg_att": "7.50",
+    "pass_avg_game": "241.00",
+    "pass_td": "34",
+    "pen_avg_game_yds": "47.36",
+    "pen_total_yds": "76-663",
+    "top_avg_game": "29:58",
+    "third_down_pct": "38.1%",
+    "fourth_down_pct": "61.1%",
+    "fumbles_lost": "19-13",
+    "sacks_yds_lost": "35-233",
+    "rz_att_scores": "52-64",
+    "rz_td": "46-64"
+  }
+}
