@@ -2,9 +2,6 @@
 name: PFL Football Team Stats
 
 on:
-  schedule:
-    # Every 3 hours (UTC), August through December (football season). Adjust as needed.
-    - cron: "15 */3 * 8-12 *"
   workflow_dispatch:
     inputs:
       teams:
@@ -24,6 +21,8 @@ jobs:
   scrape:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -51,14 +50,35 @@ jobs:
           fi
 
       - name: Commit and push changes
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/football
+          git add -A docs/football
           if git diff --cached --quiet; then
             echo "No changes to commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          git commit -m "chore: update PFL football team stats [skip ci]"
-          git pull --rebase origin "${GITHUB_REF_NAME}"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          git commit -m "chore(football): update PFL team stats [$(date -u '+%Y-%m-%d %H:%M UTC')]"
+          # Other sport workflows may push at the same time, so retry with a rebase.
+          # changed=true is only set when the push actually succeeds.
+          for i in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "Push attempt $i failed, retrying..."
+            sleep 5
+          done
+          echo "Could not push after 3 attempts."
+          exit 1
+
+  deploy:
+    needs: scrape
+    if: needs.scrape.outputs.changed == 'true'
+    uses: ./.github/workflows/deploy.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
