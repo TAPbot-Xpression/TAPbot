@@ -7,50 +7,122 @@
   "sports": {
     "football": {
       "name": "Football",
-      "game_count": 0,
-      "games": [],
+      "game_count": 8,
+      "games": [
+        {"game_id": "ph_fb_1", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 1"},
+        {"game_id": "ph_fb_2", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 2"},
+        {"game_id": "ph_fb_3", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 3"},
+        {"game_id": "ph_fb_4", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 4"},
+        {"game_id": "ph_fb_5", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 5"},
+        {"game_id": "ph_fb_6", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 6"},
+        {"game_id": "ph_fb_7", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 7"},
+        {"game_id": "ph_fb_8", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 8"}
+      ],
       "opponent_schedule": {
-        "team": "",
-        "source": "auto",
-        "game_count": 0,
-        "games": [],
-        "note": "No upcoming St. Thomas game, so there is no opponent to look up."
+        "team": "Placeholder Opponent",
+        "source": "placeholder",
+        "game_count": 8,
+        "games": [
+          {"game_id": "ph_fb_opp_1", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 1"},
+          {"game_id": "ph_fb_opp_2", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 2"},
+          {"game_id": "ph_fb_opp_3", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 3"},
+          {"game_id": "ph_fb_opp_4", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 4"},
+          {"game_id": "ph_fb_opp_5", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 5"},
+          {"game_id": "ph_fb_opp_6", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 6"},
+          {"game_id": "ph_fb_opp_7", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 7"},
+          {"game_id": "ph_fb_opp_8", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 8"}
+        ],
+        "note": "Placeholder data for graphics mapping."
       }
     },
     "volleyball": {
       "name": "Volleyball",
-      "game_count": 0,
-      "games": [],
+      "game_count": 8,
+      "games": [
+        {"game_id": "ph_vb_1", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 1"},
+        {"game_id": "ph_vb_2", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 2"},
+        {"game_id": "ph_vb_3", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 3"},
+        {"game_id": "ph_vb_4", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 4"},
+        {"game_id": "ph_vb_5", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 5"},
+        {"game_id": "ph_vb_6", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 6"},
+        {"game_id": "ph_vb_7", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 7"},
+        {"game_id": "ph_vb_8", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 8"}
+      ],
       "opponent_schedule": {
-        "team": "",
-        "source": "auto",
-        "game_count": 0,
-        "games": [],
-        "note": "No upcoming St. Thomas game, so there is no opponent to look up."
+        "team": "Placeholder Opponent",
+        "source": "placeholder",
+        "game_count": 8,
+        "games": [
+          {"game_id": "ph_vb_opp_1", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 1"},
+          {"game_id": "ph_vb_opp_2", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 2"},
+          {"game_id": "ph_vb_opp_3", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 3"},
+          {"game_id": "ph_vb_opp_4", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 4"},
+          {"game_id": "ph_vb_opp_5", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 5"},
+          {"game_id": "ph_vb_opp_6", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 6"},
+          {"game_id": "ph_vb_opp_7", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 7"},
+          {"game_id": "ph_vb_opp_8", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 8"}
+        ],
+        "note": "Placeholder data for graphics mapping."
       }
     },
     "mens_soccer": {
       "name": "Men's Soccer",
-      "game_count": 0,
-      "games": [],
+      "game_count": 8,
+      "games": [
+        {"game_id": "ph_msoc_1", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 1"},
+        {"game_id": "ph_msoc_2", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 2"},
+        {"game_id": "ph_msoc_3", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 3"},
+        {"game_id": "ph_msoc_4", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 4"},
+        {"game_id": "ph_msoc_5", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 5"},
+        {"game_id": "ph_msoc_6", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 6"},
+        {"game_id": "ph_msoc_7", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 7"},
+        {"game_id": "ph_msoc_8", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 8"}
+      ],
       "opponent_schedule": {
-        "team": "",
-        "source": "auto",
-        "game_count": 0,
-        "games": [],
-        "note": "No upcoming St. Thomas game, so there is no opponent to look up."
+        "team": "Placeholder Opponent",
+        "source": "placeholder",
+        "game_count": 8,
+        "games": [
+          {"game_id": "ph_msoc_opp_1", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 1"},
+          {"game_id": "ph_msoc_opp_2", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 2"},
+          {"game_id": "ph_msoc_opp_3", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 3"},
+          {"game_id": "ph_msoc_opp_4", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 4"},
+          {"game_id": "ph_msoc_opp_5", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 5"},
+          {"game_id": "ph_msoc_opp_6", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 6"},
+          {"game_id": "ph_msoc_opp_7", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 7"},
+          {"game_id": "ph_msoc_opp_8", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 8"}
+        ],
+        "note": "Placeholder data for graphics mapping."
       }
     },
     "womens_soccer": {
       "name": "Women's Soccer",
-      "game_count": 0,
-      "games": [],
+      "game_count": 8,
+      "games": [
+        {"game_id": "ph_wsoc_1", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 1"},
+        {"game_id": "ph_wsoc_2", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 2"},
+        {"game_id": "ph_wsoc_3", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 3"},
+        {"game_id": "ph_wsoc_4", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 4"},
+        {"game_id": "ph_wsoc_5", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 5"},
+        {"game_id": "ph_wsoc_6", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 6"},
+        {"game_id": "ph_wsoc_7", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 7"},
+        {"game_id": "ph_wsoc_8", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 8"}
+      ],
       "opponent_schedule": {
-        "team": "",
-        "source": "auto",
-        "game_count": 0,
-        "games": [],
-        "note": "No upcoming St. Thomas game, so there is no opponent to look up."
+        "team": "Placeholder Opponent",
+        "source": "placeholder",
+        "game_count": 8,
+        "games": [
+          {"game_id": "ph_wsoc_opp_1", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 1"},
+          {"game_id": "ph_wsoc_opp_2", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 2"},
+          {"game_id": "ph_wsoc_opp_3", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 3"},
+          {"game_id": "ph_wsoc_opp_4", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 4"},
+          {"game_id": "ph_wsoc_opp_5", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 5"},
+          {"game_id": "ph_wsoc_opp_6", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 6"},
+          {"game_id": "ph_wsoc_opp_7", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 7"},
+          {"game_id": "ph_wsoc_opp_8", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 8"}
+        ],
+        "note": "Placeholder data for graphics mapping."
       }
     },
     "mens_hockey": {
@@ -965,26 +1037,62 @@
     },
     "baseball": {
       "name": "Baseball",
-      "game_count": 0,
-      "games": [],
+      "game_count": 8,
+      "games": [
+        {"game_id": "ph_bb_1", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 1"},
+        {"game_id": "ph_bb_2", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 2"},
+        {"game_id": "ph_bb_3", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 3"},
+        {"game_id": "ph_bb_4", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 4"},
+        {"game_id": "ph_bb_5", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 5"},
+        {"game_id": "ph_bb_6", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 6"},
+        {"game_id": "ph_bb_7", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 7"},
+        {"game_id": "ph_bb_8", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 8"}
+      ],
       "opponent_schedule": {
-        "team": "",
-        "source": "auto",
-        "game_count": 0,
-        "games": [],
-        "note": "No upcoming St. Thomas game, so there is no opponent to look up."
+        "team": "Placeholder Opponent",
+        "source": "placeholder",
+        "game_count": 8,
+        "games": [
+          {"game_id": "ph_bb_opp_1", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 1"},
+          {"game_id": "ph_bb_opp_2", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 2"},
+          {"game_id": "ph_bb_opp_3", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 3"},
+          {"game_id": "ph_bb_opp_4", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 4"},
+          {"game_id": "ph_bb_opp_5", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 5"},
+          {"game_id": "ph_bb_opp_6", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 6"},
+          {"game_id": "ph_bb_opp_7", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 7"},
+          {"game_id": "ph_bb_opp_8", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 8"}
+        ],
+        "note": "Placeholder data for graphics mapping."
       }
     },
     "softball": {
       "name": "Softball",
-      "game_count": 0,
-      "games": [],
+      "game_count": 8,
+      "games": [
+        {"game_id": "ph_sb_1", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 1"},
+        {"game_id": "ph_sb_2", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 2"},
+        {"game_id": "ph_sb_3", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 3"},
+        {"game_id": "ph_sb_4", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 4"},
+        {"game_id": "ph_sb_5", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 5"},
+        {"game_id": "ph_sb_6", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 6"},
+        {"game_id": "ph_sb_7", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 7"},
+        {"game_id": "ph_sb_8", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 8"}
+      ],
       "opponent_schedule": {
-        "team": "",
-        "source": "auto",
-        "game_count": 0,
-        "games": [],
-        "note": "No upcoming St. Thomas game, so there is no opponent to look up."
+        "team": "Placeholder Opponent",
+        "source": "placeholder",
+        "game_count": 8,
+        "games": [
+          {"game_id": "ph_sb_opp_1", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 1"},
+          {"game_id": "ph_sb_opp_2", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 2"},
+          {"game_id": "ph_sb_opp_3", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 3"},
+          {"game_id": "ph_sb_opp_4", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 4"},
+          {"game_id": "ph_sb_opp_5", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 5"},
+          {"game_id": "ph_sb_opp_6", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 6"},
+          {"game_id": "ph_sb_opp_7", "date": "TBD", "home_away": "VS", "opponent": "Placeholder Game 7"},
+          {"game_id": "ph_sb_opp_8", "date": "TBD", "home_away": "AT", "opponent": "Placeholder Game 8"}
+        ],
+        "note": "Placeholder data for graphics mapping."
       }
     }
   }
