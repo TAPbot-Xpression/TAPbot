@@ -1,11 +1,16 @@
 {
   "sport": "hockey",
-  "last_scan": "2026-12-12T02:25:11.768339+00:00",
-  "last_updated": "2026-12-12T02:24:35.560133+00:00",
+  "last_scan": "2026-12-12T04:59:15.659982+00:00",
+  "last_updated": "2026-12-12T04:59:15.563840+00:00",
   "teams_updated": [
-    "minnesota_duluth_whockey",
-    "minnesota_state_whockey",
-    "minnesota_whockey",
-    "wisconsin_whockey"
+    "arizona_state_mhockey",
+    "colorado_college_mhockey",
+    "denver_mhockey",
+    "minnesota_duluth_mhockey",
+    "non_conf_mhockey",
+    "north_dakota_mhockey",
+    "st_cloud_state_mhockey",
+    "st_thomas_mhockey",
+    "western_michigan_mhockey"
   ]
 }

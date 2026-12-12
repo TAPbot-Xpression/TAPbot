@@ -1,8 +1,8 @@
 {
-  "last_scan": "2026-12-12T02:35:07.308647+00:00",
-  "last_updated": "2026-12-11T16:35:29.392721+00:00",
-  "updated_at": "2026-12-11T16:35:29.392721+00:00",
-  "generated_at": "2026-12-11T16:35:29.392721+00:00",
+  "last_scan": "2026-12-12T05:08:35.452197+00:00",
+  "last_updated": "2026-12-12T05:08:35.452197+00:00",
+  "updated_at": "2026-12-12T05:08:35.452197+00:00",
+  "generated_at": "2026-12-12T05:08:35.452197+00:00",
   "team": "St. Thomas (MN)",
   "sports": {
     "football": {
@@ -873,7 +873,7 @@
     },
     "mens_hockey": {
       "name": "Men's Hockey",
-      "game_count": 16,
+      "game_count": 17,
       "games": [
         {
           "game_id": "6643308",
@@ -1050,12 +1050,23 @@
           "opp_score": 3,
           "outcome": "L",
           "score": "2-3"
+        },
+        {
+          "game_id": "6643425",
+          "date": "Dec. 11",
+          "date_iso": "2026-12-11",
+          "home_away": "AT",
+          "opponent": "{SUP}18{}Colorado College",
+          "my_score": 0,
+          "opp_score": 4,
+          "outcome": "L",
+          "score": "0-4"
         }
       ],
       "opponent_scores": {
         "team": "{SUP}18{}Colorado College",
         "source": "auto",
-        "game_count": 18,
+        "game_count": 19,
         "games": [
           {
             "game_id": "6643488",
@@ -1254,6 +1265,17 @@
             "opp_score": 2,
             "outcome": "W",
             "score": "5-2"
+          },
+          {
+            "game_id": "6643425",
+            "date": "Dec. 11",
+            "date_iso": "2026-12-11",
+            "home_away": "VS",
+            "opponent": "St. Thomas",
+            "my_score": 4,
+            "opp_score": 0,
+            "outcome": "W",
+            "score": "4-0"
           }
         ]
       }
