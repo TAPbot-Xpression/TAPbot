@@ -22,7 +22,7 @@ concurrency:
 jobs:
   scrape-all:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     outputs:
       changed: ${{ steps.commit.outputs.changed }}
 
@@ -64,47 +64,55 @@ jobs:
       # continue-on-error lets one failure skip nothing else. Each step has
       # an id so the final check can report failures, and its own timeout.
 
-      # ── 1. Basketball ──────────────────────────────────────────────
-      - name: Scrape Basketball
-        id: basketball
+      # ── 1. PFL Football ────────────────────────────────────────────
+      - name: Scrape PFL Football
+        id: football
         continue-on-error: true
-        timeout-minutes: 8
-        run: python scrapers/basketball/scrape_basketball.py
+        timeout-minutes: 10
+        run: python scrapers/football/scrape_pfl_football.py
 
-      # ── 2. Hockey ──────────────────────────────────────────────────
-      - name: Scrape Hockey
-        id: hockey
-        continue-on-error: true
-        timeout-minutes: 8
-        run: python scrapers/hockey/scrape_hockey.py
-
-      # ── 3. Volleyball ──────────────────────────────────────────────
+      # ── 2. Volleyball ──────────────────────────────────────────────
       - name: Scrape Volleyball
         id: volleyball
         continue-on-error: true
         timeout-minutes: 8
         run: python scrapers/volleyball/scrape_volleyball.py
 
-      # ── 4. Diamond Sports ──────────────────────────────────────────
+      # ── 3. Hockey ──────────────────────────────────────────────────
+      - name: Scrape Hockey
+        id: hockey
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python scrapers/hockey/scrape_hockey.py
+
+      # ── 4. Basketball ──────────────────────────────────────────────
+      - name: Scrape Basketball
+        id: basketball
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python scrapers/basketball/scrape_basketball.py
+
+      # ── 5. Diamond Sports ──────────────────────────────────────────
       - name: Scrape Diamond Sports
         id: diamond
         continue-on-error: true
         timeout-minutes: 8
         run: python scrapers/diamondsports/scrape_diamond_sports.py
 
-      # ── 5. Standings ───────────────────────────────────────────────
-      - name: Scrape Standings
+      # ── 6. Standings & Polls ───────────────────────────────────────
+      - name: Scrape Standings & Polls
         id: standings
         continue-on-error: true
         timeout-minutes: 8
         run: python scrapers/standings/scrape_standings.py
 
-      # ── 6. Schedules ───────────────────────────────────────────────
-      - name: Scrape Schedules
+      # ── 7. Schedules & Results ─────────────────────────────────────
+      - name: Scrape Schedules & Results
         id: schedules
         continue-on-error: true
         timeout-minutes: 15
         run: python scrapers/schedules/scrape_schedules.py
+
 
       # ── Commit all updated JSONs in one shot ───────────────────────
       # Runs even when a scraper failed, so good data from the others ships.
@@ -144,7 +152,8 @@ jobs:
             "volleyball=${{ steps.volleyball.outcome }}" \
             "diamond=${{ steps.diamond.outcome }}" \
             "standings=${{ steps.standings.outcome }}" \
-            "schedules=${{ steps.schedules.outcome }}"; do
+            "schedules=${{ steps.schedules.outcome }}" \
+            "football=${{ steps.football.outcome }}"; do
             echo "$r"
             case "$r" in *=failure) bad=1 ;; esac
           done
