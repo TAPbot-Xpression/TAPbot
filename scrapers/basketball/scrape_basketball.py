@@ -1776,7 +1776,7 @@ async def scrape_single_team(
         team_data["conference_team_stats"] = conf_stats
         team_data["players"] = merged_players
 
-        role = team_cfg.get("game_log_role")                              ← ADD all of these
+        role = team_cfg.get("game_log_role")                              
         if role:
             prev = existing.get("games") if same_source else None
             games, g_status = await collect_game_log(
@@ -1827,7 +1827,7 @@ def build_non_conf_tasks(
             "slug": NON_CONF_SLUGS[gender],
             "stats_url": stats_url,
             "roster_candidates": candidates,
-            "game_log_role": (roles or {}).get(NON_CONF_SLUGS[gender]),   ← ADD (12 spaces)
+            "game_log_role": (roles or {}).get(NON_CONF_SLUGS[gender]),   
             "is_non_conf": True,
         }
         tasks.append(scrape_single_team(context, team_cfg, gender, semaphore))
