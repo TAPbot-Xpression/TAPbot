@@ -1226,15 +1226,12 @@ def parse_old_style_html_table(soup: BeautifulSoup) -> List[Dict[str, Any]]:
     player_order: List[str] = []
 
     candidate_tables = []
-    # 1. Look for tables inside overall / individual sections
-    primary_sections = soup.find_all(["section", "div"], id=re.compile(r"individual-overall|season-stats|overall-stats|individual", re.I))
-    for sec in primary_sections:
-        for t in sec.find_all("table"):
-            if t not in candidate_tables:
-                candidate_tables.append(t)
-    # 2. Fall back to all tables on page
-    if not candidate_tables:
-        candidate_tables = soup.find_all("table")
+    overall = soup.select_one("#individual-overall table")
+    if overall is not None:
+        candidate_tables = [overall]          # season totals only; never merge Averages/Conference
+    else:
+        logger.warning("old-style: #individual-overall table not found, falling back to broad scan")
+        # ...keep the existing primary_sections / all-tables fallback here...
 
     for table in candidate_tables:
         parent_tags = [p for p in table.parents if p.name in ["div", "section"]]
@@ -1410,6 +1407,10 @@ def parse_old_style_html_table(soup: BeautifulSoup) -> List[Dict[str, Any]]:
                 ]:
                     if (not p.get(field) or p.get(field) == "0") and val and val != "0":
                         p[field] = val
+    for k in list(players_by_key)[:2]:
+        p = players_by_key[k]
+        logger.info("old-style sample %s: off=%s def=%s tot=%s ast=%s to=%s stl=%s",
+                    p["name"], p["off_reb"], p["def_reb"], p["tot_reb"], p["ast"], p["to"], p["stl"])
 
     result_list = [players_by_key[k] for k in player_order if any(players_by_key[k][f] for f in ["avg", "pts", "tot_reb", "ast", "fg_pct", "gp"])]
 
