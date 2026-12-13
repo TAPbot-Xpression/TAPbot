@@ -322,7 +322,7 @@ def parse_boxscore(html: str, team_pts: Optional[int], opp_pts: Optional[int]
             continue
         for tr in table.find_all("tr"):
             cells = [_txt(c) for c in tr.find_all(["td", "th"])]
-            if cells and cells[0].lower() in ("totals", "total"):
+            if any(c.lower() in ("totals", "total") for c in cells[:2]):
                 parsed = _totals_from_cells(cells)
                 if parsed:
                     side_totals.append(parsed)
@@ -387,16 +387,19 @@ async def collect_game_log(fetch_html: FetchHtml, stats_html: Optional[str], sta
         async with sem:
             html = await fetch_html(url)
         if not html:
+            logger.warning(f"[{label}] box score fetch returned nothing: {url}")
             return
         us, them = _score_parts(g["score"])
         try:
             parsed = parse_boxscore(html, us, them)
         except Exception as e:
-            logger.debug(f"[{label}] box score parse failed {url}: {e!r}")
+            logger.warning(f"[{label}] box score parse error {url}: {e!r}")
             return
-        if parsed:
-            g["team"].update(parsed[0])
-            g["opp"] = parsed[1]
+        if not parsed:
+            logger.warning(f"[{label}] box score: no matching Totals rows for {us}-{them}: {url}")
+            return
+        g["team"].update(parsed[0])
+        g["opp"] = parsed[1]
 
     await asyncio.gather(*(enrich(g) for g in games))
 
