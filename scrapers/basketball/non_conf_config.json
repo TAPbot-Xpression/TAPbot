@@ -1,8 +1,8 @@
 {
   "men": {
     "name": "UC San Diego",
-    "stats_url": "https://ucsdtritons.com/sports/mens-basketball/roster?print=true",
-    "roster_url": "https://ucsdtritons.com/sports/mens-basketball/stats/"
+    "stats_url": "https://ucsdtritons.com/sports/mens-basketball/stats/",
+    "roster_url": "https://ucsdtritons.com/sports/mens-basketball/roster?print=true"
   },
   "women": {
     "name": "Green Bay",
