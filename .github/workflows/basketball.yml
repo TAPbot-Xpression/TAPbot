@@ -110,13 +110,15 @@ jobs:
           # Other sport workflows may push at the same time, so retry with a rebase.
           # changed=true is only set when the push actually succeeds.
           for i in 1 2 3; do
-            if git pull --rebase origin main && git push origin HEAD:main; then
+            if git pull --rebase -X theirs origin main && git push origin HEAD:main; then
               echo "changed=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
+            git rebase --abort 2>/dev/null || true
             echo "Push attempt $i failed, retrying..."
             sleep 5
           done
+
           echo "Could not push after 3 attempts."
           exit 1
 
