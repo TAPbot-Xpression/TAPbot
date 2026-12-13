@@ -1,8 +1,8 @@
 {
-  "last_scan": "2026-12-12T05:08:35.452197+00:00",
-  "last_updated": "2026-12-12T05:08:35.452197+00:00",
-  "updated_at": "2026-12-12T05:08:35.452197+00:00",
-  "generated_at": "2026-12-12T05:08:35.452197+00:00",
+  "last_scan": "2026-12-13T01:15:12.187139+00:00",
+  "last_updated": "2026-12-13T01:15:12.187139+00:00",
+  "updated_at": "2026-12-13T01:15:12.187139+00:00",
+  "generated_at": "2026-12-13T01:15:12.187139+00:00",
   "team": "St. Thomas (MN)",
   "sports": {
     "football": {
@@ -1702,7 +1702,7 @@
     },
     "mens_basketball": {
       "name": "Men's Basketball",
-      "game_count": 14,
+      "game_count": 15,
       "games": [
         {
           "game_id": "6653913",
@@ -1857,12 +1857,23 @@
           "opp_score": 75,
           "outcome": "W",
           "score": "82-75"
+        },
+        {
+          "game_id": "6653921",
+          "date": "Dec. 12",
+          "date_iso": "2026-12-12",
+          "home_away": "VS",
+          "opponent": "Arkansas St.",
+          "my_score": 96,
+          "opp_score": 84,
+          "outcome": "W",
+          "score": "96-84"
         }
       ],
       "opponent_scores": {
         "team": "Arkansas St.",
         "source": "auto",
-        "game_count": 11,
+        "game_count": 12,
         "games": [
           {
             "game_id": "6650356",
@@ -1984,6 +1995,17 @@
             "opp_score": 77,
             "outcome": "W",
             "score": "88-77"
+          },
+          {
+            "game_id": "6653921",
+            "date": "Dec. 12",
+            "date_iso": "2026-12-12",
+            "home_away": "AT",
+            "opponent": "St. Thomas",
+            "my_score": 84,
+            "opp_score": 96,
+            "outcome": "L",
+            "score": "84-96"
           }
         ]
       }

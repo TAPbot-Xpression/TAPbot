@@ -1,12 +1,20 @@
 {
   "sport": "basketball",
-  "last_scan": "2026-12-12T05:00:09.068091+00:00",
-  "last_updated": "2026-12-12T05:00:05.299706+00:00",
+  "last_scan": "2026-12-13T01:07:09.827618+00:00",
+  "last_updated": "2026-12-13T01:07:09.769394+00:00",
   "teams_updated": [
     "kansas_city_men",
     "kansas_city_women",
-    "north_dakota_state_men",
+    "non_conf_men",
+    "non_conf_women",
+    "north_dakota_state_women",
     "omaha_women",
-    "south_dakota_state_men"
+    "oral_roberts_men",
+    "oral_roberts_women",
+    "south_dakota_men",
+    "south_dakota_state_men",
+    "south_dakota_state_women",
+    "st_thomas_men",
+    "st_thomas_women"
   ]
 }
