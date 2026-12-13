@@ -1278,7 +1278,7 @@ def parse_old_style_html_table(soup: BeautifulSoup) -> List[Dict[str, Any]]:
     players_by_key: Dict[str, Dict[str, Any]] = {}
     player_order: List[str] = []
 
-   candidate_tables = []
+    candidate_tables = []
     # 1. Look for tables inside overall / individual sections
     primary_sections = soup.find_all(["section", "div"], id=re.compile(r"individual-overall|season-stats|overall-stats|individual", re.I))
     for sec in primary_sections:
