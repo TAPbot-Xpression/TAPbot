@@ -1,8 +1,8 @@
 {
   "men": {
-    "name": "Arkansas State",
-    "stats_url": "https://astateredwolves.com/sports/mens-basketball/stats/2026-27",
-    "roster_url": "https://astateredwolves.com/sports/mens-basketball/roster/2026-27?print=true"
+    "name": "UC San Diego",
+    "stats_url": "https://ucsdtritons.com/sports/mens-basketball/roster?print=true",
+    "roster_url": "https://ucsdtritons.com/sports/mens-basketball/stats/"
   },
   "women": {
     "name": "Green Bay",
