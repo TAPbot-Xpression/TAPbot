@@ -1215,7 +1215,60 @@ def build_table_header_grid(thead: BeautifulSoup) -> Dict[int, str]:
             col_headers[c] = " ".join(parts).strip()
 
     return col_headers
-
+    
+def parse_overall_individual_table(soup: BeautifulSoup) -> List[Dict[str, Any]]:
+    table = soup.select_one("#individual-overall table")
+    if table is None:
+        logger.warning("old-style: #individual-overall table not found")
+        return []
+    rows = table.select("tbody tr")
+    logger.info("old-style: overall table has %d body rows", len(rows))
+    players, skipped = [], []
+    for row in rows:
+        a = row.select_one("a[data-player-id]")
+        name = clean_name(a.get_text(" ", strip=True)) if a else ""
+        if not name or not is_valid_player_name(name):
+            skipped.append(row.get_text(" ", strip=True)[:25])
+            continue
+        lab: Dict[str, str] = {}
+        for td in row.find_all("td"):
+            k = td.get("data-label", "").strip().upper()
+            if k and k not in lab:
+                lab[k] = td.get_text(strip=True).replace(",", "")
+        first = row.find("td").get_text(strip=True)
+        gp = float(lab.get("GP") or 0)
+        def avg(total_key: str) -> str:
+            try:
+                return f"{float(lab.get(total_key) or 0) / gp:.1f}" if gp else "0.0"
+            except ValueError:
+                return "0.0"
+        p = {
+            "number": clean_number(first), "name": name, "position": "", "year": "",
+            "gp": lab.get("GP"), "gs": lab.get("GS"),
+            "min": lab.get("MIN"), "min_avg": lab.get("MIN/G"),
+            "pts": lab.get("PTS"), "avg": lab.get("AVG"),
+            "fg_pct": lab.get("FG%"), "three_pt_pct": lab.get("3PT%"), "ft_pct": lab.get("FT%"),
+            "off_reb": lab.get("OFF REB"), "def_reb": lab.get("DEF REB"),
+            "tot_reb": lab.get("REB"), "reb_avg": lab.get("REB/G"),
+            "ast": lab.get("AST"), "ast_avg": avg("AST"),
+            "to": lab.get("TO"), "to_avg": avg("TO"),
+            "stl": lab.get("STL"), "stl_avg": avg("STL"),
+            "blk": lab.get("BLK"), "blk_avg": avg("BLK"),
+        }
+        for f in ("gp","gs","min","pts","off_reb","def_reb","tot_reb","ast","to","stl","blk"):
+            p[f] = clean_stat_int(p[f])
+        for f in ("min_avg","avg","reb_avg","ast_avg","to_avg","stl_avg","blk_avg"):
+            p[f] = clean_stat_float(p[f])
+        for f in ("fg_pct","three_pt_pct","ft_pct"):
+            p[f] = clean_stat_pct(p[f])
+        players.append(p)
+    logger.info("old-style: parsed %d players, skipped rows: %s", len(players), skipped)
+    if players:
+        s = players[0]
+        logger.info("old-style sample %s: off=%s def=%s tot=%s ast=%s to=%s stl=%s",
+                    s["name"], s["off_reb"], s["def_reb"], s["tot_reb"], s["ast"], s["to"], s["stl"])
+    return players
+    
 def parse_old_style_html_table(soup: BeautifulSoup) -> List[Dict[str, Any]]:
     """
     Parses Sidearm Old Style jQuery UI tables (e.g. North Dakota, South Dakota, Oral Roberts).
@@ -1225,13 +1278,16 @@ def parse_old_style_html_table(soup: BeautifulSoup) -> List[Dict[str, Any]]:
     players_by_key: Dict[str, Dict[str, Any]] = {}
     player_order: List[str] = []
 
-    candidate_tables = []
-    overall = soup.select_one("#individual-overall table")
-    if overall is not None:
-        candidate_tables = [overall]          # season totals only; never merge Averages/Conference
-    else:
-        logger.warning("old-style: #individual-overall table not found, falling back to broad scan")
-        # ...keep the existing primary_sections / all-tables fallback here...
+   candidate_tables = []
+    # 1. Look for tables inside overall / individual sections
+    primary_sections = soup.find_all(["section", "div"], id=re.compile(r"individual-overall|season-stats|overall-stats|individual", re.I))
+    for sec in primary_sections:
+        for t in sec.find_all("table"):
+            if t not in candidate_tables:
+                candidate_tables.append(t)
+    # 2. Fall back to all tables on page
+    if not candidate_tables:
+        candidate_tables = soup.find_all("table")
 
     for table in candidate_tables:
         parent_tags = [p for p in table.parents if p.name in ["div", "section"]]
@@ -1644,7 +1700,7 @@ async def scrape_single_team(
                 style = "New Style (Nuxt data)"
             else:
                 soup = BeautifulSoup(stats_html, "html.parser")
-                stats_players = parse_old_style_html_table(soup)
+                stats_players = parse_overall_individual_table(soup) or parse_old_style_html_table(soup)
                 if stats_players:
                     style = "Old Style (HTML tables)"
 
