@@ -1776,7 +1776,7 @@ async def scrape_single_team(
         team_data["conference_team_stats"] = conf_stats
         team_data["players"] = merged_players
 
-        role = team_cfg.get("game_log_role")                              
+        role = team_cfg.get("game_log_role")
         if role:
             prev = existing.get("games") if same_source else None
             games, g_status = await collect_game_log(
@@ -1787,9 +1787,6 @@ async def scrape_single_team(
             team_data["game_log_role"] = role
             team_data["games_status"] = g_status
             team_data["games"] = games
-
-        if not merged_players:
-
 
         if not merged_players:
             if existing.get("players") and same_source:
