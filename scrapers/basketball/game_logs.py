@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-scrapers/basketball/game_logs.py   (saved as game_logs.txt - rename to game_logs.py)
+scrapers/basketball/game_logs.py   (saved as game_logs_v2.txt - paste over the whole game_logs.py)
 
 Game-by-game stats for the basketball scraper. Imported by scrape_basketball.py.
 
@@ -29,6 +29,11 @@ Each target team's JSON gets:
 
 Completed games never change, so box scores already stored in the previous JSON are reused
 and only NEW games trigger a box-score fetch.
+
+v2: the Game-By-Game table is read BY COLUMN NAME, so both Sidearm layouts work:
+  - "new style" (St. Thomas):  Opponent Date Score W/L PTS AVG FGM/A PCT 3FG/A PCT FTM/A PCT ...
+  - "old style" (UCSD, Green Bay): Opponent Date Score W/L FGM/A PCT 3FG/A PCT FTM/A PCT ... PTS AVG
+The box-score line score ("Team 1 2 Total Records") is also read for both layouts.
 """
 from __future__ import annotations
 
@@ -58,16 +63,18 @@ BOXSCORE_CONCURRENCY = 3
 # which opponent file is "live". Mutated in place (never reassigned) so imports stay valid.
 GAME_LOG_TARGETS: Dict[str, Dict[str, Any]] = {}
 
-# Exact header row of the Sidearm "Game-By-Game" table (lower-cased).
-GAME_LOG_HEADERS = [
-    "opponent", "date", "score", "w/l", "pts", "avg", "fgm/a", "pct", "3fg/a", "pct",
-    "ftm/a", "pct", "off", "def", "tot", "avg", "pf", "ast", "to", "blk", "stl",
-]
+# The table is recognised by its first four headers, then columns are looked up by name.
+GAME_LOG_LEAD_HEADERS = ["opponent", "date", "score", "w/l"]
+# Every one of these must exist (lower-cased). "pct" and "avg" repeat, so they are not used.
+GAME_LOG_REQUIRED = {
+    "opponent", "date", "score", "w/l", "fgm/a", "3fg/a", "ftm/a",
+    "off", "def", "tot", "pf", "ast", "to", "blk", "stl", "pts",
+}
 
 FetchHtml = Callable[[str], Awaitable[Optional[str]]]
 
 
-# ── Small helpers ────────────────────────────────────────────────────────────
+# -- Small helpers ------------------------------------------------------------------------
 def _today() -> date:
     try:
         from zoneinfo import ZoneInfo
@@ -91,10 +98,11 @@ def _ma(s: Any) -> Tuple[Optional[int], Optional[int]]:
 
 
 def _score_parts(score: str) -> Tuple[Optional[int], Optional[int]]:
-    return _ma(score)
+    m = re.match(r"^\s*(\d+)\s*-\s*(\d+)", str(score or ""))
+    return (int(m.group(1)), int(m.group(2))) if m else (None, None)
 
 
-# ── Schedule: who is the next home opponent? ─────────────────────────────────
+# -- Schedule: who is the next home opponent? ---------------------------------------------
 _MONTHS = {m: i for i, m in enumerate(
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
 
@@ -198,67 +206,90 @@ def resolve_game_log_roles(team_groups: List[Tuple[str, List[Dict[str, Any]]]],
     return roles
 
 
-# ── Game-By-Game table (on the stats page we already download) ───────────────
-def _find_game_log_table(soup: BeautifulSoup) -> Tuple[Optional[Any], str]:
+# -- Game-By-Game table (on the stats page we already download) ---------------------------
+def _find_game_log_table(soup: BeautifulSoup) -> Tuple[Optional[Any], Dict[str, int], str]:
+    """Return (table, {header_name: column_index}, status)."""
     candidate = None
     for table in soup.find_all("table"):
         first = table.find("tr")
         if not first:
             continue
         hdr = [_txt(c).lower() for c in first.find_all(["th", "td"])]
-        if hdr[:4] == GAME_LOG_HEADERS[:4]:
-            if hdr == GAME_LOG_HEADERS:
-                return table, "ok"
-            candidate = table
-    return (candidate, "layout_changed") if candidate else (None, "not_found")
+        if hdr[:4] != GAME_LOG_LEAD_HEADERS:
+            continue
+        cap = table.find("caption")
+        cap_txt = _txt(cap).lower() if cap else ""
+        if "opponents" in cap_txt or "comparison" in cap_txt:
+            continue        # the Opponents table has the very same headers as the Team table
+        idx: Dict[str, int] = {}
+        for i, h in enumerate(hdr):
+            idx.setdefault(h, i)             # first "pct" / "avg" wins; we never use those
+        if GAME_LOG_REQUIRED.issubset(idx):
+            return table, idx, "ok"
+        candidate = candidate or table
+    return (candidate, {}, "layout_changed") if candidate else (None, {}, "not_found")
+
+
+def _parse_date(text: str) -> str:
+    for fmt in ("%m/%d/%y", "%m/%d/%Y"):
+        try:
+            return datetime.strptime(text.strip(), fmt).date().isoformat()
+        except ValueError:
+            continue
+    return text
 
 
 def parse_game_log_table(soup: BeautifulSoup, stats_url: str) -> Tuple[List[Dict[str, Any]], str]:
-    table, status = _find_game_log_table(soup)
+    table, idx, status = _find_game_log_table(soup)
     if status != "ok":
         return [], status
+    need = max(idx[k] for k in GAME_LOG_REQUIRED) + 1
     games: List[Dict[str, Any]] = []
     for tr in table.find_all("tr")[1:]:
         cells = tr.find_all(["td", "th"])
-        if len(cells) < len(GAME_LOG_HEADERS):
+        if len(cells) < need:
             continue
         t = [_txt(c) for c in cells]
-        if t[0].lower() in ("total", "totals", "opponent", "opponents"):
+
+        def col(name: str) -> str:
+            return t[idx[name]]
+
+        if col("opponent").lower() in ("total", "totals", "opponent", "opponents"):
             continue
-        m = re.match(r"^(at|vs\.?|@)\s+(.*)$", t[0], re.I)
+        # Skip season-total rows (score is "-") and games not played yet (no score).
+        if not re.match(r"^\d+\s*-\s*\d+", col("score")):
+            continue
+        m = re.match(r"^(at|vs\.?|@)\s+(.*)$", col("opponent"), re.I)
         home_away = ""
         if m:
             home_away = "away" if m.group(1).lower() in ("at", "@") else "home"
-        link = cells[0].find("a", href=True)
-        opp_name = _txt(link) if link else (m.group(2) if m else t[0])
-        try:
-            iso = datetime.strptime(t[1], "%m/%d/%y").date().isoformat()
-        except ValueError:
-            iso = t[1]
-        rm = re.match(r"^([WLT])\b", t[3])
-        fgm, fga = _ma(t[6])
-        f3m, f3a = _ma(t[8])
-        ftm, fta = _ma(t[10])
+        link = cells[idx["opponent"]].find("a", href=True)
+        opp_name = _txt(link) if link else (m.group(2) if m else col("opponent"))
+        wl = col("w/l")
+        rm = re.match(r"^([WLT])\b", wl)
+        fgm, fga = _ma(col("fgm/a"))
+        f3m, f3a = _ma(col("3fg/a"))
+        ftm, fta = _ma(col("ftm/a"))
         games.append({
-            "date": iso,
+            "date": _parse_date(col("date")),
             "opponent": opp_name,
             "home_away": home_away,
-            "result": rm.group(1) if rm else t[3],
-            "ot": "OT" in t[3].upper(),
-            "score": t[2],
+            "result": rm.group(1) if rm else wl,
+            "ot": "OT" in (wl + " " + col("score")).upper(),
+            "score": col("score"),
             "boxscore_url": urljoin(stats_url, link["href"]) if link else "",
             "team": {
-                "pts": _i(t[4]), "fgm": fgm, "fga": fga, "fg3m": f3m, "fg3a": f3a,
-                "ftm": ftm, "fta": fta, "oreb": _i(t[12]), "dreb": _i(t[13]), "reb": _i(t[14]),
-                "pf": _i(t[16]), "ast": _i(t[17]), "to": _i(t[18]), "blk": _i(t[19]),
-                "stl": _i(t[20]),
+                "pts": _i(col("pts")), "fgm": fgm, "fga": fga, "fg3m": f3m, "fg3a": f3a,
+                "ftm": ftm, "fta": fta, "oreb": _i(col("off")), "dreb": _i(col("def")),
+                "reb": _i(col("tot")), "pf": _i(col("pf")), "ast": _i(col("ast")),
+                "to": _i(col("to")), "blk": _i(col("blk")), "stl": _i(col("stl")),
             },
             "opp": None,
         })
     return games, ("ok" if games else "not_found")
 
 
-# ── Box score (opponent side + 1H / 2H / OT points) ──────────────────────────
+# -- Box score (opponent side + 1H / 2H / OT points) --------------------------------------
 def _totals_from_cells(cells: List[str]) -> Optional[Dict[str, Optional[int]]]:
     idx = next((i for i, c in enumerate(cells) if re.match(r"^\d+\s*-\s*\d+$", c)), None)
     if idx is None or len(cells) < idx + 11:
@@ -303,17 +334,24 @@ def parse_boxscore(html: str, team_pts: Optional[int], opp_pts: Optional[int]
         return None
 
     def halves(final_pts: Optional[int]) -> Dict[str, Optional[int]]:
+        # Line score: header "Team | 1 | 2 | (OT...) | Total | Records(old style only)".
+        # Old style prefixes the winner's name with "Winner" and ends with a text record cell,
+        # so take the run of purely numeric cells after the team name.
         for table in soup.find_all("table"):
             first = table.find("tr")
             if not first or _txt(first.find(["th", "td"])).lower() != "team":
                 continue
-            for tr in table.find_all("tr"):
+            for tr in table.find_all("tr")[1:]:
                 cells = [_txt(c) for c in tr.find_all(["td", "th"])]
-                if len(cells) >= 4 and all(re.fullmatch(r"\d+", c) for c in cells[1:]):
-                    vals = [int(c) for c in cells[1:]]
-                    if vals[-1] == final_pts:
-                        return {"pts_1h": vals[0], "pts_2h": vals[1],
-                                "pts_ot": vals[-1] - vals[0] - vals[1]}
+                vals: List[int] = []
+                for c in cells[1:]:
+                    if re.fullmatch(r"\d+", c):
+                        vals.append(int(c))
+                    else:
+                        break
+                if len(vals) >= 3 and vals[-1] == final_pts:
+                    return {"pts_1h": vals[0], "pts_2h": vals[1],
+                            "pts_ot": vals[-1] - vals[0] - vals[1]}
         return {"pts_1h": None, "pts_2h": None, "pts_ot": None}
 
     our_extra = halves(team_pts)
@@ -321,7 +359,7 @@ def parse_boxscore(html: str, team_pts: Optional[int], opp_pts: Optional[int]
     return our_extra, opp_stats
 
 
-# ── Entry point used by scrape_single_team ───────────────────────────────────
+# -- Entry point used by scrape_single_team -----------------------------------------------
 async def collect_game_log(fetch_html: FetchHtml, stats_html: Optional[str], stats_url: str,
                            previous_games: Optional[List[Dict[str, Any]]],
                            label: str) -> Tuple[List[Dict[str, Any]], str]:
