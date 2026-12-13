@@ -68,6 +68,9 @@ OUT_DIR = REPO_ROOT / "docs" / "basketball"
 NON_CONF_CONFIG_PATH = SCRIPT_DIR / "non_conf_config.json"
 RUN_STATUS_FILE = "last_scan.json"
 
+sys.path.insert(0, str(SCRIPT_DIR))
+from game_logs import GAME_LOG_TARGETS, collect_game_log, resolve_game_log_roles
+
 CONCURRENCY_LIMIT = 5
 MIN_ROSTER_ENTRIES = 8
 MAX_CACHE_HOURS = 18
@@ -1516,6 +1519,8 @@ def write_run_status(sport: str, before: Dict[str, str]) -> None:
         "last_scan": now_iso(),
         "last_updated": max(stamps).isoformat() if stamps else None,
         "teams_updated": teams_updated,
+        "game_log_targets": GAME_LOG_TARGETS,        
+
     }
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     (OUT_DIR / RUN_STATUS_FILE).write_text(json.dumps(payload, indent=2), encoding="utf-8")
@@ -1771,6 +1776,21 @@ async def scrape_single_team(
         team_data["conference_team_stats"] = conf_stats
         team_data["players"] = merged_players
 
+        role = team_cfg.get("game_log_role")                              ← ADD all of these
+        if role:
+            prev = existing.get("games") if same_source else None
+            games, g_status = await collect_game_log(
+                lambda u: fetch_page_html(context, u),
+                stats_html, team_cfg["stats_url"], prev, label)
+            if g_status in ("not_found", "layout_changed") and prev:
+                games, g_status = prev, "kept_previous"
+            team_data["game_log_role"] = role
+            team_data["games_status"] = g_status
+            team_data["games"] = games
+
+        if not merged_players:
+
+
         if not merged_players:
             if existing.get("players") and same_source:
                 logger.warning(f"[{label}] No players parsed - keeping existing {slug}.json")
@@ -1782,7 +1802,9 @@ async def scrape_single_team(
 
 def build_non_conf_tasks(
     context: BrowserContext,
-    semaphore: asyncio.Semaphore
+    semaphore: asyncio.Semaphore,                      
+    roles: Optional[Dict[str, str]] = None             
+
 ) -> List[Any]:
     config = load_non_conf_config()
     tasks = []
@@ -1805,6 +1827,7 @@ def build_non_conf_tasks(
             "slug": NON_CONF_SLUGS[gender],
             "stats_url": stats_url,
             "roster_candidates": candidates,
+            "game_log_role": (roles or {}).get(NON_CONF_SLUGS[gender]),   ← ADD (12 spaces)
             "is_non_conf": True,
         }
         tasks.append(scrape_single_team(context, team_cfg, gender, semaphore))
@@ -1847,7 +1870,8 @@ async def run_scraper(gender_filter: str = "all", only: Optional[List[str]] = No
             team_groups.append(("men", MENS_TEAMS_CONFIG))
         if gender_filter in ("all", "women"):
             team_groups.append(("women", WOMENS_TEAMS_CONFIG))
-
+        
+        roles = resolve_game_log_roles(team_groups, load_non_conf_config(), NON_CONF_SLUGS)
         tasks = []
         total_teams = 0
         for gender, teams in team_groups:
@@ -1859,11 +1883,12 @@ async def run_scraper(gender_filter: str = "all", only: Optional[List[str]] = No
                 cfg = dict(team_cfg)
                 cfg["roster_candidates"] = [team_cfg["roster_url"]]
                 cfg["is_non_conf"] = False
+                cfg["game_log_role"] = roles.get(cfg["slug"])                
                 tasks.append(scrape_single_team(context, cfg, gender, semaphore))
                 total_teams += 1
 
         if not only:
-            non_conf_tasks = build_non_conf_tasks(context, semaphore)
+            non_conf_tasks = build_non_conf_tasks(context, semaphore, roles)
             tasks.extend(non_conf_tasks)
             total_teams += len(non_conf_tasks)
 
