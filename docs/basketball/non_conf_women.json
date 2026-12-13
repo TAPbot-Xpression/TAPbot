@@ -2,9 +2,9 @@
   "team": "Green Bay",
   "slug": "non_conf_women",
   "gender": "women",
-  "last_scan": "2026-12-13T23:10:11.313008+00:00",
-  "last_updated": "2026-12-13T23:10:11.313008+00:00",
-  "generated_at": "2026-12-13T23:10:11.313008+00:00",
+  "last_scan": "2026-12-13T23:18:50.326901+00:00",
+  "last_updated": "2026-12-13T23:18:50.326901+00:00",
+  "generated_at": "2026-12-13T23:18:50.326901+00:00",
   "display_name": "Non-Conf",
   "is_non_conf": true,
   "status": "ok",
@@ -425,7 +425,7 @@
     }
   ],
   "game_log_role": "next_home_opponent",
-  "games_status": "partial",
+  "games_status": "ok",
   "games": [
     {
       "date": "2026-11-03",
@@ -450,9 +450,31 @@
         "ast": 10,
         "to": 15,
         "blk": 1,
-        "stl": 9
+        "stl": 9,
+        "pts_1h": 18,
+        "pts_2h": 13,
+        "pts_ot": 29
       },
-      "opp": null
+      "opp": {
+        "pts": 76,
+        "fgm": 29,
+        "fga": 64,
+        "fg3m": 7,
+        "fg3a": 23,
+        "ftm": 11,
+        "fta": 14,
+        "oreb": 14,
+        "dreb": 30,
+        "reb": 44,
+        "pf": 16,
+        "ast": 17,
+        "to": 17,
+        "blk": 8,
+        "stl": 10,
+        "pts_1h": 16,
+        "pts_2h": 17,
+        "pts_ot": 43
+      }
     },
     {
       "date": "2026-11-07",
@@ -477,9 +499,31 @@
         "ast": 18,
         "to": 7,
         "blk": 3,
-        "stl": 10
+        "stl": 10,
+        "pts_1h": 21,
+        "pts_2h": 23,
+        "pts_ot": 38
       },
-      "opp": null
+      "opp": {
+        "pts": 48,
+        "fgm": 16,
+        "fga": 49,
+        "fg3m": 7,
+        "fg3a": 24,
+        "ftm": 9,
+        "fta": 10,
+        "oreb": 10,
+        "dreb": 23,
+        "reb": 33,
+        "pf": 31,
+        "ast": 10,
+        "to": 23,
+        "blk": 1,
+        "stl": 2,
+        "pts_1h": 13,
+        "pts_2h": 10,
+        "pts_ot": 25
+      }
     },
     {
       "date": "2026-11-11",
@@ -504,9 +548,31 @@
         "ast": 12,
         "to": 15,
         "blk": 4,
-        "stl": 12
+        "stl": 12,
+        "pts_1h": 15,
+        "pts_2h": 14,
+        "pts_ot": 37
       },
-      "opp": null
+      "opp": {
+        "pts": 75,
+        "fgm": 24,
+        "fga": 52,
+        "fg3m": 8,
+        "fg3a": 17,
+        "ftm": 19,
+        "fta": 24,
+        "oreb": 8,
+        "dreb": 29,
+        "reb": 37,
+        "pf": 9,
+        "ast": 13,
+        "to": 19,
+        "blk": 1,
+        "stl": 7,
+        "pts_1h": 22,
+        "pts_2h": 5,
+        "pts_ot": 48
+      }
     },
     {
       "date": "2026-11-14",
@@ -531,9 +597,31 @@
         "ast": 21,
         "to": 19,
         "blk": 2,
-        "stl": 8
+        "stl": 8,
+        "pts_1h": 27,
+        "pts_2h": 20,
+        "pts_ot": 34
       },
-      "opp": null
+      "opp": {
+        "pts": 76,
+        "fgm": 27,
+        "fga": 59,
+        "fg3m": 8,
+        "fg3a": 32,
+        "ftm": 14,
+        "fta": 21,
+        "oreb": 13,
+        "dreb": 19,
+        "reb": 32,
+        "pf": 25,
+        "ast": 18,
+        "to": 16,
+        "blk": 4,
+        "stl": 14,
+        "pts_1h": 12,
+        "pts_2h": 20,
+        "pts_ot": 44
+      }
     },
     {
       "date": "2026-11-18",
@@ -558,9 +646,31 @@
         "ast": 11,
         "to": 11,
         "blk": 2,
-        "stl": 2
+        "stl": 2,
+        "pts_1h": 15,
+        "pts_2h": 14,
+        "pts_ot": 28
       },
-      "opp": null
+      "opp": {
+        "pts": 89,
+        "fgm": 34,
+        "fga": 71,
+        "fg3m": 10,
+        "fg3a": 30,
+        "ftm": 11,
+        "fta": 13,
+        "oreb": 16,
+        "dreb": 32,
+        "reb": 48,
+        "pf": 15,
+        "ast": 23,
+        "to": 9,
+        "blk": 3,
+        "stl": 6,
+        "pts_1h": 29,
+        "pts_2h": 20,
+        "pts_ot": 40
+      }
     },
     {
       "date": "2026-11-23",
@@ -585,9 +695,31 @@
         "ast": 15,
         "to": 11,
         "blk": 1,
-        "stl": 8
+        "stl": 8,
+        "pts_1h": 21,
+        "pts_2h": 15,
+        "pts_ot": 39
       },
-      "opp": null
+      "opp": {
+        "pts": 71,
+        "fgm": 25,
+        "fga": 58,
+        "fg3m": 13,
+        "fg3a": 28,
+        "ftm": 8,
+        "fta": 9,
+        "oreb": 9,
+        "dreb": 23,
+        "reb": 32,
+        "pf": 20,
+        "ast": 20,
+        "to": 17,
+        "blk": 2,
+        "stl": 7,
+        "pts_1h": 7,
+        "pts_2h": 20,
+        "pts_ot": 44
+      }
     },
     {
       "date": "2026-11-28",
@@ -612,9 +744,31 @@
         "ast": 23,
         "to": 11,
         "blk": 2,
-        "stl": 11
+        "stl": 11,
+        "pts_1h": 24,
+        "pts_2h": 27,
+        "pts_ot": 39
       },
-      "opp": null
+      "opp": {
+        "pts": 45,
+        "fgm": 18,
+        "fga": 53,
+        "fg3m": 3,
+        "fg3a": 10,
+        "ftm": 6,
+        "fta": 10,
+        "oreb": 8,
+        "dreb": 20,
+        "reb": 28,
+        "pf": 16,
+        "ast": 7,
+        "to": 22,
+        "blk": 3,
+        "stl": 6,
+        "pts_1h": 15,
+        "pts_2h": 7,
+        "pts_ot": 23
+      }
     },
     {
       "date": "2026-12-03",
@@ -639,9 +793,31 @@
         "ast": 15,
         "to": 11,
         "blk": 5,
-        "stl": 10
+        "stl": 10,
+        "pts_1h": 11,
+        "pts_2h": 11,
+        "pts_ot": 42
       },
-      "opp": null
+      "opp": {
+        "pts": 53,
+        "fgm": 20,
+        "fga": 58,
+        "fg3m": 6,
+        "fg3a": 26,
+        "ftm": 7,
+        "fta": 9,
+        "oreb": 15,
+        "dreb": 23,
+        "reb": 38,
+        "pf": 17,
+        "ast": 7,
+        "to": 23,
+        "blk": 1,
+        "stl": 7,
+        "pts_1h": 17,
+        "pts_2h": 16,
+        "pts_ot": 20
+      }
     },
     {
       "date": "2026-12-05",
@@ -666,9 +842,31 @@
         "ast": 21,
         "to": 8,
         "blk": 1,
-        "stl": 10
+        "stl": 10,
+        "pts_1h": 22,
+        "pts_2h": 20,
+        "pts_ot": 34
       },
-      "opp": null
+      "opp": {
+        "pts": 72,
+        "fgm": 26,
+        "fga": 50,
+        "fg3m": 10,
+        "fg3a": 21,
+        "ftm": 10,
+        "fta": 12,
+        "oreb": 4,
+        "dreb": 26,
+        "reb": 30,
+        "pf": 9,
+        "ast": 20,
+        "to": 17,
+        "blk": 3,
+        "stl": 3,
+        "pts_1h": 17,
+        "pts_2h": 16,
+        "pts_ot": 39
+      }
     },
     {
       "date": "2026-12-09",
@@ -693,9 +891,31 @@
         "ast": 22,
         "to": 7,
         "blk": 5,
-        "stl": 17
+        "stl": 17,
+        "pts_1h": 25,
+        "pts_2h": 19,
+        "pts_ot": 56
       },
-      "opp": null
+      "opp": {
+        "pts": 44,
+        "fgm": 15,
+        "fga": 58,
+        "fg3m": 7,
+        "fg3a": 27,
+        "ftm": 7,
+        "fta": 10,
+        "oreb": 10,
+        "dreb": 25,
+        "reb": 35,
+        "pf": 20,
+        "ast": 12,
+        "to": 20,
+        "blk": 1,
+        "stl": 5,
+        "pts_1h": 3,
+        "pts_2h": 13,
+        "pts_ot": 28
+      }
     },
     {
       "date": "2026-12-12",
@@ -720,9 +940,31 @@
         "ast": 12,
         "to": 12,
         "blk": 1,
-        "stl": 10
+        "stl": 10,
+        "pts_1h": 12,
+        "pts_2h": 14,
+        "pts_ot": 44
       },
-      "opp": null
+      "opp": {
+        "pts": 63,
+        "fgm": 23,
+        "fga": 61,
+        "fg3m": 5,
+        "fg3a": 31,
+        "ftm": 12,
+        "fta": 15,
+        "oreb": 12,
+        "dreb": 29,
+        "reb": 41,
+        "pf": 22,
+        "ast": 14,
+        "to": 16,
+        "blk": 4,
+        "stl": 8,
+        "pts_1h": 16,
+        "pts_2h": 21,
+        "pts_ot": 26
+      }
     }
   ]
 }

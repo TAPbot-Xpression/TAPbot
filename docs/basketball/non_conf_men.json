@@ -2,9 +2,9 @@
   "team": "UC San Diego",
   "slug": "non_conf_men",
   "gender": "men",
-  "last_scan": "2026-12-13T23:09:59.031389+00:00",
-  "last_updated": "2026-12-13T23:09:59.031389+00:00",
-  "generated_at": "2026-12-13T23:09:59.031389+00:00",
+  "last_scan": "2026-12-13T23:18:51.626215+00:00",
+  "last_updated": "2026-12-13T23:18:51.626215+00:00",
+  "generated_at": "2026-12-13T23:18:51.626215+00:00",
   "display_name": "Non-Conf",
   "is_non_conf": true,
   "status": "ok",
@@ -479,7 +479,7 @@
     }
   ],
   "game_log_role": "next_home_opponent",
-  "games_status": "partial",
+  "games_status": "ok",
   "games": [
     {
       "date": "2026-11-02",
@@ -504,9 +504,31 @@
         "ast": 16,
         "to": 8,
         "blk": 2,
-        "stl": 9
+        "stl": 9,
+        "pts_1h": 40,
+        "pts_2h": 60,
+        "pts_ot": 0
       },
-      "opp": null
+      "opp": {
+        "pts": 75,
+        "fgm": 26,
+        "fga": 64,
+        "fg3m": 10,
+        "fg3a": 30,
+        "ftm": 13,
+        "fta": 21,
+        "oreb": 8,
+        "dreb": 29,
+        "reb": 37,
+        "pf": 23,
+        "ast": 11,
+        "to": 12,
+        "blk": 3,
+        "stl": 4,
+        "pts_1h": 44,
+        "pts_2h": 31,
+        "pts_ot": 0
+      }
     },
     {
       "date": "2026-11-07",
@@ -531,9 +553,31 @@
         "ast": 11,
         "to": 8,
         "blk": 1,
-        "stl": 8
+        "stl": 8,
+        "pts_1h": 32,
+        "pts_2h": 49,
+        "pts_ot": 0
       },
-      "opp": null
+      "opp": {
+        "pts": 65,
+        "fgm": 26,
+        "fga": 68,
+        "fg3m": 9,
+        "fg3a": 37,
+        "ftm": 4,
+        "fta": 5,
+        "oreb": 16,
+        "dreb": 24,
+        "reb": 40,
+        "pf": 12,
+        "ast": 14,
+        "to": 13,
+        "blk": 5,
+        "stl": 4,
+        "pts_1h": 36,
+        "pts_2h": 29,
+        "pts_ot": 0
+      }
     },
     {
       "date": "2026-11-13",
@@ -558,9 +602,31 @@
         "ast": 15,
         "to": 13,
         "blk": 1,
-        "stl": 6
+        "stl": 6,
+        "pts_1h": 34,
+        "pts_2h": 48,
+        "pts_ot": 0
       },
-      "opp": null
+      "opp": {
+        "pts": 120,
+        "fgm": 42,
+        "fga": 68,
+        "fg3m": 21,
+        "fg3a": 38,
+        "ftm": 15,
+        "fta": 18,
+        "oreb": 7,
+        "dreb": 31,
+        "reb": 38,
+        "pf": 12,
+        "ast": 24,
+        "to": 9,
+        "blk": 1,
+        "stl": 7,
+        "pts_1h": 73,
+        "pts_2h": 47,
+        "pts_ot": 0
+      }
     },
     {
       "date": "2026-11-16",
@@ -585,9 +651,31 @@
         "ast": 21,
         "to": 8,
         "blk": 0,
-        "stl": 9
+        "stl": 9,
+        "pts_1h": 52,
+        "pts_2h": 45,
+        "pts_ot": 0
       },
-      "opp": null
+      "opp": {
+        "pts": 92,
+        "fgm": 33,
+        "fga": 61,
+        "fg3m": 7,
+        "fg3a": 23,
+        "ftm": 19,
+        "fta": 22,
+        "oreb": 8,
+        "dreb": 26,
+        "reb": 34,
+        "pf": 26,
+        "ast": 12,
+        "to": 16,
+        "blk": 6,
+        "stl": 7,
+        "pts_1h": 49,
+        "pts_2h": 43,
+        "pts_ot": 0
+      }
     },
     {
       "date": "2026-11-22",
@@ -612,9 +700,31 @@
         "ast": 18,
         "to": 16,
         "blk": 3,
-        "stl": 8
+        "stl": 8,
+        "pts_1h": 23,
+        "pts_2h": 41,
+        "pts_ot": 0
       },
-      "opp": null
+      "opp": {
+        "pts": 90,
+        "fgm": 29,
+        "fga": 59,
+        "fg3m": 11,
+        "fg3a": 27,
+        "ftm": 21,
+        "fta": 30,
+        "oreb": 13,
+        "dreb": 26,
+        "reb": 39,
+        "pf": 19,
+        "ast": 16,
+        "to": 11,
+        "blk": 2,
+        "stl": 10,
+        "pts_1h": 46,
+        "pts_2h": 44,
+        "pts_ot": 0
+      }
     },
     {
       "date": "2026-11-23",
@@ -639,9 +749,31 @@
         "ast": 16,
         "to": 8,
         "blk": 4,
-        "stl": 6
+        "stl": 6,
+        "pts_1h": 42,
+        "pts_2h": 37,
+        "pts_ot": 0
       },
-      "opp": null
+      "opp": {
+        "pts": 88,
+        "fgm": 26,
+        "fga": 50,
+        "fg3m": 11,
+        "fg3a": 25,
+        "ftm": 25,
+        "fta": 31,
+        "oreb": 10,
+        "dreb": 21,
+        "reb": 31,
+        "pf": 14,
+        "ast": 18,
+        "to": 11,
+        "blk": 3,
+        "stl": 3,
+        "pts_1h": 43,
+        "pts_2h": 45,
+        "pts_ot": 0
+      }
     },
     {
       "date": "2026-11-28",
@@ -666,9 +798,31 @@
         "ast": 9,
         "to": 9,
         "blk": 5,
-        "stl": 9
+        "stl": 9,
+        "pts_1h": 32,
+        "pts_2h": 52,
+        "pts_ot": 0
       },
-      "opp": null
+      "opp": {
+        "pts": 77,
+        "fgm": 27,
+        "fga": 73,
+        "fg3m": 8,
+        "fg3a": 36,
+        "ftm": 15,
+        "fta": 19,
+        "oreb": 25,
+        "dreb": 24,
+        "reb": 49,
+        "pf": 23,
+        "ast": 15,
+        "to": 16,
+        "blk": 7,
+        "stl": 4,
+        "pts_1h": 35,
+        "pts_2h": 42,
+        "pts_ot": 0
+      }
     },
     {
       "date": "2026-12-03",
@@ -693,9 +847,31 @@
         "ast": 18,
         "to": 9,
         "blk": 3,
-        "stl": 3
+        "stl": 3,
+        "pts_1h": 36,
+        "pts_2h": 41,
+        "pts_ot": 0
       },
-      "opp": null
+      "opp": {
+        "pts": 83,
+        "fgm": 27,
+        "fga": 59,
+        "fg3m": 13,
+        "fg3a": 29,
+        "ftm": 16,
+        "fta": 23,
+        "oreb": 8,
+        "dreb": 29,
+        "reb": 37,
+        "pf": 22,
+        "ast": 18,
+        "to": 8,
+        "blk": 2,
+        "stl": 3,
+        "pts_1h": 31,
+        "pts_2h": 52,
+        "pts_ot": 0
+      }
     },
     {
       "date": "2026-12-05",
@@ -720,9 +896,31 @@
         "ast": 7,
         "to": 18,
         "blk": 1,
-        "stl": 3
+        "stl": 3,
+        "pts_1h": 26,
+        "pts_2h": 31,
+        "pts_ot": 0
       },
-      "opp": null
+      "opp": {
+        "pts": 77,
+        "fgm": 28,
+        "fga": 62,
+        "fg3m": 6,
+        "fg3a": 21,
+        "ftm": 15,
+        "fta": 23,
+        "oreb": 12,
+        "dreb": 27,
+        "reb": 39,
+        "pf": 16,
+        "ast": 11,
+        "to": 8,
+        "blk": 4,
+        "stl": 13,
+        "pts_1h": 41,
+        "pts_2h": 36,
+        "pts_ot": 0
+      }
     },
     {
       "date": "2026-12-12",
@@ -747,9 +945,31 @@
         "ast": 20,
         "to": 7,
         "blk": 2,
-        "stl": 9
+        "stl": 9,
+        "pts_1h": 46,
+        "pts_2h": 45,
+        "pts_ot": 0
       },
-      "opp": null
+      "opp": {
+        "pts": 57,
+        "fgm": 19,
+        "fga": 58,
+        "fg3m": 11,
+        "fg3a": 29,
+        "ftm": 8,
+        "fta": 11,
+        "oreb": 10,
+        "dreb": 20,
+        "reb": 30,
+        "pf": 20,
+        "ast": 12,
+        "to": 13,
+        "blk": 4,
+        "stl": 3,
+        "pts_1h": 22,
+        "pts_2h": 35,
+        "pts_ot": 0
+      }
     }
   ]
 }
