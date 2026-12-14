@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Apply saved light/dark mode before first paint (same key as the other TAPbot sites) -->
+  <!-- Apply saved light/dark mode before first paint -->
   <script>
     try { document.documentElement.setAttribute('data-color-mode', localStorage.getItem('tap_color_mode') || 'dark'); } catch (e) {}
   </script>
@@ -81,11 +81,13 @@
       transition: background-color 0.25s, color 0.25s;
     }
 
-    .container { max-width: 1360px; margin: 0 auto; }
+    .container { max-width: 1400px; margin: 0 auto; }
 
     /* ── TAPbot Back Button ─────────────────────────────────────────────────── */
     .tap-back {
-      display: inline-flex; align-items: center; gap: .45rem;
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
       margin: 0 0 1.25rem;
       padding: .45rem .85rem;
       background: var(--surface);
@@ -236,7 +238,7 @@
       font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 0.55rem;
       transition: all 0.15s ease;
@@ -249,7 +251,7 @@
       box-shadow: 0 0 15px color-mix(in srgb, var(--pc) 38%, transparent);
     }
     .team-pill:disabled { opacity: 0.35; cursor: not-allowed; }
-    .team-pill.non-conf { border-style: dashed; border-color: var(--border-light); margin-left: 0.3rem; }
+    .team-pill.non-conf { border-style: dashed; border-color: var(--border-light); }
     .team-pill.non-conf.active { border-style: solid; border-color: var(--pc); }
     .team-pill-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--pc); display: inline-block; }
     .team-pill-dot.ring { background: transparent; border: 2px solid var(--pc); }
@@ -307,18 +309,18 @@
     .table-wrap { overflow-x: auto; }
 
     /* ── League table ───────────────────────────────────────────────────────── */
-    table { width: 100%; border-collapse: collapse; font-size: 1.02rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 1.05rem; }
 
     thead th {
       background: rgba(0,0,0,0.15);
       color: var(--text-muted);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 700;
       padding: 0.8rem 0.85rem;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
-      text-align: center;
+      text-align: right;
       cursor: pointer;
       user-select: none;
     }
@@ -333,6 +335,7 @@
       padding: 0.55rem 0.85rem 0.4rem;
       border-bottom: 1px solid var(--border);
       border-left: 1px solid var(--border);
+      text-align: center;
     }
     thead th.col-left { text-align: left; }
     thead th:hover:not(.group-th) { color: var(--text); background: var(--team-glow); }
@@ -340,24 +343,25 @@
     .sort-ind { display: inline-block; width: 0.9em; margin-left: 0.25rem; font-size: 0.7rem; }
 
     tbody td {
-      padding: 0.78rem 0.85rem;
+      padding: 0.8rem 0.85rem;
       border-bottom: 1px solid rgba(255,255,255,0.03);
       color: var(--text);
       white-space: nowrap;
-      text-align: center;
+      text-align: right;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.97rem;
+      font-size: 1.08rem;
+      font-weight: 700;
     }
     [data-color-mode="light"] tbody td { border-bottom-color: rgba(0,0,0,0.05); }
 
-    tbody td .sub { display: block; font-size: 0.72rem; color: var(--text-muted); margin-top: 1px; }
-    tbody td.missing { color: var(--text-faint); }
+    tbody td .sub { display: block; font-size: 0.72rem; font-weight: 600; color: var(--text-muted); margin-top: 1px; }
+    tbody td.missing { color: var(--text-faint); font-weight: 500; }
 
     tbody tr:last-child td { border-bottom: none; }
     tbody tr:hover td { background: rgba(255,255,255,0.025); }
     [data-color-mode="light"] tbody tr:hover td { background: rgba(0,0,0,0.03); }
 
-    /* sticky team column */
+    /* Compact sticky team column */
     .sticky-col { position: sticky; left: 0; z-index: 2; background: var(--surface); }
     thead th.sticky-col { background: var(--surface-2); z-index: 3; }
     tbody tr:hover td.sticky-col { background: var(--surface-2); }
@@ -366,29 +370,32 @@
       text-align: left;
       font-family: 'Inter', sans-serif;
       font-weight: 700;
-      min-width: 210px;
+      min-width: 175px;
+      max-width: 240px;
+      padding: 0.75rem 0.75rem;
       box-shadow: 1px 0 0 var(--border);
     }
-    .team-cell-inner { display: flex; align-items: center; gap: 0.7rem; }
-    .team-cell-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex-shrink: 0; }
+    .team-cell-inner { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
+    .team-cell-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex-shrink: 0; }
     .team-cell-dot.ring { background: transparent; border: 2px solid var(--c); }
-    .team-cell-name { color: var(--text); }
+    .team-cell-name { color: var(--text); font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
     .nc-tag {
-      font: 700 0.65rem/1 'JetBrains Mono', monospace;
-      letter-spacing: 0.08em;
+      font: 700 0.62rem/1 'JetBrains Mono', monospace;
+      letter-spacing: 0.06em;
       color: var(--text-muted);
       border: 1px solid var(--border-light);
       border-radius: 999px;
-      padding: 0.18rem 0.45rem;
+      padding: 0.15rem 0.4rem;
+      flex-shrink: 0;
     }
-    .warn-tag { color: var(--amber); font-size: 0.8rem; cursor: help; }
+    .warn-tag { color: var(--amber); font-size: 0.8rem; cursor: help; margin-left: 0.2rem; }
 
     .rank-num-pill {
       font-family: 'JetBrains Mono', monospace;
       font-weight: 800;
-      font-size: 0.85rem;
-      width: 30px;
-      height: 30px;
+      font-size: 0.8rem;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -397,13 +404,13 @@
       color: var(--text-muted);
       flex-shrink: 0;
     }
-    .rank-1 .rank-num-pill, .rank-num-pill.r1 { background: var(--gold);   color: #0b1220; }
+    .rank-num-pill.r1 { background: var(--gold);   color: #0b1220; }
     .rank-num-pill.r2 { background: var(--silver); color: #0b1220; }
     .rank-num-pill.r3 { background: var(--bronze); color: #0b1220; }
 
-    td.tint-1 { background: var(--gold-bg);   box-shadow: inset 0 -2px 0 var(--gold); }
+    td.tint-1 { background: var(--gold-bg);   box-shadow: inset 0 -2px 0 var(--gold); color: var(--gold); }
     td.tint-2 { background: var(--silver-bg); box-shadow: inset 0 -2px 0 var(--silver); }
-    td.tint-3 { background: var(--bronze-bg); box-shadow: inset 0 -2px 0 var(--bronze); }
+    td.tint-3 { background: var(--bronze-bg); box-shadow: inset 0 -2px 0 var(--bronze); color: var(--bronze); }
     tbody tr:hover td.tint-1 { background: var(--gold-bg); }
     tbody tr:hover td.tint-2 { background: var(--silver-bg); }
     tbody tr:hover td.tint-3 { background: var(--bronze-bg); }
@@ -424,7 +431,7 @@
       background: linear-gradient(135deg, color-mix(in srgb, var(--c) 28%, var(--surface-2)) 0%, var(--surface-2) 100%);
     }
     .cmp-team.a { justify-content: flex-end; text-align: right; }
-    .cmp-team.b { justify-content: flex-start; flex-direction: row-reverse; text-align: left; }
+    .cmp-team.b { justify-content: flex-start; text-align: left; }
     .cmp-badge {
       background: var(--c);
       color: #0b1220;
@@ -489,12 +496,23 @@
     .cmp-side.b .cmp-bar { left: 0; }
     .cmp-side.win .cmp-bar { opacity: 0.32; }
     .cmp-side > *:not(.cmp-bar) { position: relative; z-index: 1; }
-    .cmp-val { font: 800 1.3rem 'JetBrains Mono', monospace; color: var(--text); line-height: 1.1; text-align: inherit; }
-    .cmp-val .sub { display: block; font-size: 0.72rem; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
-    .cmp-side.win .cmp-val { color: var(--c); }
-    [data-color-mode="light"] .cmp-side.win .cmp-val { filter: brightness(0.8); }
+
+    /* Muted for non-winners, bold/white-or-black for winners */
+    .cmp-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.1;
+      text-align: inherit;
+    }
+    .cmp-side.win .cmp-val {
+      color: var(--text);
+      font-weight: 900;
+    }
+
     .cmp-rank { font: 700 0.74rem 'JetBrains Mono', monospace; color: var(--text-muted); }
-    .cmp-check { font-size: 0.95rem; color: var(--c); }
+    .cmp-check { font-size: 1rem; color: var(--team-accent); font-weight: 800; }
 
     .cmp-label {
       background: var(--surface-2);
@@ -566,6 +584,19 @@
 
     .hidden { display: none !important; }
 
+    /* ── Footer ──────────────────────────────────────────────────────────────── */
+    footer {
+      margin-top: 3.5rem;
+      padding-top: 1.75rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    footer a { color: var(--team-accent); text-decoration: none; font-weight: 600; transition: color 0.15s ease; }
+    footer a:hover { text-decoration: underline; }
+
     @media (max-width: 760px) {
       body { padding: 1.5rem 0.85rem 3rem; }
       .cmp-head, .cmp-row { grid-template-columns: 1fr 96px 1fr; }
@@ -610,9 +641,9 @@
   <!-- View switcher -->
   <section class="selector-block">
     <span class="section-caption">View</span>
-    <div class="toggle-group-wrap" role="group" aria-label="View">
+    <div class="toggle-group-wrap" role="group" aria-label="View Switcher">
       <button class="toggle-btn active" id="btnViewTable"   onclick="setView('table')">📊 All Teams</button>
-      <button class="toggle-btn"        id="btnViewCompare" onclick="setView('compare')">⚔️ Compare</button>
+      <button class="toggle-btn"        id="btnViewCompare" onclick="setView('compare')">⚔️ Compare Teams</button>
     </div>
   </section>
 
@@ -620,11 +651,11 @@
 
   <!-- ═════════ VIEW: ALL TEAMS ═════════ -->
   <section id="viewTable">
-    <div class="hint">Click any column header to rank all teams by that stat. Click it again to reverse the order.</div>
+    <div class="hint">Click any column header to rank all conference teams by that stat. Click again to reverse order.</div>
     <div class="table-card">
       <div class="table-card-header">
         <div>
-          <div class="table-card-title">League Table · Team Stats</div>
+          <div class="table-card-title">PFL Table · Team Stats</div>
           <div class="table-card-sub" id="tableSub">—</div>
         </div>
         <div class="status-bar"><span class="status-dot" id="statusDot"></span><span id="statusText">Loading…</span></div>
@@ -639,7 +670,7 @@
     </div>
   </section>
 
-  <!-- ═════════ VIEW: COMPARE ═════════ -->
+  <!-- ═════════ VIEW: COMPARE TEAMS ═════════ -->
   <section id="viewCompare" class="hidden">
     <div class="compare-picker">
       <div>
@@ -669,25 +700,30 @@
     </div>
   </section>
 
+  <!-- Footer -->
+  <footer>
+    <a href="https://github.com/TAPbot-Xpression/TAPbot" target="_blank" rel="noopener noreferrer">
+      TAPbot - Developed by St. Thomas Athletics - Hosted on GitHub
+    </a>
+  </footer>
+
 </div>
 
 <script>
-  // ── Teams (file = docs/football/<id>.json, written by scrape_pfl_football.py) ─
-  // Non-conference opponent file is written by the scraper as non_conf_<key>.json
-  // (key "football" in non_conf_config.json -> non_conf_football.json).
+  // ── Teams (file = docs/football/<id>.json, written by scrape_pfl_football.py)
   const TEAMS = [
-    { id: 'st_thomas',      name: 'St. Thomas',     color: '#8b5cf6' },
-    { id: 'butler',         name: 'Butler',         color: '#2563eb' },
-    { id: 'dayton',         name: 'Dayton',         color: '#f43f5e' },
-    { id: 'davidson',       name: 'Davidson',       color: '#b91c1c' },
-    { id: 'drake',          name: 'Drake',          color: '#0284c7' },
-    { id: 'marist',         name: 'Marist',         color: '#ef4444' },
-    { id: 'morehead_state', name: 'Morehead State', color: '#fbbf24' },
-    { id: 'presbyterian',   name: 'Presbyterian',   color: '#6366f1' },
-    { id: 'san_diego',      name: 'San Diego',      color: '#7dd3fc' },
-    { id: 'stetson',        name: 'Stetson',        color: '#10b981' },
-    { id: 'valparaiso',     name: 'Valparaiso',     color: '#a16207' },
-    { id: 'non_conf_football', name: 'Non-Conf',    color: '#94a3b8', nonConf: true }
+    { id: 'st_thomas',         name: 'St. Thomas',     color: '#8b5cf6', acronym: 'UST' },
+    { id: 'butler',            name: 'Butler',         color: '#2563eb', acronym: 'BUT' },
+    { id: 'dayton',            name: 'Dayton',         color: '#f43f5e', acronym: 'DAY' },
+    { id: 'davidson',          name: 'Davidson',       color: '#b91c1c', acronym: 'DAV' },
+    { id: 'drake',             name: 'Drake',          color: '#0284c7', acronym: 'DRA' },
+    { id: 'marist',            name: 'Marist',         color: '#ef4444', acronym: 'MRST' },
+    { id: 'morehead_state',    name: 'Morehead State', color: '#fbbf24', acronym: 'MORE' },
+    { id: 'presbyterian',      name: 'Presbyterian',   color: '#6366f1', acronym: 'PC' },
+    { id: 'san_diego',         name: 'San Diego',      color: '#7dd3fc', acronym: 'USD' },
+    { id: 'stetson',           name: 'Stetson',        color: '#10b981', acronym: 'STET' },
+    { id: 'valparaiso',        name: 'Valparaiso',     color: '#a16207', acronym: 'VAL' },
+    { id: 'non_conf_football', name: 'Non-Conf Opponent', color: '#94a3b8', acronym: 'NC', nonConf: true }
   ];
 
   // ── Stat definitions ────────────────────────────────────────────────────────
@@ -720,8 +756,8 @@
   }, []);
 
   // ── State ───────────────────────────────────────────────────────────────────
-  const DATA = {};              // id -> { ...team, json }
-  const FAILED = [];            // names of PFL teams whose JSON could not be loaded
+  let DATA = {};              // id -> { ...team, json }
+  let FAILED = [];            // names of PFL teams whose JSON could not be loaded
   let LAST_SCAN = null;         // docs/football/last_scan.json
   let view = 'table';
   let sortKey = 'ppg';          // 'team' or a stat key
@@ -783,8 +819,7 @@
   function pflIds() { return TEAMS.filter(t => !t.nonConf && DATA[t.id]).map(t => t.id); }
   function loadedTeams() { return TEAMS.filter(t => DATA[t.id]).map(t => DATA[t.id]); }
 
-
-  // rank among PFL teams only (ties share a rank: 1,1,3...)
+  // rank among PFL teams only
   function rankMap(stat) {
     const arr = pflIds().map(id => ({ id, v: sortVal(stat, getRaw(id, stat)) })).filter(x => x.v !== null);
     arr.sort((x, y) => stat.dir === 'low' ? x.v - y.v : y.v - x.v);
@@ -800,7 +835,15 @@
     return d.toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
   }
 
-  function teamName(id) { return DATA[id] ? DATA[id].name : id; }
+  function teamName(id) {
+    const d = DATA[id];
+    if (!d) return id;
+    if (d.nonConf) {
+      const n = d.json && d.json.team;
+      return (n && n !== 'Non-Conf' && n !== 'Non-Conf Opponent' && n !== 'Non-Conference Opponent') ? n : 'Non-Conf Opponent';
+    }
+    return d.name;
+  }
 
   // ── Theme ───────────────────────────────────────────────────────────────────
   function applyColorMode(mode) {
@@ -896,6 +939,7 @@
       const d = DATA[t.id];
       const status = d.json.team_stats_status;
       const missing = (d.json.team_stats_missing || []);
+      const displayName = teamName(t.id);
       let warn = '';
       if (status && status !== 'ok') {
         const why = status === 'kept_previous' ? 'Showing last good data (latest scrape found no stats)'
@@ -911,11 +955,11 @@
       } else if (!ranked) { rankCell = '—'; }
 
       let tr = `<tr class="${t.id === 'st_thomas' ? 'row-ust' : ''}${t.nonConf ? ' row-nc' : ''}">`;
-      tr += `<td class="team-cell sticky-col"><div class="team-cell-inner">`
+      tr += `<td class="team-cell sticky-col" title="${esc(displayName)}${t.nonConf ? ' (Non-Conference)' : ''}"><div class="team-cell-inner">`
           + `<div class="rank-num-pill${pillCls}">${rankCell}</div>`
           + `<span class="team-cell-dot${t.nonConf ? ' ring' : ''}" style="--c:${t.color}"></span>`
-          + `<span class="team-cell-name">${esc(d.name)}</span>`
-          + (t.nonConf ? '<span class="nc-tag">NON-CONF</span>' : '') + warn
+          + `<span class="team-cell-name">${esc(displayName)}</span>`
+          + (t.nonConf ? '<span class="nc-tag">NC</span>' : '') + warn
           + `</div></td>`;
 
       GROUPS.forEach(grp => {
@@ -939,10 +983,10 @@
 
     const notes = STATS.filter(s => s.note).map(s => `<div><strong>${esc(s.label)}:</strong> ${esc(s.note)}</div>`).join('');
     document.getElementById('tableNote').innerHTML =
-      `<div>Ranks are among PFL teams. A non-conference team (dashed row) is shown for reference and is not ranked. ⚠ marks a team whose latest scrape was missing stats.</div>` + notes;
+      `<div>Ranks are among PFL teams. A non-conference team (dashed row, <strong>NC</strong> tag) is shown for reference and is not ranked. ⚠ marks a team whose latest scrape was missing stats.</div>` + notes;
   }
 
-  // ═════════ COMPARE ═════════
+  // ═════════ COMPARE TEAMS ═════════
   function renderCmpPills() {
     const build = (selected, other, handler) => loadedTeams().map(t => {
       const isActive = t.id === selected;
@@ -1003,9 +1047,9 @@
     });
 
     const head = `<div class="cmp-head">`
-      + `<div class="cmp-team a" style="--c:${tA.color}"><div><div class="cmp-name">${esc(dA.name)}</div><div class="cmp-sub">${statusText(dA)}</div></div><div class="cmp-badge">${esc(dA.json.acronym || '')}</div></div>`
+      + `<div class="cmp-team a" style="--c:${tA.color}"><div><div class="cmp-name">${esc(teamName(cmpA))}</div><div class="cmp-sub">${statusText(dA)}</div></div><div class="cmp-badge">${esc(tA.acronym || dA.json.acronym || '')}</div></div>`
       + `<div class="cmp-mid"><div class="vs">VS</div><div class="tally">${winsA} – ${winsB}${ties ? ` · ${ties} tied` : ''}<br>categories won</div></div>`
-      + `<div class="cmp-team b" style="--c:${tB.color}"><div><div class="cmp-name">${esc(dB.name)}</div><div class="cmp-sub">${statusText(dB)}</div></div><div class="cmp-badge">${esc(dB.json.acronym || '')}</div></div>`
+      + `<div class="cmp-team b" style="--c:${tB.color}"><div class="cmp-badge">${esc(tB.acronym || dB.json.acronym || '')}</div><div><div class="cmp-name">${esc(teamName(cmpB))}</div><div class="cmp-sub">${statusText(dB)}</div></div></div>`
       + `</div>`;
 
     card.innerHTML = head + body;
