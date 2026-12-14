@@ -73,7 +73,8 @@ main{display:grid;gap:2.25rem}
 .src{font:500 .78rem 'JetBrains Mono',monospace;color:var(--text-muted);margin-bottom:.9rem;display:block;word-break:break-all}
 .section-caption{font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin:0 0 .65rem;display:block}
 
-.scroll{overflow:auto;border:1px solid var(--border);border-radius:var(--radius-sm);max-height:660px;background:var(--surface)}
+/* Unconstrained vertical height so all rows are visible without scrolling */
+.scroll{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface)}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-family:'JetBrains Mono',monospace;font-size:.88rem}
 th,td{padding:.45rem .8rem;text-align:right;white-space:nowrap;border-bottom:1px solid var(--border)}
 tbody tr:hover td,tbody tr:hover th.sticky{background:var(--surface-2)}
@@ -84,8 +85,13 @@ thead th.sticky{z-index:3;background:var(--surface-2);color:var(--text-muted);fo
 .grp small{display:block;font-weight:500;font-size:.66rem;color:var(--text-faint);letter-spacing:.04em}
 .sp{border-left:2px solid var(--border-light)}
 td.win{color:var(--green);font-weight:800}
+
+/* Center all data and header columns in Records table so they align vertically */
+.rt th, .rt td{text-align:center}
 .rt td:first-child,.rt th:first-child{text-align:left;font-family:'Inter',sans-serif;font-weight:600;color:var(--text)}
-.gt td,.gt th{text-align:center}.gt td:nth-child(2){text-align:left;font-family:'Inter',sans-serif;font-weight:600}
+
+.gt td,.gt th{text-align:center}
+.gt td:nth-child(2){text-align:left;font-family:'Inter',sans-serif;font-weight:600}
 .good{color:var(--green);font-weight:800}.bad{color:var(--red);font-weight:800}
 .faint{color:var(--text-faint);font-weight:500;font-size:.75rem}
 
@@ -109,7 +115,6 @@ input[type=checkbox]{accent-color:var(--team-accent);width:1.2rem;height:1.2rem;
 .empty{color:var(--text-muted);font-size:.95rem;margin-bottom:.9rem}
 code{font-family:'JetBrains Mono',monospace;background:var(--surface-2);padding:.1rem .35rem;border-radius:4px;font-size:.85em}
 
-/* Footer: copied from the Schedules page */
 footer{margin-top:3.5rem;padding-top:1.75rem;border-top:1px solid var(--border);text-align:center;font-size:.92rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace}
 footer a{color:var(--team-accent);text-decoration:none;font-weight:600;transition:color .15s ease}
 footer a:hover{text-decoration:underline}
