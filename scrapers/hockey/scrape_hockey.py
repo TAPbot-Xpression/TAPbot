@@ -65,6 +65,12 @@ DEBUG_DIR = REPO_ROOT / "debug"
 NON_CONF_CONFIG_PATH = SCRIPT_DIR / "non_conf_config.json"
 RUN_STATUS_FILE = "last_scan.json"
 
+# EDIT 1: Game log integration imports
+sys.path.insert(0, str(SCRIPT_DIR))
+from game_logs import (GAME_LOG_RESULTS, GAME_LOG_ROLES, GAME_LOG_TARGETS,
+                       apply_game_log, collect_game_log_new_style,
+                       collect_game_log_old_style, resolve_game_log_roles)
+
 CONCURRENCY_LIMIT = 5
 MIN_ROSTER_ENTRIES = 8
 GOALIE_SWITCH_ATTEMPTS = 3
@@ -254,11 +260,11 @@ TEAM_COLORS: Dict[str, Tuple[str, str]] = {
     "st_thomas_mhockey": ("510C76", "FFFFFF"),        # Purple / White
     "st_thomas_whockey": ("510C76", "FFFFFF"),        # Purple / White
     "arizona_state_mhockey": ("8C1D40", "FFC627"),    # Maroon / Gold
-    "colorado_college_mhockey": ("000000", "F2AF36"), # Black / Tiger Gold
+    "colorado_college_mhockey": ("CC8A00", "000000"), # Gold / Black
     "denver_mhockey": ("BA0C2F", "A89968"),           # Crimson / Gold
-    "miami_oh_mhockey": ("B61E2E", "FFFFFF"),         # Red / White
+    "miami_oh_mhockey": ("B61E2E", "000000"),          # Red / Black
     "minnesota_duluth_mhockey": ("7A0019", "FFCC33"), # Maroon / Gold
-    "north_dakota_mhockey": ("009A44", "FFFFFF"),     # Kelly Green / White
+    "north_dakota_mhockey": ("009A44", "000000"),     # Kelly Green / Black
     "omaha_mhockey": ("000000", "D71920"),            # Black / Red
     "st_cloud_state_mhockey": ("CD1041", "000000"),   # Spirit Red / Black
     "western_michigan_mhockey": ("532E1F", "F1C500"), # Brown / Gold
@@ -795,6 +801,7 @@ def write_run_status(sport: str, before: Dict[str, str]) -> None:
         "last_scan": now_iso(),
         "last_updated": max(stamps).isoformat() if stamps else None,
         "teams_updated": teams_updated,
+        "game_log_targets": GAME_LOG_TARGETS,  # EDIT 6
     }
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     (OUT_DIR / RUN_STATUS_FILE).write_text(json.dumps(payload, indent=2), encoding="utf-8")
@@ -977,15 +984,13 @@ SKATER_HEADER_DICT = {
 
 GOALIE_HEADER_DICT = {
     "#": "number", "NO": "number", "NO.": "number", "JERSEY": "number", "NUM": "number", "NUMBER": "number", "UNIFORM": "number",
-    "PLAYER": "name", "NAME": "name", "PLAYERNAME": "name", "FULLNAME": "name", "ATHLETE": "name", "GOALTENDER": "name", "GOALIE": "name",
-    "GP-GS": "gp_gs", "GP/GS": "gp_gs", "GP_GS": "gp_gs", "GAMES-STARTED": "gp_gs", "GP/GS/MIN": "gp_gs",
-    "GP": "gp", "GAMES": "gp",
-    "GS": "gs", "STARTS": "gs",
-    "GA": "ga", "GOALSAGAINST": "ga", "GOALSALLOWED": "ga",
-    "GAA": "gaa", "GOALSAGAINSTAVERAGE": "gaa", "AVG": "gaa",
+    "PLAYER": "name", "NAME": "name", "PLAYERNAME": "name", "FULLNAME": "name", "ATHLETE": "name",
+    "GP": "gp", "GP-GS": "gp_gs", "GP/GS": "gp_gs", "GAMES": "gp", "GS": "gs",
+    "GA": "ga", "GOALSAGAINST": "ga", "GOALSALLOW": "ga",
+    "GAA": "gaa", "GAAVG": "gaa", "GOALSAGAINSTAVG": "gaa", "GOALSAGAINSTAVERAGE": "gaa",
     "SV": "sv", "SAVES": "sv", "SVS": "sv",
-    "SV%": "sv_pct", "SVPCT": "sv_pct", "SAVE%": "sv_pct", "SAVEPCT": "sv_pct", "SVP": "sv_pct",
-    "SHO": "sho", "SO": "sho", "SHUTOUTS": "sho",
+    "SV%": "sv_pct", "SV_PCT": "sv_pct", "SAVEPCT": "sv_pct", "SAVEPCT%": "sv_pct", "PCT": "sv_pct", "SAVE%": "sv_pct", "SAVINGPCT": "sv_pct",
+    "SO": "sho", "SHO": "sho", "SHUTOUTS": "sho", "SHUTOUT": "sho",
     "W": "w", "WIN": "w", "WINS": "w",
     "L": "l", "LOSS": "l", "LOSSES": "l",
     "T": "t", "TIE": "t", "TIES": "t",
@@ -1346,7 +1351,7 @@ def parse_goalies_table_grouped(soup: BeautifulSoup) -> List[Dict[str, Any]]:
     goalies: List[Dict[str, Any]] = []
     for table in _candidate_tables(soup):
         mapping, body_rows, _ = _grouped_mapping(table, map_goalie_header)
-        if not (("gp_gs" in mapping or "gp" in mapping) and ("gaa" in mapping or "sv_pct" in mapping or "ga" in mapping)):
+        if not ("gp" in mapping and ("gaa" in mapping or "sv_pct" in mapping)):
             continue
 
         name_idx = mapping.get("name", 1)
@@ -1363,10 +1368,8 @@ def parse_goalies_table_grouped(soup: BeautifulSoup) -> List[Dict[str, Any]]:
 
             raw_num = cells[num_idx] if num_idx < len(cells) else ""
 
-            if "gp_gs" in mapping:
-                gp_gs = _cell(cells, mapping, "gp_gs", "0-0")
-            else:
-                gp_gs = f"{_cell(cells, mapping, 'gp', '0')}-{_cell(cells, mapping, 'gs', '0')}"
+            gp = _cell(cells, mapping, "gp", "0")
+            gp_gs = _cell(cells, mapping, "gp_gs", "") or f"{gp}-{_cell(cells, mapping, 'gs', '0')}"
 
             if "w" in mapping and "l" in mapping:
                 wlt = (f"{clean_stat_int(_cell(cells, mapping, 'w', '0'))}-"
@@ -1573,13 +1576,14 @@ def merge_with_roster(raw_players: List[Dict[str, Any]], roster_lookup: Dict[str
 
     return merged
 
+# EDIT 2: Updated build_team_data() with apply_game_log()
 def build_team_data(team_cfg: Dict[str, Any], style_label: str, team_stats: Dict[str, str],
                     merged: List[Dict[str, str]]) -> Dict[str, Any]:
     slug, label = team_cfg["slug"], team_cfg["name"]
     gender = team_cfg.get("gender", "men")
     conf = team_cfg.get("conference", "NCHC" if gender == "men" else "WCHA")
     now = now_iso()
-    return {
+    data = {
         "team": label,
         "slug": slug,
         "gender": gender,
@@ -1594,6 +1598,8 @@ def build_team_data(team_cfg: Dict[str, Any], style_label: str, team_stats: Dict
         "team_stats": team_stats,
         "players": merged,
     }
+    # Game log: only St. Thomas and its next home opponent get one (see game_logs.py)
+    return apply_game_log(data, slug, team_cfg.get("style", "new"), read_existing_json(slug))
 
 # ══ NEW STYLE: Skaters -> Goaltenders SWITCH (Sidearm Nuxt/Vue) ══════════════
 SELECT_SHOWS_GOALIES_JS = r"""
@@ -1751,6 +1757,10 @@ async def scrape_single_team_new_style(context: BrowserContext, team_cfg: Dict[s
             if all(v == "-" for v in team_stats.values()):
                 team_stats = parse_team_stats(soup_skaters)
 
+            # EDIT 3: Game-by-Game (only St. Thomas + its next home opponent)
+            if slug in GAME_LOG_ROLES:
+                GAME_LOG_RESULTS[slug] = await collect_game_log_new_style(page, label)
+
         except Exception as e:
             logger.error(f"[{label}] Error navigating stats page: {e}")
         finally:
@@ -1807,6 +1817,12 @@ async def scrape_single_team_old_style(context: BrowserContext, team_cfg: Dict[s
             raw_players.extend(goalies)
             raw_players.extend(skaters)
 
+            # EDIT 4: Game-By-Game (only St. Thomas + its next home opponent)
+            if slug in GAME_LOG_ROLES:
+                await _ensure_ui_tab(page, "game")
+                GAME_LOG_RESULTS[slug] = collect_game_log_old_style(
+                    BeautifulSoup(await page.content(), "html.parser"), label)
+
         except Exception as e:
             logger.error(f"[{label}] Error navigating stats page: {e}")
         finally:
@@ -1854,28 +1870,27 @@ async def fetch_roster_asu_list(context: BrowserContext, roster_url: str, label:
             if not h3:
                 continue
             name_el = h3.find("a") or h3
-            name = clean_name(_strip_asu_name(name_el.get_text(" ", strip=True)))
+            name = clean_name(_strip_asu_name(name_el.get_text(strip=True)))
             if not is_valid_player_candidate(name):
                 continue
             num, pos, yr = "", "", ""
-            for st in li.find_all("strong"):
-                t = " ".join(st.get_text(" ", strip=True).split())
-                if not num and re.match(r"^\d{1,2}$", t):
-                    num = clean_number(t)
-                elif not pos and normalize_position(t):
-                    pos = normalize_position(t)
-                elif not yr and normalize_year(t):
-                    yr = normalize_year(t)
+            for strong in li.find_all("strong"):
+                txt = strong.get_text(strip=True)
+                if not num and re.match(r"^\d{1,2}$", txt):
+                    num = clean_number(txt)
+                elif not pos and normalize_position(txt):
+                    pos = normalize_position(txt)
+                elif not yr and normalize_year(txt):
+                    yr = normalize_year(txt)
             _add_roster(roster_lookup, name, num, pos, yr)
     except Exception as e:
-        logger.warning(f"[{label}] Error fetching ASU list roster: {e}")
+        logger.warning(f"[{label}] ASU list roster fetch error: {e}")
     finally:
         if page:
             await page.close()
     return roster_lookup
 
 async def fetch_roster_asu(context: BrowserContext, roster_url: str, label: str) -> Dict[str, Dict[str, str]]:
-    """Try the configured roster URL with the standard roster parser, then fall back to the list-view parser."""
     lookup = await fetch_roster(context, roster_url, label)
     if len(lookup) >= MIN_ROSTER_ENTRIES:
         return lookup
@@ -1965,6 +1980,8 @@ def parse_team_stats_asu(soup: BeautifulSoup) -> Dict[str, str]:
                 continue
             n0 = _norm(cells[0]).replace(" - ", "-")
             if not n0:
+                continue
+            if n0 in ("arizona st.", "arizona state", "sun devils", "sort by this column"):
                 continue  # header row ("Sort by this column | Arizona St. | Opponents")
 
             # anchor rows, in case a section heading is not an <h2>
@@ -2150,7 +2167,13 @@ async def run_scraper(gender_filter: str, only: Optional[List[str]], debug: bool
     before_snapshot = snapshot_updated_times()
     semaphore = asyncio.Semaphore(CONCURRENCY_LIMIT)
 
-    teams = list(TEAMS_CONFIG) + load_non_conf_config()
+    # EDIT 5: Resolve game log roles before dispatching team scrapes
+    non_conf_teams = load_non_conf_config()
+    teams = list(TEAMS_CONFIG) + non_conf_teams
+    resolve_game_log_roles(
+        {g: [t for t in TEAMS_CONFIG if t.get("gender") == g] for g in ("men", "women")},
+        {t["gender"]: t for t in non_conf_teams},
+    )
     all_teams = list(teams)
 
     if gender_filter != "all":
