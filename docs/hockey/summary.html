@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en" data-color-mode="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TAPbot - Hockey Summary</title>
+<link rel="icon" type="image/png" href="../favicon.png" />
+<link rel="apple-touch-icon" href="../favicon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#080c14;--surface:#0f1623;--surface-2:#161f30;--surface-3:#1d2840;
+  --border:#1e2d47;--border-light:#2a3d5c;
+  --team-primary:#5b2d86;--team-accent:#8b5cf6;--team-glow:rgba(139,92,246,.35);--team-light:#ddd6fe;--team-btn-text:#fff;
+  --text:#e8edf5;--text-muted:#8a9fb8;--text-faint:#4d627d;
+  --green:#10b981;--red:#ef4444;--amber:#f59e0b;
+  --scout-open-bg:#121b2b;--scout-open-header:#18243a;
+  --radius:12px;--radius-sm:8px;
+}
+[data-color-mode="light"]{
+  --bg:#f8fafc;--surface:#fff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#cbd5e1;--border-light:#94a3b8;
+  --text:#0f172a;--text-muted:#475569;--text-faint:#94a3b8;
+  --scout-open-bg:#f1f5f9;--scout-open-header:#e2e8f0;
+}
+[data-theme="st_thomas"]{--team-primary:#5b2d86;--team-accent:#8b5cf6;--team-glow:rgba(139,92,246,.32);--team-light:#ddd6fe;--team-btn-text:#fff}
+[data-theme="non_conf"]{--team-primary:#334155;--team-accent:#94a3b8;--team-glow:rgba(148,163,184,.30);--team-light:#e2e8f0;--team-btn-text:#0b1220}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:16px;min-height:100vh;padding:2.5rem 1.5rem 4.5rem;transition:background-color .25s,color .25s}
+.container{max-width:1360px;margin:0 auto}
+
+.tap-back{display:inline-flex;align-items:center;gap:.45rem;margin:0 0 1.25rem;padding:.45rem .85rem;background:var(--surface);border:1px solid var(--border-light);border-radius:999px;color:var(--text-muted);font:700 .82rem/1 'JetBrains Mono',monospace;letter-spacing:.04em;text-decoration:none;transition:color .15s,border-color .15s,box-shadow .15s}
+.tap-back:hover,.tap-back:focus-visible{color:var(--text);border-color:var(--team-accent);box-shadow:0 0 10px var(--team-glow)}
+.tap-back:focus-visible{outline:2px solid var(--team-accent);outline-offset:3px}
+.tap-back-arrow{transition:transform .15s}.tap-back:hover .tap-back-arrow{transform:translateX(-3px)}
+
+header{padding-bottom:2rem;border-bottom:1px solid var(--border);margin-bottom:1.25rem;display:flex;justify-content:space-between;align-items:center;gap:1.25rem;flex-wrap:wrap}
+.wordmark{display:flex;flex-direction:column;gap:.4rem;min-width:0;flex:1 1 auto}
+.wordmark-eyebrow{font-size:.82rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--team-accent);font-family:'JetBrains Mono',monospace}
+h1{font-size:clamp(1.35rem,2.3vw,2rem);font-weight:900;letter-spacing:-.03em;line-height:1.15}
+.meta{font-size:.95rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;margin-top:.3rem;line-height:1.4}
+.meta .warn{color:var(--amber);font-weight:700}
+.header-right-controls{display:flex;flex-direction:column;align-items:flex-end;gap:.65rem;flex-shrink:0}
+.top-toolbar{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
+.control-pill-group{display:inline-flex;background:var(--surface);border:1px solid var(--border);padding:3px;border-radius:9px;gap:3px}
+.control-pill-btn{background:transparent;border:1px solid transparent;color:var(--text-muted);padding:.45rem .85rem;border-radius:7px;font-family:'JetBrains Mono',monospace;font-size:.82rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem;transition:all .15s ease;white-space:nowrap}
+.control-pill-btn:hover{color:var(--text);background:var(--surface-2)}
+.control-pill-btn.active{color:var(--text);background:var(--surface-3);border-color:var(--team-accent)}
+.control-pill-btn:focus-visible{outline:2px solid var(--team-accent);outline-offset:2px}
+.division-control-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:.35rem}
+.division-caption{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);font-family:'JetBrains Mono',monospace}
+.division-switcher{display:inline-flex;background:var(--surface);border:2px solid var(--border-light);padding:5px;border-radius:14px;gap:6px;box-shadow:0 4px 20px rgba(0,0,0,.25)}
+.div-btn{background:transparent;border:1.5px solid transparent;color:var(--text-muted);padding:.75rem 1.4rem;border-radius:10px;font-family:'Inter',sans-serif;font-size:1.05rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:.6rem;transition:all .2s cubic-bezier(.4,0,.2,1);white-space:nowrap}
+.div-btn .div-icon{font-size:1.25rem;line-height:1}
+.div-btn:hover:not(.active){color:var(--text);background:var(--surface-2);border-color:var(--border)}
+.div-btn.active{background:linear-gradient(135deg,var(--team-primary) 0%,var(--surface-3) 100%);border-color:var(--team-accent);color:#fff;box-shadow:0 0 18px var(--team-glow),inset 0 1px 1px rgba(255,255,255,.2);transform:scale(1.02)}
+@media(max-width:1100px){.div-btn{padding:.6rem 1rem;font-size:.95rem}}
+
+.howto{font-size:.88rem;line-height:1.6;color:var(--text-muted);background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--team-accent);border-radius:var(--radius-sm);padding:.8rem 1.1rem;margin-bottom:2rem}
+.howto b{color:var(--text)}
+
+main{display:grid;gap:2.25rem}
+.panel{background:var(--surface);border:1.5px solid var(--team-accent);border-radius:var(--radius);box-shadow:0 0 35px var(--team-glow),0 8px 32px rgba(0,0,0,.3);overflow:hidden;min-width:0}
+.panel-head{display:flex;flex-wrap:wrap;gap:.9rem 1.25rem;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem;background:linear-gradient(135deg,var(--team-primary) 0%,var(--surface-3) 100%);border-bottom:1px solid var(--border-light)}
+.panel-head .eyebrow{font-size:.78rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--team-light);font-family:'JetBrains Mono',monospace}
+.panel-head h2{font-size:clamp(1.2rem,2vw,1.6rem);font-weight:900;letter-spacing:-.02em;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:.3rem .8rem;font:700 .8rem/1.2 'JetBrains Mono',monospace;color:#e8edf5}
+.chip b{color:#fff;font-weight:800;margin-left:.25rem}
+.panel-body{padding:1.25rem 1.5rem 1.5rem}
+.src{font:500 .78rem 'JetBrains Mono',monospace;color:var(--text-muted);margin-bottom:.9rem;display:block;word-break:break-all}
+.section-caption{font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin:0 0 .65rem;display:block}
+
+.scroll{overflow:auto;border:1px solid var(--border);border-radius:var(--radius-sm);max-height:660px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-family:'JetBrains Mono',monospace;font-size:.88rem}
+th,td{padding:.45rem .8rem;text-align:right;white-space:nowrap;border-bottom:1px solid var(--border)}
+tbody tr:hover td,tbody tr:hover th.sticky{background:var(--surface-2)}
+thead th{background:var(--surface-2);color:var(--text-muted);position:sticky;top:0;z-index:2;text-align:center;font-weight:800;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}
+thead tr:nth-child(2) th{top:2.3rem;font-size:.68rem}
+th.sticky{position:sticky;left:0;background:var(--surface);text-align:left;z-index:1;font-weight:700;color:var(--text);font-family:'Inter',sans-serif;font-size:.88rem}
+thead th.sticky{z-index:3;background:var(--surface-2);color:var(--text-muted);font-family:'JetBrains Mono',monospace;font-size:.72rem}
+.grp small{display:block;font-weight:500;font-size:.66rem;color:var(--text-faint);letter-spacing:.04em}
+.sp{border-left:2px solid var(--border-light)}
+td.win{color:var(--green);font-weight:800}
+.rt td:first-child,.rt th:first-child{text-align:left;font-family:'Inter',sans-serif;font-weight:600;color:var(--text)}
+.gt td,.gt th{text-align:center}.gt td:nth-child(2){text-align:left;font-family:'Inter',sans-serif;font-weight:600}
+.good{color:var(--green);font-weight:800}.bad{color:var(--red);font-weight:800}
+.faint{color:var(--text-faint);font-weight:500;font-size:.75rem}
+
+.drawer{margin-top:1.25rem;border:1px solid var(--border-light);border-radius:10px;background:var(--surface);overflow:hidden;transition:background .2s ease,border-color .2s ease}
+.drawer>summary{list-style:none;cursor:pointer;display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;min-height:3.4rem;padding:.9rem 1.35rem;font-family:'JetBrains Mono',monospace;font-size:.95rem;font-weight:800;color:var(--text-muted);transition:all .15s ease;user-select:none}
+.drawer>summary::-webkit-details-marker{display:none}
+.drawer>summary::before{content:'\25B8';color:var(--team-accent);font-size:1.15rem;line-height:1;transition:transform .15s}
+.drawer>summary:hover{color:var(--text);background:var(--surface-2)}
+.drawer>summary:focus-visible{outline:2px solid var(--team-accent);outline-offset:-2px}
+.drawer[open]{background:var(--scout-open-bg);border-color:var(--team-accent);box-shadow:inset 0 2px 8px rgba(0,0,0,.12)}
+.drawer[open]>summary{background:var(--scout-open-header);color:var(--text);border-bottom:1px solid var(--border)}
+.drawer[open]>summary::before{transform:rotate(90deg)}
+.drawer-count{margin-left:auto;font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em}
+.drawer-body{padding:1rem 1.25rem 1.25rem}
+.drawer-hint{font-size:.85rem;color:var(--text-muted);margin-bottom:.75rem}
+
+.note{font-size:.85rem;color:var(--text-muted);margin-top:1rem;display:block}
+.note input[type=file]{font:500 .8rem 'JetBrains Mono',monospace;color:var(--text-muted)}
+.empty{color:var(--text-muted);font-size:.95rem;margin-bottom:.9rem;line-height:1.5}
+code{font-family:'JetBrains Mono',monospace;background:var(--surface-2);padding:.1rem .35rem;border-radius:4px;font-size:.85em}
+
+footer{margin-top:3.5rem;padding-top:1.75rem;border-top:1px solid var(--border);text-align:center;font-size:.92rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace}
+footer a{color:var(--team-accent);text-decoration:none;font-weight:600;transition:color .15s ease}
+footer a:hover{text-decoration:underline}
+[data-color-mode="light"] footer a{color:#7c3aed}
+@media(max-width:700px){body{padding:1.5rem .9rem 3rem}.header-right-controls,.division-control-wrap{align-items:flex-start}.panel-head,.panel-body{padding-left:1rem;padding-right:1rem}.drawer-body{padding:.75rem}}
+</style>
+</head>
+<body>
+<div class="container">
+  <a class="tap-back" href="index.html"><span class="tap-back-arrow">&larr;</span> Hockey Stats</a>
+
+  <header>
+    <div class="wordmark">
+      <div class="wordmark-eyebrow">Hockey</div>
+      <h1>Game-by-Game Summary</h1>
+      <div class="meta" id="banner">Loading&hellip;</div>
+    </div>
+    <div class="header-right-controls">
+      <div class="control-pill-group" role="group" aria-label="Theme Selection">
+        <button id="btnThemeToggle" class="control-pill-btn" type="button">
+          <span id="themeToggleLabel">🌙 Dark</span>
+        </button>
+      </div>
+      <div class="division-control-wrap">
+        <span class="division-caption">Division</span>
+        <div class="division-switcher" id="gender">
+          <button class="div-btn active" data-g="men" type="button"><span class="div-icon">&#127954;</span>Men's</button>
+          <button class="div-btn" data-g="women" type="button"><span class="div-icon">&#127954;</span>Women's</button>
+        </div>
+      </div>
+      <div class="top-toolbar">
+        <div class="control-pill-group" id="pooled" title="How Shot % is averaged">
+          <button class="control-pill-btn active" data-p="0" type="button">Avg of game %</button>
+          <button class="control-pill-btn" data-p="1" type="button">Total G &divide; SH</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <p class="howto">
+    <b>How to read this:</b> Green marks the better side (fewer is better for penalties). "Opp" is what opponents did in the same games.
+    "Records when" shows the team's W-L-T when it had more of a stat than its opponent (fewer, for penalties); stat ties are left out.
+    PP, SH and EN are goals scored on the power play, short-handed and into an empty net.
+  </p>
+
+  <main id="app"></main>
+
+  <footer>
+    <a href="https://github.com/TAPbot-Xpression/TAPbot" target="_blank" rel="noopener noreferrer">
+      TAPbot · Developed by St. Thomas Athletics · Hosted on GitHub
+    </a>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var PCT={pct:['g','sh']};
+var LOWER={pn:1,pim:1};
+/* key, label, decimals */
+var STATS=[['g','Goals',2],['a','Assists',2],['pts','Points',2],['sh','Shots (SH)',1],['pct','Shot % (PCT)'],['pn','Penalties (NO)',1],['pim','Penalty Min (MIN)',1],['pp','PP Goals',2],['shg','SH Goals',2],['en','EN Goals',2],['gw','GW Goals',2],['gtg','GTG (Game-Tying)',2],['ht','Hat Tricks (HT)',2],['ua','Unassisted (UA)',2],['blk','Blocks (BLK)',1]];
+var DEC={};STATS.forEach(function(s){DEC[s[0]]=(s[2]==null?2:s[2]);});
+var NOREC={g:1,pts:1,gw:1};   /* skipped in "Records when": they just restate the result */
+var SPLITS=[['all','Season'],['wins','In Wins'],['losses','In Losses'],['home','At Home'],['away','Away']];
+var RIDX={W:0,L:1,T:2};
+
+var S={gender:'men',pooled:false,teams:{A:null,B:null},meta:{A:null,B:null},seq:0,open:{}};
+function $(s){return document.querySelector(s);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+/* ---------- theme ---------- */
+function applyColorMode(mode){
+  document.documentElement.setAttribute('data-color-mode',mode);
+  var label=document.getElementById('themeToggleLabel');
+  if(label)label.textContent=mode==='dark'?'\uD83C\uDF19 Dark':'\u2600\uFE0F Light';
+  try{localStorage.setItem('tap_color_mode',mode);}catch(e){}
+}
+function toggleColorMode(){
+  var cur=document.documentElement.getAttribute('data-color-mode')||'dark';
+  applyColorMode(cur==='dark'?'light':'dark');
+}
+try{applyColorMode(localStorage.getItem('tap_color_mode')||'dark');}catch(e){applyColorMode('dark');}
+$('#btnThemeToggle').addEventListener('click',toggleColorMode);
+
+/* ---------- data loading ---------- */
+function fromJson(j,src){
+  var games=(j.games||[]).map(function(g){
+    return {date:g.date,opp:g.opponent,ha:String(g.home_away||'').charAt(0).toLowerCase(),res:String(g.result||'').toUpperCase(),ot:!!g.ot,score:g.score||'',team:g.team||{},o:g.opp||{}};
+  });
+  return {name:j.team||'Team',updated:j.last_updated||j.generated_at||'',src:src,status:j.games_status||'',games:games};
+}
+function fetchJson(url){
+  var ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+  var timer=setTimeout(function(){if(ctl)ctl.abort();},8000);
+  return fetch(url,ctl?{cache:'no-store',signal:ctl.signal}:{cache:'no-store'}).then(function(r){
+    clearTimeout(timer);
+    if(!r.ok)throw new Error('http '+r.status);
+    return r.json();
+  },function(e){clearTimeout(timer);throw e;});
+}
+function fetchFirst(slug,ok){
+  var bases=['./','hockey/','../hockey/'];var i=0;
+  function next(){
+    if(i>=bases.length)return Promise.resolve(null);
+    var url=bases[i++]+slug+'.json?t='+Date.now();
+    return fetchJson(url).then(function(j){
+      if(!j||!ok(j))throw new Error('unusable');
+      return {j:j,src:url.split('?')[0]};
+    }).catch(function(){return next();});
+  }
+  return next();
+}
+function fetchTeam(slug){
+  return fetchFirst(slug,function(j){return Array.isArray(j.games);}).then(function(r){return r?fromJson(r.j,r.src):null;});
+}
+
+/* ---------- math (per-game averages, like the basketball summary) ---------- */
+function val(g,side,k){
+  var t=g[side]||{};
+  if(PCT[k]){var m=+t[PCT[k][0]],a=+t[PCT[k][1]];return (a>0&&isFinite(m))?m/a:null;}
+  var v=t[k];return (v==null||v===''||!isFinite(+v))?null:+v;
+}
+function avg(gs,side,k){
+  if(PCT[k]&&S.pooled){
+    var m=0,a=0;gs.forEach(function(g){var t=g[side]||{};m+=+t[PCT[k][0]]||0;a+=+t[PCT[k][1]]||0;});
+    return a>0?m/a:null;
+  }
+  var s=0,n=0;gs.forEach(function(g){var v=val(g,side,k);if(v!=null){s+=v;n++;}});
+  return n?s/n:null;
+}
+function better(k,t,o){
+  if(t==null||o==null)return 0;
+  var d=LOWER[k]?o-t:t-o;
+  return Math.abs(d)<1e-9?0:(d>0?1:-1);
+}
+function recWhen(gs,k){
+  var win=[0,0,0],lose=[0,0,0];
+  gs.forEach(function(g){
+    var t=val(g,'team',k),o=val(g,'o',k);
+    if(t==null||o==null)return;
+    var b=better(k,t,o);if(b===0)return;
+    var i=RIDX[g.res];if(i==null)return;
+    (b>0?win:lose)[i]++;
+  });
+  return {win:win,lose:lose};
+}
+function rec3(r){return r[0]+'-'+r[1]+'-'+r[2];}
+function record(gs){var r=[0,0,0];gs.forEach(function(g){var i=RIDX[g.res];if(i!=null)r[i]++;});return rec3(r);}
+function splitOf(T,id){
+  var G=T.games;
+  switch(id){
+    case 'wins':return G.filter(function(g){return g.res==='W';});
+    case 'losses':return G.filter(function(g){return g.res==='L';});
+    case 'home':return G.filter(function(g){return g.ha==='h';});
+    case 'away':return G.filter(function(g){return g.ha==='a';});
+  }
+  return G;
+}
+function fmt(k,v){
+  if(v==null)return '\u2014';
+  if(PCT[k])return v.toFixed(3).replace(/^0\./,'.');
+  return v.toFixed(DEC[k]);
+}
+function cnt(v){return (v==null||v==='')?'\u2014':v;}
+function pctW(r){var n=r[0]+r[1]+r[2];return n?(r[0]/n).toFixed(3).replace(/^0\./,'.'):'\u2014';}
+
+/* ---------- rendering ---------- */
+function isOpen(key,def){return (key in S.open)?!!S.open[key]:def;}
+function fileFor(id){return (id==='A'?S.meta.slugA:S.meta.slugB)||'';}
+function emptyPanel(id,theme,eyebrow,T){
+  var fileIn='<label class="note">Load JSON file: <input type="file" accept=".json,application/json" data-file="'+id+'"></label>';
+  var nh=S.meta.B,msg;
+  if(id==='B'&&nh&&!nh.slug){
+    msg='The next home opponent is <b>'+esc(nh.opponent)+'</b> ('+esc(nh.date)+'), but it is not an NCHC/WCHA team in the scraper and it is not the Non-Conf slot. Update the entry in <code>scrapers/hockey/non_conf_config.json</code> and run the hockey scraper.';
+  }else if(id==='B'&&!fileFor('B')){
+    msg='No upcoming home game was found on the schedule.';
+  }else if(T&&!T.games.length){
+    msg='The scraper found this team but could not read its game log (status: <code>'+esc(T.status||'unknown')+'</code>).';
+  }else{
+    msg='No game log found in <code>'+esc(fileFor(id))+'.json</code>. The hockey scraper writes it on its next run. You can also load a file directly.';
+  }
+  var title=(T&&T.name)||(id==='B'&&nh?nh.opponent:'No data');
+  return '<section class="panel" data-theme="'+theme+'"><div class="panel-head"><div><div class="eyebrow">'+eyebrow+'</div><h2>'+esc(title)+'</h2></div></div><div class="panel-body"><p class="empty">'+msg+'</p>'+fileIn+'</div></section>';
+}
+function panel(id){
+  var T=S.teams[id];
+  var theme=id==='A'?'st_thomas':'non_conf';
+  var eyebrow=id==='A'?'Team':'Next home opponent'+(S.meta.B&&S.meta.B.date?' &middot; '+esc(S.meta.B.date):'');
+  if(!T||!T.games.length)return emptyPanel(id,theme,eyebrow,T);
+  var fileIn='<label class="note">Load JSON file: <input type="file" accept=".json,application/json" data-file="'+id+'"></label>';
+  var sp={};SPLITS.forEach(function(s){sp[s[0]]=splitOf(T,s[0]);});
+  var neutral=T.games.filter(function(g){return g.ha==='n';});
+  var h='<section class="panel" data-theme="'+theme+'"><div class="panel-head"><div><div class="eyebrow">'+eyebrow+'</div><h2>'+esc(T.name)+'</h2></div><div class="chips">'
+    +'<span class="chip">Record<b>'+record(T.games)+'</b></span>'
+    +'<span class="chip">Home<b>'+record(sp.home)+'</b></span>'
+    +'<span class="chip">Away<b>'+record(sp.away)+'</b></span>'
+    +(neutral.length?'<span class="chip">Neutral<b>'+record(neutral)+'</b></span>':'')
+    +'</div></div><div class="panel-body">'
+    +'<span class="src">'+esc(T.src)+'</span><span class="section-caption">Split averages per game &middot; Team vs Opp</span>';
+
+  h+='<div class="scroll"><table><thead><tr><th class="sticky" rowspan="2">Stat</th>';
+  SPLITS.forEach(function(s){h+='<th class="grp sp" colspan="2">'+s[1]+'<small>'+sp[s[0]].length+' games</small></th>';});
+  h+='</tr><tr>';
+  SPLITS.forEach(function(){h+='<th class="sp">Tm</th><th>Opp</th>';});
+  h+='</tr></thead><tbody>';
+  STATS.forEach(function(st){
+    var k=st[0];
+    h+='<tr><th class="sticky">'+st[1]+'</th>';
+    SPLITS.forEach(function(s){
+      var gs=sp[s[0]],t=avg(gs,'team',k),o=avg(gs,'o',k),b=better(k,t,o);
+      h+='<td class="sp'+(b>0?' win':'')+'">'+fmt(k,t)+'</td><td'+(b<0?' class="win"':'')+'>'+fmt(k,o)+'</td>';
+    });
+    h+='</tr>';
+  });
+  h+='</tbody></table></div>';
+
+  var kRec=id+':rec',kGames=id+':games';
+  var nRec=STATS.filter(function(s){return !NOREC[s[0]];}).length;
+  h+='<details class="drawer" data-key="'+kRec+'"'+(isOpen(kRec,true)?' open':'')+'><summary><span>Records when winning / losing a stat</span><span class="drawer-count">'+nRec+' stats</span></summary><div class="drawer-body"><div class="scroll"><table class="rt"><thead><tr><th>Stat</th><th>Wins the stat (W-L-T)</th><th>Win %</th><th>Loses the stat (W-L-T)</th><th>Win %</th></tr></thead><tbody>';
+  STATS.forEach(function(st){
+    var k=st[0];if(NOREC[k])return;
+    var r=recWhen(T.games,k);
+    var wn=r.win[0]+r.win[1]+r.win[2],ln=r.lose[0]+r.lose[1]+r.lose[2];
+    var wp=wn?r.win[0]/wn:null,lp=ln?r.lose[0]/ln:null;
+    h+='<tr><td>'+st[1]+(LOWER[k]?' <span class="faint">(fewer = win)</span>':'')+'</td>'
+      +'<td>'+rec3(r.win)+'</td><td class="'+(wp!=null&&wp>=.5?'good':'bad')+'">'+pctW(r.win)+'</td>'
+      +'<td>'+rec3(r.lose)+'</td><td class="'+(lp!=null&&lp>=.5?'good':'bad')+'">'+pctW(r.lose)+'</td></tr>';
+  });
+  h+='</tbody></table></div></div></details>';
+
+  h+='<details class="drawer" data-key="'+kGames+'"'+(isOpen(kGames,false)?' open':'')+'><summary><span>Games ('+T.games.length+')</span><span class="drawer-count">team game log</span></summary><div class="drawer-body"><p class="drawer-hint">One row per game: this team\'s own numbers, as listed on its stats page.</p><div class="scroll"><table class="gt"><thead><tr><th>Date</th><th>Opponent</th><th>H/A</th><th>Result</th><th>Score</th><th>G</th><th>A</th><th>PTS</th><th>SH</th><th>PCT</th><th>NO-MIN</th><th>PP</th><th>SHG</th><th>EN</th><th>GW</th><th>GTG</th><th>HT</th><th>UA</th><th>BLK</th></tr></thead><tbody>';
+  T.games.forEach(function(g){
+    var t=g.team||{};
+    var ha=g.ha==='h'?'Home':g.ha==='a'?'Away':g.ha==='n'?'Neutral':'';
+    var pn=(t.pn==null&&t.pim==null)?'\u2014':cnt(t.pn)+'-'+cnt(t.pim);
+    var pc=(t.pct==null)?'\u2014':(+t.pct).toFixed(3).replace(/^0\./,'.');
+    h+='<tr><td>'+esc(g.date)+'</td><td>'+esc(g.opp)+'</td><td>'+ha+'</td><td>'+esc(g.res)+(g.ot?' (OT)':'')+'</td><td>'+(g.score?esc(g.score):'\u2014')+'</td>'
+      +'<td>'+cnt(t.g)+'</td><td>'+cnt(t.a)+'</td><td>'+cnt(t.pts)+'</td><td>'+cnt(t.sh)+'</td><td>'+pc+'</td><td>'+pn+'</td>'
+      +'<td>'+cnt(t.pp)+'</td><td>'+cnt(t.shg)+'</td><td>'+cnt(t.en)+'</td><td>'+cnt(t.gw)+'</td><td>'+cnt(t.gtg)+'</td><td>'+cnt(t.ht)+'</td><td>'+cnt(t.ua)+'</td><td>'+cnt(t.blk)+'</td></tr>';
+  });
+  h+='</tbody></table></div></div></details>'+fileIn+'</div></section>';
+  return h;
+}
+function render(){
+  var sc=[].map.call(document.querySelectorAll('#app .scroll'),function(e){return [e.scrollTop,e.scrollLeft];});
+  var wy=window.pageYOffset||0;
+  var b=[];
+  ['A','B'].forEach(function(id){
+    var T=S.teams[id];if(!T)return;
+    var line=esc(T.name)+(T.updated?' &middot; updated '+esc(String(T.updated).slice(0,16).replace('T',' '))+' UTC':'');
+    if(T.status&&T.status!=='ok')line+='<br><span class="warn">'+esc(T.name)+' game log status: '+esc(T.status)+'</span>';
+    b.push(line);
+  });
+  $('#banner').innerHTML=b.join('<br>')||'No data';
+  $('#app').innerHTML=panel('A')+panel('B');
+  var els=document.querySelectorAll('#app .scroll');
+  for(var i=0;i<els.length&&i<sc.length;i++){els[i].scrollTop=sc[i][0];els[i].scrollLeft=sc[i][1];}
+  window.scrollTo(0,wy);
+}
+function loadAll(){
+  var my=++S.seq;
+  $('#banner').textContent='Loading\u2026';
+  var code=S.gender==='men'?'mhockey':'whockey';
+  var slugA='st_thomas_'+code;
+  /* last_scan.json says who St. Thomas' next HOME opponent is (written by the scraper) */
+  return fetchFirst('last_scan',function(j){return j&&typeof j==='object';}).then(function(ls){
+    var t=ls&&ls.j&&ls.j.game_log_targets&&ls.j.game_log_targets[S.gender];
+    var nh=(t&&t.next_home_opponent)||null;
+    var slugB=nh?(nh.slug||null):('non_conf_'+code);
+    return Promise.all([fetchTeam(slugA),slugB?fetchTeam(slugB):Promise.resolve(null)]).then(function(r){
+      if(my!==S.seq)return;   /* a newer request superseded this one */
+      S.teams.A=r[0];S.teams.B=r[1];
+      S.meta={A:null,B:nh,slugA:slugA,slugB:slugB};
+      render();
+    });
+  }).catch(function(err){
+    $('#banner').textContent='Error: '+(err&&err.message?err.message:err);
+  });
+}
+
+/* ---------- events ---------- */
+$('#gender').addEventListener('click',function(e){
+  var b=e.target.closest('[data-g]');if(!b)return;
+  S.gender=b.dataset.g;
+  [].forEach.call(this.querySelectorAll('.div-btn'),function(x){x.classList.toggle('active',x===b);});
+  loadAll();
+});
+$('#pooled').addEventListener('click',function(e){
+  var b=e.target.closest('[data-p]');if(!b)return;
+  S.pooled=b.dataset.p==='1';
+  [].forEach.call(this.querySelectorAll('.control-pill-btn'),function(x){x.classList.toggle('active',x===b);});
+  render();
+});
+/* 'toggle' doesn't bubble, so listen in the capture phase to remember which drawers are open */
+$('#app').addEventListener('toggle',function(e){
+  var d=e.target;
+  if(d&&d.dataset&&d.dataset.key)S.open[d.dataset.key]=d.open;
+},true);
+$('#app').addEventListener('change',function(e){
+  var t=e.target;
+  if(t.dataset&&t.dataset.file&&t.files&&t.files[0]){
+    var id=t.dataset.file,f=t.files[0],r=new FileReader();
+    r.onload=function(){
+      try{
+        var j=JSON.parse(r.result);
+        if(!Array.isArray(j.games))throw new Error('This file has no "games" array. Use a team JSON that has game logs, such as st_thomas_mhockey.json after the scraper update.');
+        S.teams[id]=fromJson(j,'file: '+f.name);render();
+      }catch(err){alert(err.message);}
+    };
+    r.readAsText(f);
+  }
+});
+loadAll();
+})();
+</script>
+</body>
+</html>
