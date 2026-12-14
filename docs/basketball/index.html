@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
 
   <style>
-    /* ── Base Theme Variables (Dark Mode by Default) ─────────────────────────── */
+    /* ── Base Theme Variables (Dark Mode by Default) ── */
     :root {
       --bg:             #080c14;
       --surface:        #0f1623;
@@ -47,7 +47,7 @@
       --radius-sm:      8px;
     }
 
-    /* ── Light Mode Color Overrides ─────────────────────────────────────────── */
+    /* ── Light Mode Color Overrides ── */
     [data-color-mode="light"] {
       --bg:             #f8fafc;
       --surface:        #ffffff;
@@ -65,7 +65,7 @@
       --bronze-bg:      rgba(249, 115, 22, 0.22);
     }
 
-    /* ── Team Color Themes (Dynamically applied via data-theme) ─────────────── */
+    /* ── Team Color Themes (Dynamically applied via data-theme) ── */
     [data-theme="kansas_city"] {
       --team-primary:   #002b49;
       --team-accent:    #004b87;
@@ -152,7 +152,7 @@
 
     .container { max-width: 1360px; margin: 0 auto; }
 
-    /* ── TAPbot Back Button ─────────────────────────────────────────────────── */
+    /* ── TAPbot Back Button ── */
     .tap-back {
       display: inline-flex; align-items: center; gap: .45rem;
       margin: 0 0 1.25rem;
@@ -176,7 +176,7 @@
     .tap-back-arrow { transition: transform .15s; }
     .tap-back:hover .tap-back-arrow { transform: translateX(-3px); }
 
-    /* ── Header ─────────────────────────────────────────────────────────────── */
+    /* ── Header ── */
     header {
       padding-bottom: 2rem;
       border-bottom: 1px solid var(--border);
@@ -223,7 +223,7 @@
       line-height: 1.4;
     }
 
-    /* ── Header Right Controls (Division + Theme Switcher) ───────────────────── */
+    /* ── Header Right Controls (Division + Theme Switcher) ── */
     .header-right-controls {
       display: flex;
       flex-direction: column;
@@ -269,7 +269,14 @@
       background: var(--surface-2);
     }
 
-    /* ── Division Switcher ───────────────────────────────────────────────────── */
+    /* Summary nav link: reuses pill styling, adapted for an <a> */
+    a.control-pill-btn { text-decoration: none; }
+    a.control-pill-btn:focus-visible {
+      outline: 2px solid var(--team-accent);
+      outline-offset: 2px;
+    }
+
+    /* ── Division Switcher ── */
     .division-control-wrap {
       display: flex;
       flex-direction: column;
@@ -339,7 +346,7 @@
       }
     }
 
-    /* ── Team Selector Ribbon ────────────────────────────────────────────────── */
+    /* ── Team Selector Ribbon ── */
     .selector-block {
       margin-bottom: 2rem;
     }
@@ -411,7 +418,7 @@
       border: 2px solid currentColor;
     }
 
-    /* ── Search Spotlight ────────────────────────────────────────────────────── */
+    /* ── Search Spotlight ── */
     .search-section {
       margin-bottom: 2rem;
     }
@@ -475,7 +482,7 @@
       margin-bottom: 1.5rem;
     }
 
-    /* ── Spotlight Cards (Player & Team Rank) ────────────────────────────────── */
+    /* ── Spotlight Cards (Player & Team Rank) ── */
     .spotlight-card {
       display: none;
       background: var(--surface);
@@ -614,7 +621,7 @@
       color: var(--text);
     }
 
-    /* ── Leaderboard Grid (8 Conference Teams) ─────────────────────────────── */
+    /* ── Leaderboard Grid (8 Conference Teams) ── */
     .leaderboard-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -682,7 +689,7 @@
     .team-rank-card.rank-2 .team-rank-val { color: var(--silver); }
     .team-rank-card.rank-3 .team-rank-val { color: var(--bronze); }
 
-    /* ── Leader Medals ──────────────────────────────────────────────────────── */
+    /* ── Leader Medals ── */
     .stat-cell.rank-1 {
       background: var(--gold-bg);
       border-bottom: 2.5px solid var(--gold);
@@ -711,7 +718,7 @@
     .rank-2 .rank-tag { background: var(--silver); color: #000; }
     .rank-3 .rank-tag { background: var(--bronze); color: #000; }
 
-    /* ── Full Table Card ─────────────────────────────────────────────────────── */
+    /* ── Full Table Card ── */
     .table-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -826,7 +833,7 @@
 
     .table-wrap { overflow-x: auto; }
 
-    /* ── Player Stats Table Typography & Layout ─────────────────────────────── */
+    /* ── Player Stats Table Typography & Layout ── */
     table {
       width: 100%;
       border-collapse: collapse;
@@ -909,7 +916,7 @@
 
     tbody tr.row-highlight td.col-jersey { color: var(--team-accent); }
 
-    /* ── Team Stats Interactive Grid ────────────────────────────────────────── */
+    /* ── Team Stats Interactive Grid ── */
     .team-stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -1008,7 +1015,7 @@
       padding: 0.85rem 1.15rem;
     }
 
-    /* ── Footer ─────────────────────────────────────────────────────────────── */
+    /* ── Footer ── */
     footer {
       margin-top: 3.5rem;
       padding-top: 1.75rem;
@@ -1030,7 +1037,7 @@
       text-decoration: underline;
     }
 
-    /* ── Responsive ─────────────────────────────────────────────────────────── */
+    /* ── Responsive ── */
     @media (max-width: 980px) {
       .table-card-header { flex-wrap: wrap; }
       .table-card-header .toggle-group-wrap { width: 100%; }
@@ -1068,6 +1075,11 @@
     <!-- Right Controls: Theme Toggle & Prominent Division Switcher -->
     <div class="header-right-controls">
       <div class="top-toolbar">
+        <div class="control-pill-group" role="group" aria-label="Page Navigation">
+          <a href="summary.html" class="control-pill-btn" aria-label="Go to Basketball Summary">
+            <span>📋 Summary</span>
+          </a>
+        </div>
         <div class="control-pill-group" role="group" aria-label="Theme Selection">
           <button id="btnThemeToggle" class="control-pill-btn" onclick="toggleColorMode()">
             <span id="themeToggleLabel">🌙 Dark</span>
@@ -1262,7 +1274,7 @@
 </div>
 
 <script>
-  // ── Team Registry & Config ─────────────────────────────────────────────────
+  // ── Team Registry & Config ──
   const TEAMS = {
     kansas_city: {
       id: 'kansas_city',
@@ -1399,7 +1411,7 @@
     'oral_roberts', 'south_dakota', 'south_dakota_state', 'st_thomas'
   ];
 
-  // ── Column Definitions for Player Tables ───────────────────────────────────
+  // ── Column Definitions for Player Tables ──
   const STAT_CONFIGS = {
     avg: [
       { key: 'gp',           label: 'GP',     tableOnly: true },
@@ -1433,7 +1445,7 @@
     ]
   };
 
-  // ── Team Stats Specs (Overall & Conference) ────────────────────────────────
+  // ── Team Stats Specs (Overall & Conference) ──
   const TEAM_STAT_DEFINITIONS = [
     { key: 'ppg',               label: 'PTS/G',         desc: 'Points Per Game',               asc: false },
     { key: 'opp_ppg',           label: 'OPP PTS/G',     desc: 'Opponent Points Per Game',      asc: true  },
@@ -1443,13 +1455,13 @@
     { key: 'three_pt_pct',      label: '3PT%',          desc: '3-Point Field Goal Percentage', asc: false },
     { key: 'three_pt_per_game', label: '3PT/G',         desc: '3-Point Field Goals Made / Game',asc: false },
     { key: 'ft_pct',            label: 'FT%',           desc: 'Free Throw Percentage',         asc: false },
-    { key: 'ft_per_game',       label: 'FT/G',          desc: 'Free Throws Made Per Game',     asc: false },
+    { key: 'ft_per_game',       label: 'FT/G',          desc: 'Free Throws Made Per Game',      asc: false },
     { key: 'reb_per_game',      label: 'REB/G',         desc: 'Rebounds Per Game',             asc: false },
-    { key: 'reb_margin',        label: 'Reb Mgn',       desc: 'Rebound Margin (REB/G +/-)',    asc: false },
+    { key: 'reb_margin',        label: 'Reb Mgn',       desc: 'Rebound Margin (REB/G +/-)',     asc: false },
     { key: 'ast_per_game',      label: 'AST/G',         desc: 'Assists Per Game',              asc: false },
     { key: 'to_per_game',       label: 'TO/G',          desc: 'Turnovers Per Game',            asc: true  },
     { key: 'ast_to_ratio',      label: 'AST/TO',        desc: 'Assist to Turnover Ratio',      asc: false },
-    { key: 'pts_off_to',        label: 'PTS Off TO',    desc: 'Points Off Turnovers Per Game',  asc: false },
+    { key: 'pts_off_to',        label: 'PTS Off TO',    desc: 'Points Off Turnovers Per Game', asc: false },
     { key: 'stl_per_game',      label: 'STL/G',         desc: 'Steals Per Game',               asc: false },
     { key: 'blk_per_game',      label: 'BLK/G',         desc: 'Blocks Per Game',               asc: false },
   ];
@@ -1470,7 +1482,7 @@
   let CONFERENCE_TEAM_CACHE = { men: {}, women: {} };
   let ACTIVE_COMPARE_STAT = null;
 
-  // ── Color Mode (Dark / Light) ───────────────────────────────────────────────
+  // ── Color Mode (Dark / Light) ──
   function toggleColorMode() {
     const htmlEl = document.documentElement;
     const currentMode = htmlEl.getAttribute('data-color-mode') || 'dark';
@@ -1485,7 +1497,7 @@
     try { localStorage.setItem('tap_color_mode', mode); } catch (e) {}
   }
 
-  // ── Switch Gender Division ──────────────────────────────────────────────────
+  // ── Switch Gender Division ──
   function setGender(gender) {
     if (CURRENT_GENDER === gender) return;
     CURRENT_GENDER = gender;
@@ -1498,7 +1510,7 @@
     prefetchConferenceStats();
   }
 
-  // ── Switch Stat View Mode (Game Averages vs Totals) ─────────────────────────
+  // ── Switch Stat View Mode (Game Averages vs Totals) ──
   function setStatMode(mode) {
     if (CURRENT_STAT_MODE === mode) return;
     CURRENT_STAT_MODE = mode;
@@ -1516,7 +1528,7 @@
     }
   }
 
-  // ── Switch Team Split Mode (Overall vs Conference) ──────────────────────────
+  // ── Switch Team Split Mode (Overall vs Conference) ──
   function setTeamSplitMode(splitMode) {
     if (CURRENT_TEAM_SPLIT === splitMode) return;
     CURRENT_TEAM_SPLIT = splitMode;
@@ -1533,7 +1545,7 @@
     }
   }
 
-  // ── Switch Team ─────────────────────────────────────────────────────────────
+  // ── Switch Team ──
   function selectTeam(teamId, btn) {
     if (!TEAMS[teamId]) return;
     CURRENT_TEAM = teamId;
@@ -1555,7 +1567,7 @@
     ACTIVE_COMPARE_STAT = null;
   }
 
-  // ── Stat Parser & Cleaner Helper ────────────────────────────────────────────
+  // ── Stat Parser & Cleaner Helper ──
   function cleanVal(v) {
     if (v === undefined || v === null) return '0.0';
     return String(v).replace(/^\+/, '').trim();
@@ -1570,7 +1582,7 @@
     return isNaN(num) ? -999999 : num;
   }
 
-  // ── Calculate Roster Ranks for Active Mode ───────────────────────────────────
+  // ── Calculate Roster Ranks for Active Mode ──
   function calculateRanks() {
     RANKS = {};
     const cols = STAT_CONFIGS[CURRENT_STAT_MODE];
@@ -1620,7 +1632,7 @@
     document.getElementById('tableBody').innerHTML = `<tr><td colspan="16" class="empty">${html}</td></tr>`;
   }
 
-  // ── Prefetch Conference Stats for Leaderboard Comparisons ───────────────────
+  // ── Prefetch Conference Stats for Leaderboard Comparisons ──
   async function prefetchConferenceStats() {
     const gender = CURRENT_GENDER;
     await Promise.all(SUMMIT_TEAM_KEYS.map(async (key) => {
@@ -1638,7 +1650,7 @@
     }));
   }
 
-  // ── Load Stats JSON ─────────────────────────────────────────────────────────
+  // ── Load Stats JSON ──
   async function loadTeamData(teamId) {
     const token = ++LOAD_TOKEN;
     const team = TEAMS[teamId];
@@ -1800,7 +1812,7 @@
     }
   }
 
-  // ── Render Full Player Table ───────────────────────────────────────────────
+  // ── Render Full Player Table ──
   function renderTable() {
     const head = document.getElementById('tableHead');
     const body = document.getElementById('tableBody');
@@ -1856,7 +1868,7 @@
     if (searchNum) highlightRow(searchNum);
   }
 
-  // ── Render Team Stats Table (Grid) ─────────────────────────────────────────
+  // ── Render Team Stats Table (Grid) ──
   function renderTeamStatsTable() {
     const grid = document.getElementById('teamStatsGrid');
     if (!RAW_DATA) {
@@ -1891,7 +1903,7 @@
     }).join('');
   }
 
-  // ── Display Conference Leaderboard Spotlight (Rank #1 to #8) ───────────────
+  // ── Display Conference Leaderboard Spotlight (Rank #1 to #8) ──
   async function displayTeamLeaderboard(statKey) {
     if (TEAMS[CURRENT_TEAM].isNonConf) return;
 
@@ -1951,7 +1963,7 @@
     card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
-  // ── Render Player Spotlight Card ───────────────────────────────────────────
+  // ── Render Player Spotlight Card ──
   function renderPlayerSpotlight(player) {
     const notFound = document.getElementById('notFound');
     const card     = document.getElementById('spotlightCard');
@@ -1994,7 +2006,7 @@
     highlightRow(player.number);
   }
 
-  // ── Click on Player Name ───────────────────────────────────────────────────
+  // ── Click on Player Name ──
   function displayPlayerCard(playerIdx) {
     const player = PLAYERS[playerIdx];
     if (!player) return;
@@ -2007,7 +2019,7 @@
     card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
-  // ── Spotlight Search Input ─────────────────────────────────────────────────
+  // ── Spotlight Search Input ──
   document.getElementById('playerSearch').addEventListener('input', function () {
     searchNum = this.value.trim();
     const notFound = document.getElementById('notFound');
@@ -2035,7 +2047,7 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  // ── Theme Init & Initial Load ──────────────────────────────────────────────
+  // ── Theme Init & Initial Load ──
   try {
     const savedMode = localStorage.getItem('tap_color_mode') || 'dark';
     applyColorMode(savedMode);
