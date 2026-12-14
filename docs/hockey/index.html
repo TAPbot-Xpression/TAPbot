@@ -42,9 +42,10 @@
       --radius:         12px;
       --radius-sm:      8px;
 
-      --team-primary:   #512888;
-      --team-accent:    #a855f7;
-      --team-glow:      rgba(168, 85, 247, 0.35);
+      /* St. Thomas Theme synced with Basketball/Football (#5b2d86 / #8b5cf6) */
+      --team-primary:   #5b2d86;
+      --team-accent:    #8b5cf6;
+      --team-glow:      rgba(139, 92, 246, 0.35);
       --team-light:     #ddd6fe;
       --team-btn-text:  #ffffff;
     }
@@ -92,7 +93,7 @@
       --team-primary: #a6192e; --team-accent: #dc2626; --team-glow: rgba(220,38,38,0.38); --team-light: #fecaca; --team-btn-text: #ffffff;
     }
     [data-theme="st_thomas_mhockey"], [data-theme="st_thomas_whockey"] {
-      --team-primary: #512888; --team-accent: #a855f7; --team-glow: rgba(168,85,247,0.35); --team-light: #e9d5ff; --team-btn-text: #ffffff;
+      --team-primary: #5b2d86; --team-accent: #8b5cf6; --team-glow: rgba(139,92,246,0.35); --team-light: #ddd6fe; --team-btn-text: #ffffff;
     }
     [data-theme="western_michigan_mhockey"] {
       --team-primary: #5c3a21; --team-accent: #b59a57; --team-glow: rgba(181,154,87,0.4); --team-light: #fef3c7; --team-btn-text: #000000;
@@ -173,6 +174,7 @@
       text-transform: uppercase;
       color: var(--team-accent);
       font-family: 'JetBrains Mono', monospace;
+      transition: color 0.2s;
     }
 
     h1 {
@@ -467,13 +469,13 @@
     .table-wrap { overflow-x: auto; }
 
     /* ── Table Styling ───────────────────────────────────────────────────────── */
-    table { width: 100%; border-collapse: collapse; font-size: 1.02rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 1.05rem; }
 
     thead th {
       background: rgba(0,0,0,0.15);
       color: var(--text-muted);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 700;
       padding: 0.8rem 0.85rem;
       border-bottom: 1px solid var(--border);
@@ -502,29 +504,31 @@
     .sort-ind { display: inline-block; width: 0.9em; margin-left: 0.25rem; font-size: 0.7rem; }
 
     tbody td {
-      padding: 0.78rem 0.85rem;
+      padding: 0.8rem 0.85rem;
       border-bottom: 1px solid rgba(255,255,255,0.03);
       color: var(--text);
       white-space: nowrap;
       text-align: right;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.97rem;
+      font-size: 1.08rem;
+      font-weight: 700;
     }
     [data-color-mode="light"] tbody td { border-bottom-color: rgba(0,0,0,0.05); }
 
-    tbody td.col-jersey { text-align: center; font-weight: 800; color: var(--text-muted); width: 55px; }
-    tbody td.col-pos, tbody td.col-yr { text-align: center; color: var(--text-muted); font-weight: 700; font-size: 0.85rem; width: 55px; }
+    tbody td.col-jersey { text-align: center; font-weight: 800; color: var(--text-muted); width: 50px; font-size: 1rem; }
+    tbody td.col-pos, tbody td.col-yr { text-align: center; color: var(--text-muted); font-weight: 700; font-size: 0.85rem; width: 50px; }
     tbody td.col-player {
       text-align: left;
       font-family: 'Inter', sans-serif;
       font-weight: 600;
+      font-size: 1rem;
       cursor: pointer;
       color: var(--text);
       transition: color 0.15s;
     }
     tbody td.col-player:hover { color: var(--team-accent); text-decoration: underline; }
 
-    tbody td.missing { color: var(--text-faint); }
+    tbody td.missing { color: var(--text-faint); font-weight: 500; }
     tbody tr:last-child td { border-bottom: none; }
     tbody tr:hover td { background: rgba(255,255,255,0.025); }
     [data-color-mode="light"] tbody tr:hover td { background: rgba(0,0,0,0.03); }
@@ -532,31 +536,40 @@
     tbody tr.row-highlight td { background: var(--team-glow) !important; }
     tbody tr.row-highlight td.col-jersey { color: var(--team-accent); }
 
-    /* Sticky Team Column (All Teams table) */
+    /* Sticky Team Column (Shrunk width for better space) */
     .sticky-col { position: sticky; left: 0; z-index: 2; background: var(--surface); }
     thead th.sticky-col { background: var(--surface-2); z-index: 3; }
     tbody tr:hover td.sticky-col { background: var(--surface-2); }
 
-    td.team-cell { text-align: left; font-family: 'Inter', sans-serif; font-weight: 700; min-width: 220px; box-shadow: 1px 0 0 var(--border); }
-    .team-cell-inner { display: flex; align-items: center; gap: 0.7rem; }
-    .team-cell-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex-shrink: 0; }
+    td.team-cell {
+      text-align: left;
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      min-width: 175px;
+      max-width: 200px;
+      padding: 0.75rem 0.75rem;
+      box-shadow: 1px 0 0 var(--border);
+    }
+    .team-cell-inner { display: flex; align-items: center; gap: 0.55rem; }
+    .team-cell-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex-shrink: 0; }
     .team-cell-dot.ring { background: transparent; border: 2px solid var(--c); }
-    .team-cell-name { color: var(--text); }
+    .team-cell-name { color: var(--text); font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .nc-tag {
-      font: 700 0.65rem/1 'JetBrains Mono', monospace;
-      letter-spacing: 0.08em;
+      font: 700 0.62rem/1 'JetBrains Mono', monospace;
+      letter-spacing: 0.06em;
       color: var(--text-muted);
       border: 1px solid var(--border-light);
       border-radius: 999px;
-      padding: 0.18rem 0.45rem;
+      padding: 0.15rem 0.4rem;
+      flex-shrink: 0;
     }
 
     .rank-num-pill {
       font-family: 'JetBrains Mono', monospace;
       font-weight: 800;
-      font-size: 0.85rem;
-      width: 30px;
-      height: 30px;
+      font-size: 0.8rem;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -569,16 +582,16 @@
     .rank-num-pill.r2 { background: var(--silver); color: #0b1220; }
     .rank-num-pill.r3 { background: var(--bronze); color: #0b1220; }
 
-    td.tint-1 { background: var(--gold-bg);   box-shadow: inset 0 -2px 0 var(--gold); }
+    td.tint-1 { background: var(--gold-bg);   box-shadow: inset 0 -2px 0 var(--gold); color: var(--gold); }
     td.tint-2 { background: var(--silver-bg); box-shadow: inset 0 -2px 0 var(--silver); }
-    td.tint-3 { background: var(--bronze-bg); box-shadow: inset 0 -2px 0 var(--bronze); }
+    td.tint-3 { background: var(--bronze-bg); box-shadow: inset 0 -2px 0 var(--bronze); color: var(--bronze); }
     tbody tr:hover td.tint-1 { background: var(--gold-bg); }
     tbody tr:hover td.tint-2 { background: var(--silver-bg); }
     tbody tr:hover td.tint-3 { background: var(--bronze-bg); }
 
     tr.row-ust td.team-cell { box-shadow: inset 4px 0 0 var(--team-accent), 1px 0 0 var(--border); }
     tr.row-nc td { border-top: 2px dashed var(--border-light); }
-    td.sep-left, th.sep-left { border-left: 1px solid var(--border); text-align: center; }
+    td.sep-left, th.sep-left { border-left: 1px solid var(--border); }
 
     .table-note { padding: 0.85rem 1.25rem; font-size: 0.82rem; color: var(--text-muted); border-top: 1px solid var(--border); line-height: 1.55; }
 
@@ -592,10 +605,9 @@
       background: linear-gradient(135deg, color-mix(in srgb, var(--c) 28%, var(--surface-2)) 0%, var(--surface-2) 100%);
     }
     .cmp-team.a { justify-content: flex-end; text-align: right; }
-    .cmp-team.b { justify-content: flex-start; flex-direction: row-reverse; text-align: left; }
+    .cmp-team.b { justify-content: flex-start; text-align: left; }
     .cmp-badge {
       background: var(--c);
-      color: #0b1220;
       font-family: 'JetBrains Mono', monospace;
       font-weight: 800;
       font-size: 1rem;
@@ -653,11 +665,23 @@
     .cmp-side.b .cmp-bar { left: 0; }
     .cmp-side.win .cmp-bar { opacity: 0.32; }
     .cmp-side > *:not(.cmp-bar) { position: relative; z-index: 1; }
-    .cmp-val { font: 800 1.3rem 'JetBrains Mono', monospace; color: var(--text); line-height: 1.1; text-align: inherit; }
-    .cmp-side.win .cmp-val { color: var(--c); }
-    [data-color-mode="light"] .cmp-side.win .cmp-val { filter: brightness(0.8); }
+
+    /* Number readable across Light/Dark modes: regular text-muted for non-winners, bold/white-or-black for winners */
+    .cmp-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.1;
+      text-align: inherit;
+    }
+    .cmp-side.win .cmp-val {
+      color: var(--text);
+      font-weight: 900;
+    }
+
     .cmp-rank { font: 700 0.74rem 'JetBrains Mono', monospace; color: var(--text-muted); }
-    .cmp-check { font-size: 0.95rem; color: var(--c); }
+    .cmp-check { font-size: 1rem; color: var(--team-accent); font-weight: 800; }
 
     .cmp-label {
       background: var(--surface-2);
@@ -754,7 +778,7 @@
     }
     .spotlight-details { display: flex; flex-direction: column; gap: 0.2rem; }
     .spotlight-name { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; color: #ffffff; }
-    .spotlight-sub { font-size: 0.88rem; color: var(--team-light, #e9d5ff); font-family: 'JetBrains Mono', monospace; }
+    .spotlight-sub { font-size: 0.88rem; color: var(--team-light, #ddd6fe); font-family: 'JetBrains Mono', monospace; }
 
     .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 1px; background: var(--border); }
     .stat-cell { background: var(--surface); padding: 0.85rem 1rem; display: flex; flex-direction: column; gap: 0.25rem; position: relative; }
@@ -851,13 +875,13 @@
     </div>
   </header>
 
-  <!-- View Switcher (All Teams vs Compare vs Players) -->
+  <!-- View Switcher (All Teams vs Compare Teams vs Player Stats) -->
   <section class="selector-block">
     <span class="section-caption">View</span>
     <div class="toggle-group-wrap" role="group" aria-label="View Switcher">
       <button class="toggle-btn active" id="btnViewTable"   onclick="setView('table')">📊 All Teams</button>
-      <button class="toggle-btn"        id="btnViewCompare" onclick="setView('compare')">⚔️ Compare</button>
-      <button class="toggle-btn"        id="btnViewPlayers" onclick="setView('players')">👤 Players</button>
+      <button class="toggle-btn"        id="btnViewCompare" onclick="setView('compare')">⚔️ Compare Teams</button>
+      <button class="toggle-btn"        id="btnViewPlayers" onclick="setView('players')">👤 Player Stats</button>
     </div>
   </section>
 
@@ -884,7 +908,7 @@
     </div>
   </section>
 
-  <!-- ═════════ VIEW 2: COMPARE ═════════ -->
+  <!-- ═════════ VIEW 2: COMPARE TEAMS ═════════ -->
   <section id="viewCompare" class="hidden">
     <div class="compare-picker">
       <div>
@@ -914,7 +938,7 @@
     </div>
   </section>
 
-  <!-- ═════════ VIEW 3: PLAYERS ═════════ -->
+  <!-- ═════════ VIEW 3: PLAYER STATS ═════════ -->
   <section id="viewPlayers" class="hidden">
     <!-- Team Pills for Player Roster -->
     <section class="selector-block">
@@ -1011,17 +1035,17 @@
       excelFile: "st_thomas_mhockey_roster.xlsx",
       excelPrefix: "TAPbot_MensHockeyRoster",
       teams: [
-        { id: 'arizona_state_mhockey',    name: 'Arizona State Sun Devils', shortName: 'Arizona State',     color: '#ffc627', acronym: 'ASU',  statsSiteUrl: 'https://thesundevils.com/sports/ice-hockey/stats',             rosterSiteUrl: 'https://thesundevils.com/sports/ice-hockey/roster?view=table' },
-        { id: 'colorado_college_mhockey', name: 'Colorado College Tigers',  shortName: 'Colorado College',  color: '#f5a800', acronym: 'CC',   statsSiteUrl: 'https://cctigers.com/sports/mens-ice-hockey/stats/2026-2027',  rosterSiteUrl: 'https://cctigers.com/sports/mens-ice-hockey/roster?print=true' },
-        { id: 'denver_mhockey',           name: 'Denver Pioneers',          shortName: 'Denver',            color: '#8b2332', acronym: 'DEN',  statsSiteUrl: 'https://denverpioneers.com/sports/mens-ice-hockey/stats/2026-27', rosterSiteUrl: 'https://denverpioneers.com/sports/mens-ice-hockey/roster/print' },
-        { id: 'miami_oh_mhockey',         name: 'Miami (OH) RedHawks',      shortName: 'Miami (OH)',        color: '#b61229', acronym: 'MIA',  statsSiteUrl: 'https://miamiredhawks.com/sports/mens-ice-hockey/stats/2026-27', rosterSiteUrl: 'https://miamiredhawks.com/sports/mens-ice-hockey/roster/print' },
-        { id: 'minnesota_duluth_mhockey', name: 'Minnesota Duluth Bulldogs',shortName: 'Minnesota Duluth',  color: '#7a0019', acronym: 'UMD',  statsSiteUrl: 'https://umdbulldogs.com/sports/mens-ice-hockey/stats',         rosterSiteUrl: 'https://umdbulldogs.com/sports/mens-ice-hockey/roster?print=true' },
-        { id: 'north_dakota_mhockey',     name: 'North Dakota Fighting Hawks',shortName: 'North Dakota',    color: '#009a44', acronym: 'UND',  statsSiteUrl: 'https://fightinghawks.com/sports/mens-ice-hockey/stats',       rosterSiteUrl: 'https://fightinghawks.com/sports/mens-ice-hockey/roster?print=true' },
-        { id: 'omaha_mhockey',            name: 'Omaha Mavericks',          shortName: 'Omaha',             color: '#111111', acronym: 'UNO',  statsSiteUrl: 'https://omahamavs.com/sports/mens-ice-hockey/stats/2026-27',   rosterSiteUrl: 'https://omahamavs.com/sports/mens-ice-hockey/roster/print' },
-        { id: 'st_cloud_state_mhockey',   name: 'St. Cloud State Huskies',  shortName: 'St. Cloud State',   color: '#a6192e', acronym: 'SCSU', statsSiteUrl: 'https://scsuhuskies.com/sports/mens-ice-hockey/stats/2026-27', rosterSiteUrl: 'https://scsuhuskies.com/sports/mens-ice-hockey/roster/print' },
-        { id: 'st_thomas_mhockey',        name: 'St. Thomas Tommies',       shortName: 'St. Thomas',        color: '#8b5cf6', acronym: 'UST',  statsSiteUrl: 'https://tommiesports.com/sports/mhockey/stats/2026-27',        rosterSiteUrl: 'https://tommiesports.com/sports/mhockey/roster/print' },
-        { id: 'western_michigan_mhockey', name: 'Western Michigan Broncos', shortName: 'Western Michigan',  color: '#5c3a21', acronym: 'WMU',  statsSiteUrl: 'https://wmubroncos.com/sports/mens-ice-hockey/stats',          rosterSiteUrl: 'https://wmubroncos.com/sports/mens-ice-hockey/roster?print=true' },
-        { id: 'non_conf_mhockey',         name: 'Non-Conf Opponent',        shortName: 'Non-Conf',          color: '#94a3b8', acronym: 'NC',   nonConf: true, statsSiteUrl: '', rosterSiteUrl: '' }
+        { id: 'arizona_state_mhockey',    name: 'Arizona State Sun Devils', shortName: 'Arizona State',     color: '#ffc627', textColor: '#000000', acronym: 'ASU',  statsSiteUrl: 'https://thesundevils.com/sports/ice-hockey/stats',             rosterSiteUrl: 'https://thesundevils.com/sports/ice-hockey/roster?view=table' },
+        { id: 'colorado_college_mhockey', name: 'Colorado College Tigers',  shortName: 'Colorado College',  color: '#f5a800', textColor: '#000000', acronym: 'CC',   statsSiteUrl: 'https://cctigers.com/sports/mens-ice-hockey/stats/2026-2027',  rosterSiteUrl: 'https://cctigers.com/sports/mens-ice-hockey/roster?print=true' },
+        { id: 'denver_mhockey',           name: 'Denver Pioneers',          shortName: 'Denver',            color: '#8b2332', textColor: '#ffffff', acronym: 'DEN',  statsSiteUrl: 'https://denverpioneers.com/sports/mens-ice-hockey/stats/2026-27', rosterSiteUrl: 'https://denverpioneers.com/sports/mens-ice-hockey/roster/print' },
+        { id: 'miami_oh_mhockey',         name: 'Miami (OH) RedHawks',      shortName: 'Miami (OH)',        color: '#b61229', textColor: '#ffffff', acronym: 'MIA',  statsSiteUrl: 'https://miamiredhawks.com/sports/mens-ice-hockey/stats/2026-27', rosterSiteUrl: 'https://miamiredhawks.com/sports/mens-ice-hockey/roster/print' },
+        { id: 'minnesota_duluth_mhockey', name: 'Minnesota Duluth Bulldogs',shortName: 'Minnesota Duluth',  color: '#7a0019', textColor: '#ffffff', acronym: 'UMD',  statsSiteUrl: 'https://umdbulldogs.com/sports/mens-ice-hockey/stats',         rosterSiteUrl: 'https://umdbulldogs.com/sports/mens-ice-hockey/roster?print=true' },
+        { id: 'north_dakota_mhockey',     name: 'North Dakota Fighting Hawks',shortName: 'North Dakota',    color: '#009a44', textColor: '#ffffff', acronym: 'UND',  statsSiteUrl: 'https://fightinghawks.com/sports/mens-ice-hockey/stats',       rosterSiteUrl: 'https://fightinghawks.com/sports/mens-ice-hockey/roster?print=true' },
+        { id: 'omaha_mhockey',            name: 'Omaha Mavericks',          shortName: 'Omaha',             color: '#d12631', textColor: '#ffffff', acronym: 'UNO',  statsSiteUrl: 'https://omahamavs.com/sports/mens-ice-hockey/stats/2026-27',   rosterSiteUrl: 'https://omahamavs.com/sports/mens-ice-hockey/roster/print' },
+        { id: 'st_cloud_state_mhockey',   name: 'St. Cloud State Huskies',  shortName: 'St. Cloud State',   color: '#a6192e', textColor: '#ffffff', acronym: 'SCSU', statsSiteUrl: 'https://scsuhuskies.com/sports/mens-ice-hockey/stats/2026-27', rosterSiteUrl: 'https://scsuhuskies.com/sports/mens-ice-hockey/roster/print' },
+        { id: 'st_thomas_mhockey',        name: 'St. Thomas Tommies',       shortName: 'St. Thomas',        color: '#8b5cf6', textColor: '#ffffff', acronym: 'UST',  statsSiteUrl: 'https://tommiesports.com/sports/mhockey/stats/2026-27',        rosterSiteUrl: 'https://tommiesports.com/sports/mhockey/roster/print' },
+        { id: 'western_michigan_mhockey', name: 'Western Michigan Broncos', shortName: 'Western Michigan',  color: '#b59a57', textColor: '#000000', acronym: 'WMU',  statsSiteUrl: 'https://wmubroncos.com/sports/mens-ice-hockey/stats',          rosterSiteUrl: 'https://wmubroncos.com/sports/mens-ice-hockey/roster?print=true' },
+        { id: 'non_conf_mhockey',         name: 'Non-Conf Opponent',        shortName: 'Non-Conf',          color: '#94a3b8', textColor: '#0b1220', acronym: 'NC',   nonConf: true, statsSiteUrl: '', rosterSiteUrl: '' }
       ]
     },
     women: {
@@ -1032,20 +1056,20 @@
       excelFile: "st_thomas_whockey_roster.xlsx",
       excelPrefix: "TAPbot_WomensHockeyRoster",
       teams: [
-        { id: 'bemidji_state_whockey',    name: 'Bemidji State Beavers',    shortName: 'Bemidji State',     color: '#004d2c', acronym: 'BSU',  statsSiteUrl: 'https://bsubeavers.com/sports/womens-ice-hockey/stats/2026-27', rosterSiteUrl: 'https://bsubeavers.com/sports/womens-ice-hockey/roster?print=true' },
-        { id: 'minnesota_whockey',        name: 'Minnesota Golden Gophers', shortName: 'Minnesota',         color: '#7a0019', acronym: 'MINN', statsSiteUrl: 'https://gophersports.com/sports/womens-ice-hockey/stats/2026-27', rosterSiteUrl: 'https://gophersports.com/sports/womens-ice-hockey/roster/print' },
-        { id: 'minnesota_duluth_whockey', name: 'Minnesota Duluth Bulldogs',shortName: 'Minnesota Duluth',  color: '#7a0019', acronym: 'UMD',  statsSiteUrl: 'https://umdbulldogs.com/sports/womens-ice-hockey/stats',       rosterSiteUrl: 'https://umdbulldogs.com/sports/whockey/roster?print=true' },
-        { id: 'minnesota_state_whockey',  name: 'Minnesota State Mavericks',shortName: 'Minnesota State',   color: '#4b2e83', acronym: 'MSU',  statsSiteUrl: 'https://msumavericks.com/sports/womens-ice-hockey/stats/2026-27?path=whockey', rosterSiteUrl: 'https://msumavericks.com/sports/womens-ice-hockey/roster?print=true' },
-        { id: 'ohio_state_whockey',       name: 'Ohio State Buckeyes',      shortName: 'Ohio State',        color: '#bb0000', acronym: 'OSU',  statsSiteUrl: 'https://ohiostatebuckeyes.com/sports/womens-ice-hockey/stats/2026-27', rosterSiteUrl: 'https://ohiostatebuckeyes.com/sports/womens-ice-hockey/roster/print' },
-        { id: 'st_cloud_state_whockey',   name: 'St. Cloud State Huskies',  shortName: 'St. Cloud State',   color: '#a6192e', acronym: 'SCSU', statsSiteUrl: 'https://scsuhuskies.com/sports/womens-ice-hockey/stats/2026-27', rosterSiteUrl: 'https://scsuhuskies.com/sports/womens-ice-hockey/roster/print' },
-        { id: 'st_thomas_whockey',        name: 'St. Thomas Tommies',       shortName: 'St. Thomas',        color: '#8b5cf6', acronym: 'UST',  statsSiteUrl: 'https://tommiesports.com/sports/whockey/stats/2026-27',        rosterSiteUrl: 'https://tommiesports.com/sports/whockey/roster/print' },
-        { id: 'wisconsin_whockey',        name: 'Wisconsin Badgers',        shortName: 'Wisconsin',         color: '#c5050c', acronym: 'WIS',  statsSiteUrl: 'https://uwbadgers.com/sports/womens-ice-hockey/stats/2026-27', rosterSiteUrl: 'https://uwbadgers.com/sports/womens-ice-hockey/roster/print' },
-        { id: 'non_conf_whockey',         name: 'Non-Conf Opponent',        shortName: 'Non-Conf',          color: '#94a3b8', acronym: 'NC',   nonConf: true, statsSiteUrl: '', rosterSiteUrl: '' }
+        { id: 'bemidji_state_whockey',    name: 'Bemidji State Beavers',    shortName: 'Bemidji State',     color: '#004d2c', textColor: '#ffffff', acronym: 'BSU',  statsSiteUrl: 'https://bsubeavers.com/sports/womens-ice-hockey/stats/2026-27', rosterSiteUrl: 'https://bsubeavers.com/sports/womens-ice-hockey/roster?print=true' },
+        { id: 'minnesota_whockey',        name: 'Minnesota Golden Gophers', shortName: 'Minnesota',         color: '#7a0019', textColor: '#ffffff', acronym: 'MINN', statsSiteUrl: 'https://gophersports.com/sports/womens-ice-hockey/stats/2026-27', rosterSiteUrl: 'https://gophersports.com/sports/womens-ice-hockey/roster/print' },
+        { id: 'minnesota_duluth_whockey', name: 'Minnesota Duluth Bulldogs',shortName: 'Minnesota Duluth',  color: '#ffc107', textColor: '#000000', acronym: 'UMD',  statsSiteUrl: 'https://umdbulldogs.com/sports/womens-ice-hockey/stats',       rosterSiteUrl: 'https://umdbulldogs.com/sports/whockey/roster?print=true' },
+        { id: 'minnesota_state_whockey',  name: 'Minnesota State Mavericks',shortName: 'Minnesota State',   color: '#4b2e83', textColor: '#ffffff', acronym: 'MSU',  statsSiteUrl: 'https://msumavericks.com/sports/womens-ice-hockey/stats/2026-27?path=whockey', rosterSiteUrl: 'https://msumavericks.com/sports/womens-ice-hockey/roster?print=true' },
+        { id: 'ohio_state_whockey',       name: 'Ohio State Buckeyes',      shortName: 'Ohio State',        color: '#dc2626', textColor: '#ffffff', acronym: 'OSU',  statsSiteUrl: 'https://ohiostatebuckeyes.com/sports/womens-ice-hockey/stats/2026-27', rosterSiteUrl: 'https://ohiostatebuckeyes.com/sports/womens-ice-hockey/roster/print' },
+        { id: 'st_cloud_state_whockey',   name: 'St. Cloud State Huskies',  shortName: 'St. Cloud State',   color: '#a6192e', textColor: '#ffffff', acronym: 'SCSU', statsSiteUrl: 'https://scsuhuskies.com/sports/womens-ice-hockey/stats/2026-27', rosterSiteUrl: 'https://scsuhuskies.com/sports/womens-ice-hockey/roster/print' },
+        { id: 'st_thomas_whockey',        name: 'St. Thomas Tommies',       shortName: 'St. Thomas',        color: '#8b5cf6', textColor: '#ffffff', acronym: 'UST',  statsSiteUrl: 'https://tommiesports.com/sports/whockey/stats/2026-27',        rosterSiteUrl: 'https://tommiesports.com/sports/whockey/roster/print' },
+        { id: 'wisconsin_whockey',        name: 'Wisconsin Badgers',        shortName: 'Wisconsin',         color: '#c5050c', textColor: '#ffffff', acronym: 'WIS',  statsSiteUrl: 'https://uwbadgers.com/sports/womens-ice-hockey/stats/2026-27', rosterSiteUrl: 'https://uwbadgers.com/sports/womens-ice-hockey/roster/print' },
+        { id: 'non_conf_whockey',         name: 'Non-Conf Opponent',        shortName: 'Non-Conf',          color: '#94a3b8', textColor: '#0b1220', acronym: 'NC',   nonConf: true, statsSiteUrl: '', rosterSiteUrl: '' }
       ]
     }
   };
 
-  // ── Team Stat Definitions (All Teams & Compare) ─────────────────────────────
+  // ── Stat Definitions ────────────────────────────────────────────────────────
   const TEAM_STATS = [
     { key: 'goals_per_game',         group: 'Scoring & Offense', label: 'Goals / Game',           short: 'G/G',     dir: 'high', type: 'num', dec: 2 },
     { key: 'goals_against_per_game', group: 'Scoring & Offense', label: 'Goals Against / Game',   short: 'GA/G',    dir: 'low',  type: 'num', dec: 2 },
@@ -1330,8 +1354,8 @@
       tr += `<td class="team-cell sticky-col"><div class="team-cell-inner">`
           + `<div class="rank-num-pill${pillCls}">${rankCell}</div>`
           + `<span class="team-cell-dot${t.nonConf ? ' ring' : ''}" style="--c:${t.color}"></span>`
-          + `<span class="team-cell-name">${esc(d.name)}</span>`
-          + (t.nonConf ? '<span class="nc-tag">NON-CONF</span>' : '')
+          + `<span class="team-cell-name">${esc(d.shortName || d.name)}</span>`
+          + (t.nonConf ? '<span class="nc-tag">NC</span>' : '')
           + `</div></td>`;
 
       GROUPS.forEach(grp => {
@@ -1357,7 +1381,7 @@
       `<div>Ranks are calculated among ${cfg.conferenceLabel} conference programs. A non-conference opponent (dashed row) is provided for scouting reference and is unranked.</div>`;
   }
 
-  // ═════════ VIEW 2: COMPARE ═════════
+  // ═════════ VIEW 2: COMPARE TEAMS ═════════
   function renderCmpPills() {
     const build = (selected, other, handler) => loadedTeams().map(t => {
       const isActive = t.id === selected;
@@ -1423,9 +1447,9 @@
 
     const cfg = TEAMS_CONFIG[CURRENT_DIVISION];
     const head = `<div class="cmp-head">`
-      + `<div class="cmp-team a" style="--c:${tA.color}"><div><div class="cmp-name">${esc(dA.name)}</div><div class="cmp-sub">${tA.nonConf ? 'Non-Conference' : cfg.conferenceLabel}</div></div><div class="cmp-badge">${esc(tA.acronym)}</div></div>`
+      + `<div class="cmp-team a" style="--c:${tA.color}"><div><div class="cmp-name">${esc(dA.name)}</div><div class="cmp-sub">${tA.nonConf ? 'Non-Conference' : cfg.conferenceLabel}</div></div><div class="cmp-badge" style="color:${tA.textColor || '#ffffff'};">${esc(tA.acronym)}</div></div>`
       + `<div class="cmp-mid"><div class="vs">VS</div><div class="tally">${winsA} – ${winsB}${ties ? ` · ${ties} tied` : ''}<br>categories won</div></div>`
-      + `<div class="cmp-team b" style="--c:${tB.color}"><div><div class="cmp-name">${esc(dB.name)}</div><div class="cmp-sub">${tB.nonConf ? 'Non-Conference' : cfg.conferenceLabel}</div></div><div class="cmp-badge">${esc(tB.acronym)}</div></div>`
+      + `<div class="cmp-team b" style="--c:${tB.color}"><div class="cmp-badge" style="color:${tB.textColor || '#ffffff'};">${esc(tB.acronym)}</div><div><div class="cmp-name">${esc(dB.name)}</div><div class="cmp-sub">${tB.nonConf ? 'Non-Conference' : cfg.conferenceLabel}</div></div></div>`
       + `</div>`;
 
     card.innerHTML = head + body;
@@ -1472,7 +1496,7 @@
     document.getElementById('lbCard').style.display = 'block';
   }
 
-  // ═════════ VIEW 3: PLAYERS ROSTER ═════════
+  // ═════════ VIEW 3: PLAYER STATS ═════════
   function renderPlayerTeamPills() {
     const pillsContainer = document.getElementById('playerTeamPills');
     const teams = TEAMS_CONFIG[CURRENT_DIVISION].teams;
@@ -1652,9 +1676,9 @@
     const activeCols = isGoalieView ? GOALIE_COLS : SKATER_COLS;
 
     head.innerHTML = `<tr>
-      <th class="col-center no-sort" style="width:55px;">#</th>
-      <th class="col-center no-sort" style="width:55px;">Pos</th>
-      <th class="col-center no-sort" style="width:55px;">Yr</th>
+      <th class="col-center no-sort" style="width:50px;">#</th>
+      <th class="col-center no-sort" style="width:50px;">Pos</th>
+      <th class="col-center no-sort" style="width:50px;">Yr</th>
       <th class="col-left no-sort">Player</th>
       ${activeCols.map(c => `
         <th onclick="sortPlayerBy('${c.key}')" class="${sortPlayerCol === c.key ? 'sorted' : ''}">
