@@ -4,9 +4,9 @@
   "gender": "men",
   "sport": "hockey",
   "conference": "NCHC",
-  "last_scan": "2026-12-14T04:36:54.048011+00:00",
-  "last_updated": "2026-12-13T17:55:48.570539+00:00",
-  "generated_at": "2026-12-13T17:55:48.570539+00:00",
+  "last_scan": "2026-12-14T04:41:48.760872+00:00",
+  "last_updated": "2026-12-14T04:41:48.760872+00:00",
+  "generated_at": "2026-12-14T04:41:48.760872+00:00",
   "source_stats_url": "https://fightinghawks.com/sports/mens-ice-hockey/stats",
   "source_roster_url": "https://fightinghawks.com/sports/mens-ice-hockey/roster?print=true",
   "site_style": "Old Style (jQuery UI tabs)",
@@ -22,36 +22,6 @@
     "faceoff_pct": ".579"
   },
   "players": [
-    {
-      "number": "30",
-      "name": "Caleb Heil",
-      "position": "G",
-      "year": "FR",
-      "is_goalie": "true",
-      "gp_gs": "9-9",
-      "ga": "15",
-      "gaa": "1.64",
-      "sv": "172",
-      "sv_pct": ".920",
-      "sho": "4",
-      "w_l_t": "6-2-1",
-      "min": "547:35"
-    },
-    {
-      "number": "35",
-      "name": "Jan \u0160punar",
-      "position": "G",
-      "year": "SO",
-      "is_goalie": "true",
-      "gp_gs": "10-10",
-      "ga": "23",
-      "gaa": "2.31",
-      "sv": "168",
-      "sv_pct": ".880",
-      "sho": "1",
-      "w_l_t": "5-4-1",
-      "min": "596:38"
-    },
     {
       "number": "17",
       "name": "Cole Reschny",
@@ -442,6 +412,36 @@
       "shg": "0",
       "gwg": "0",
       "pn_pim": "0-0"
+    },
+    {
+      "number": "30",
+      "name": "Caleb Heil",
+      "position": "G",
+      "year": "FR",
+      "is_goalie": "true",
+      "gp_gs": "0-0",
+      "ga": "0",
+      "gaa": "0.00",
+      "sv": "0",
+      "sv_pct": ".000",
+      "sho": "0",
+      "w_l_t": "0-0-0",
+      "min": "0:00"
+    },
+    {
+      "number": "35",
+      "name": "Jan \u0160punar",
+      "position": "G",
+      "year": "SO",
+      "is_goalie": "true",
+      "gp_gs": "0-0",
+      "ga": "0",
+      "gaa": "0.00",
+      "sv": "0",
+      "sv_pct": ".000",
+      "sho": "0",
+      "w_l_t": "0-0-0",
+      "min": "0:00"
     }
   ]
 }

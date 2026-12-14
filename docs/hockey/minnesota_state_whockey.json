@@ -4,9 +4,9 @@
   "gender": "women",
   "sport": "hockey",
   "conference": "WCHA",
-  "last_scan": "2026-12-14T04:37:31.516975+00:00",
-  "last_updated": "2026-12-13T01:05:59.318519+00:00",
-  "generated_at": "2026-12-13T01:05:59.318519+00:00",
+  "last_scan": "2026-12-14T04:42:27.946273+00:00",
+  "last_updated": "2026-12-14T04:42:27.946273+00:00",
+  "generated_at": "2026-12-14T04:42:27.946273+00:00",
   "source_stats_url": "https://msumavericks.com/sports/womens-ice-hockey/stats/2026-27?path=whockey",
   "source_roster_url": "https://msumavericks.com/sports/womens-ice-hockey/roster?print=true",
   "site_style": "Old Style (jQuery UI tabs)",
@@ -22,51 +22,6 @@
     "faceoff_pct": ".461"
   },
   "players": [
-    {
-      "number": "38",
-      "name": "Jaya Schippel",
-      "position": "G",
-      "year": "FR",
-      "is_goalie": "true",
-      "gp_gs": "7-6",
-      "ga": "26",
-      "gaa": "3.83",
-      "sv": "235",
-      "sv_pct": ".900",
-      "sho": "0",
-      "w_l_t": "3-3-0",
-      "min": "407:37"
-    },
-    {
-      "number": "33",
-      "name": "Hailey Hansen",
-      "position": "G",
-      "year": "SR",
-      "is_goalie": "true",
-      "gp_gs": "10-10",
-      "ga": "28",
-      "gaa": "3.01",
-      "sv": "238",
-      "sv_pct": ".895",
-      "sho": "0",
-      "w_l_t": "2-7-1",
-      "min": "558:29"
-    },
-    {
-      "number": "31",
-      "name": "Kaydence Roeske",
-      "position": "G",
-      "year": "SO",
-      "is_goalie": "true",
-      "gp_gs": "4-3",
-      "ga": "14",
-      "gaa": "4.70",
-      "sv": "107",
-      "sv_pct": ".884",
-      "sho": "0",
-      "w_l_t": "1-2-0",
-      "min": "178:54"
-    },
     {
       "number": "14",
       "name": "Mercury Bischoff",
@@ -391,6 +346,21 @@
       "pn_pim": "2-4"
     },
     {
+      "number": "33",
+      "name": "Hailey Hansen",
+      "position": "G",
+      "year": "SR",
+      "is_goalie": "true",
+      "gp_gs": "0-0",
+      "ga": "0",
+      "gaa": "0.00",
+      "sv": "0",
+      "sv_pct": ".000",
+      "sho": "0",
+      "w_l_t": "0-0-0",
+      "min": "0:00"
+    },
+    {
       "number": "13",
       "name": "Kendall Hassler",
       "position": "F",
@@ -406,6 +376,36 @@
       "shg": "0",
       "gwg": "0",
       "pn_pim": "0-0"
+    },
+    {
+      "number": "31",
+      "name": "Kaydence Roeske",
+      "position": "G",
+      "year": "SO",
+      "is_goalie": "true",
+      "gp_gs": "0-0",
+      "ga": "0",
+      "gaa": "0.00",
+      "sv": "0",
+      "sv_pct": ".000",
+      "sho": "0",
+      "w_l_t": "0-0-0",
+      "min": "0:00"
+    },
+    {
+      "number": "38",
+      "name": "Jaya Schippel",
+      "position": "G",
+      "year": "FR",
+      "is_goalie": "true",
+      "gp_gs": "0-0",
+      "ga": "0",
+      "gaa": "0.00",
+      "sv": "0",
+      "sv_pct": ".000",
+      "sho": "0",
+      "w_l_t": "0-0-0",
+      "min": "0:00"
     }
   ]
 }
