@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en" data-color-mode="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TAPbot - Basketball Summary</title>
+<link rel="icon" type="image/png" href="../favicon.png" />
+<link rel="apple-touch-icon" href="../favicon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#080c14;--surface:#0f1623;--surface-2:#161f30;--surface-3:#1d2840;
+  --border:#1e2d47;--border-light:#2a3d5c;
+  --team-primary:#5b2d86;--team-accent:#8b5cf6;--team-glow:rgba(139,92,246,.35);--team-light:#ddd6fe;--team-btn-text:#fff;
+  --text:#e8edf5;--text-muted:#8a9fb8;--text-faint:#4d627d;
+  --green:#10b981;--red:#ef4444;--amber:#f59e0b;
+  --radius:12px;--radius-sm:8px;
+}
+[data-color-mode="light"]{
+  --bg:#f8fafc;--surface:#fff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#cbd5e1;--border-light:#94a3b8;
+  --text:#0f172a;--text-muted:#475569;--text-faint:#94a3b8;
+}
+[data-theme="st_thomas"]{--team-primary:#5b2d86;--team-accent:#8b5cf6;--team-glow:rgba(139,92,246,.32);--team-light:#ddd6fe;--team-btn-text:#fff}
+[data-theme="non_conf"]{--team-primary:#334155;--team-accent:#94a3b8;--team-glow:rgba(148,163,184,.30);--team-light:#e2e8f0;--team-btn-text:#0b1220}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:16px;min-height:100vh;padding:2.5rem 1.5rem 4.5rem;transition:background-color .25s,color .25s}
+.container{max-width:1360px;margin:0 auto}
+
+.tap-back{display:inline-flex;align-items:center;gap:.45rem;margin:0 0 1.25rem;padding:.45rem .85rem;background:var(--surface);border:1px solid var(--border-light);border-radius:999px;color:var(--text-muted);font:700 .82rem/1 'JetBrains Mono',monospace;letter-spacing:.04em;text-decoration:none;transition:color .15s,border-color .15s,box-shadow .15s}
+.tap-back:hover,.tap-back:focus-visible{color:var(--text);border-color:var(--team-accent);box-shadow:0 0 10px var(--team-glow)}
+.tap-back-arrow{transition:transform .15s}.tap-back:hover .tap-back-arrow{transform:translateX(-3px)}
+
+header{padding-bottom:2rem;border-bottom:1px solid var(--border);margin-bottom:2rem;display:flex;justify-content:space-between;align-items:center;gap:1.25rem;flex-wrap:wrap}
+.wordmark{display:flex;flex-direction:column;gap:.4rem;min-width:0;flex:1 1 auto}
+.wordmark-eyebrow{font-size:.82rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--team-accent);font-family:'JetBrains Mono',monospace}
+h1{font-size:clamp(1.35rem,2.3vw,2rem);font-weight:900;letter-spacing:-.03em;line-height:1.15}
+.meta{font-size:.95rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;margin-top:.3rem;line-height:1.4}
+.meta .warn{color:var(--amber);font-weight:700}
+.header-right-controls{display:flex;flex-direction:column;align-items:flex-end;gap:.65rem;flex-shrink:0}
+.top-toolbar{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
+.control-pill-group{display:inline-flex;background:var(--surface);border:1px solid var(--border);padding:3px;border-radius:9px;gap:3px}
+.control-pill-btn{background:transparent;border:1px solid transparent;color:var(--text-muted);padding:.4rem .8rem;border-radius:7px;font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem;transition:all .15s;white-space:nowrap}
+.control-pill-btn:hover{color:var(--text);background:var(--surface-2)}
+.control-pill-btn.active{color:var(--text);background:var(--surface-3);border-color:var(--team-accent)}
+.division-control-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:.35rem}
+.division-caption{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);font-family:'JetBrains Mono',monospace}
+.division-switcher{display:inline-flex;background:var(--surface);border:2px solid var(--border-light);padding:5px;border-radius:14px;gap:6px;box-shadow:0 4px 20px rgba(0,0,0,.25)}
+.div-btn{background:transparent;border:1.5px solid transparent;color:var(--text-muted);padding:.75rem 1.4rem;border-radius:10px;font-family:'Inter',sans-serif;font-size:1.05rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:.6rem;transition:all .2s cubic-bezier(.4,0,.2,1);white-space:nowrap}
+.div-btn .div-icon{font-size:1.25rem;line-height:1}
+.div-btn:hover:not(.active){color:var(--text);background:var(--surface-2);border-color:var(--border)}
+.div-btn.active{background:linear-gradient(135deg,var(--team-primary) 0%,var(--surface-3) 100%);border-color:var(--team-accent);color:#fff;box-shadow:0 0 18px var(--team-glow),inset 0 1px 1px rgba(255,255,255,.2);transform:scale(1.02)}
+@media(max-width:1100px){.div-btn{padding:.6rem 1rem;font-size:.95rem}}
+
+main{display:grid;gap:2.25rem}
+.panel{background:var(--surface);border:1.5px solid var(--team-accent);border-radius:var(--radius);box-shadow:0 0 35px var(--team-glow),0 8px 32px rgba(0,0,0,.3);overflow:hidden;min-width:0}
+.panel-head{display:flex;flex-wrap:wrap;gap:.9rem 1.25rem;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem;background:linear-gradient(135deg,var(--team-primary) 0%,var(--surface-3) 100%);border-bottom:1px solid var(--border-light)}
+.panel-head .eyebrow{font-size:.78rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--team-light);font-family:'JetBrains Mono',monospace}
+.panel-head h2{font-size:clamp(1.2rem,2vw,1.6rem);font-weight:900;letter-spacing:-.02em;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:.3rem .8rem;font:700 .8rem/1.2 'JetBrains Mono',monospace;color:#e8edf5}
+.chip b{color:#fff;font-weight:800;margin-left:.25rem}
+.panel-body{padding:1.25rem 1.5rem 1.5rem}
+.src{font:500 .78rem 'JetBrains Mono',monospace;color:var(--text-muted);margin-bottom:.9rem;display:block;word-break:break-all}
+.section-caption{font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin:0 0 .65rem;display:block}
+.section-caption.gap{margin-top:1.5rem}
+
+.scroll{overflow:auto;border:1px solid var(--border);border-radius:var(--radius-sm);max-height:660px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-family:'JetBrains Mono',monospace;font-size:.88rem}
+th,td{padding:.45rem .8rem;text-align:right;white-space:nowrap;border-bottom:1px solid var(--border)}
+tbody tr:hover td,tbody tr:hover th.sticky{background:var(--surface-2)}
+thead th{background:var(--surface-2);color:var(--text-muted);position:sticky;top:0;z-index:2;text-align:center;font-weight:800;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}
+thead tr:nth-child(2) th{top:2.3rem;font-size:.68rem}
+th.sticky{position:sticky;left:0;background:var(--surface);text-align:left;z-index:1;font-weight:700;color:var(--text);font-family:'Inter',sans-serif;font-size:.88rem}
+thead th.sticky{z-index:3;background:var(--surface-2);color:var(--text-muted);font-family:'JetBrains Mono',monospace;font-size:.72rem}
+.grp small{display:block;font-weight:500;font-size:.66rem;color:var(--text-faint);letter-spacing:.04em}
+.sp{border-left:2px solid var(--border-light)}
+td.win{color:var(--green);font-weight:800}
+.rt td:first-child,.rt th:first-child{text-align:left;font-family:'Inter',sans-serif;font-weight:600;color:var(--text)}
+.gt td,.gt th{text-align:center}.gt td:nth-child(2){text-align:left;font-family:'Inter',sans-serif;font-weight:600}
+.good{color:var(--green);font-weight:800}.bad{color:var(--red);font-weight:800}
+.faint{color:var(--text-faint);font-weight:500;font-size:.75rem}
+input[type=checkbox]{accent-color:var(--team-accent);width:1rem;height:1rem;cursor:pointer}
+details{margin-top:1.25rem}
+summary{cursor:pointer;list-style:none;font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);padding:.5rem 0;margin-bottom:.4rem}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'\25B8';display:inline-block;margin-right:.5rem;color:var(--team-accent);transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+summary:hover{color:var(--text)}
+.note{font-size:.85rem;color:var(--text-muted);margin-top:1rem}
+.note input[type=file]{font:500 .8rem 'JetBrains Mono',monospace;color:var(--text-muted)}
+.empty{color:var(--text-muted);font-size:.95rem;margin-bottom:.9rem}
+code{font-family:'JetBrains Mono',monospace;background:var(--surface-2);padding:.1rem .35rem;border-radius:4px;font-size:.85em}
+footer{margin-top:2.5rem;font-size:.85rem;line-height:1.6;color:var(--text-muted);max-width:980px;border-top:1px solid var(--border);padding-top:1.25rem}
+footer b{color:var(--text)}
+@media(max-width:700px){body{padding:1.5rem .9rem 3rem}.header-right-controls,.division-control-wrap{align-items:flex-start}.panel-head,.panel-body{padding-left:1rem;padding-right:1rem}}
+</style>
+</head>
+<body>
+<div class="container">
+  <a class="tap-back" href="../index.html"><span class="tap-back-arrow">&larr;</span> TAPbot Hub</a>
+
+  <header>
+    <div class="wordmark">
+      <div class="wordmark-eyebrow">Basketball</div>
+      <h1>Game-by-Game Summary</h1>
+      <div class="meta" id="banner">Loading&hellip;</div>
+    </div>
+    <div class="header-right-controls">
+      <div class="division-control-wrap">
+        <span class="division-caption">Division</span>
+        <div class="division-switcher" id="gender">
+          <button class="div-btn active" data-g="men" type="button"><span class="div-icon">&#127936;</span>Men's</button>
+          <button class="div-btn" data-g="women" type="button"><span class="div-icon">&#127936;</span>Women's</button>
+        </div>
+      </div>
+      <div class="top-toolbar">
+        <div class="control-pill-group" id="pooled" title="How FG%, 3FG% and FT% are averaged">
+          <button class="control-pill-btn active" data-p="0" type="button">Avg of game %</button>
+          <button class="control-pill-btn" data-p="1" type="button">Total made &divide; att</button>
+        </div>
+        <div class="control-pill-group">
+          <button class="control-pill-btn" id="mode" type="button">&#9728; Light</button>
+          <button class="control-pill-btn" id="reload" type="button">&#8635; Reload</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <footer>
+    <b>How to read this.</b> Every split averages the team's per-game numbers; "Opp" is what that team's opponents did in the same games.
+    Green = the better side (for PF and TO, lower is better). "Records when" = the team's W-L in games where it beat the opponent in that stat
+    versus games where it didn't; ties in a stat are left out, and PF and TO count fewer as a win.
+    Non-DI is a per-game checkbox in each team's game list and is saved in this browser.
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var K=['pts','fgm','fga','fg3m','fg3a','ftm','fta','oreb','dreb','reb','pf','ast','to','blk','stl','pts_1h','pts_2h','pts_ot'];
+var PCT={fgp:['fgm','fga'],fg3p:['fg3m','fg3a'],ftp:['ftm','fta']};
+var LOWER={pf:1,to:1};
+var STATS=[['pts','Points'],['fgm','FG Made'],['fga','FG Att'],['fgp','FG %'],['fg3m','3FG Made'],['fg3a','3FG Att'],['fg3p','3FG %'],['ftm','FT Made'],['fta','FT Att'],['ftp','FT %'],['oreb','O Reb'],['dreb','D Reb'],['reb','Total Reb'],['pf','PF'],['ast','AST'],['to','TO'],['blk','BLK'],['stl','STL'],['pts_1h','1H Pts'],['pts_2h','2H Pts']];
+var SPLITS=[['all','Season'],['nondi','Vs Non-DI'],['wins','In Wins'],['losses','In Losses'],['home','At Home'],['away','Away'],['exnd','Excl. Non-DI']];
+var DEFAULT_NONDI=/^(Macalester|North Central|Whittier|Stanton)\b/i;
+
+/* Embedded snapshot (men's only), used when the live JSON can't be fetched, e.g. in a preview. */
+var SNAP={men:{
+A:{t:"St. Thomas",u:"2026-12-13T23:30:27Z",g:[["2026-11-02","Presbyterian","a","W",0,[87,28,51,12,24,19,21,4,24,28,18,17,11,1,4,38,49,0],[78,27,60,7,28,17,25,11,20,31,20,12,10,4,5,36,42,0]],["2026-11-06","Minnesota","a","L",0,[62,20,59,9,36,13,18,9,22,31,20,14,6,4,6,22,40,0],[76,23,60,11,35,19,22,17,33,50,16,18,11,1,5,40,36,0]],["2026-11-08","Green Bay","h","L",0,[67,18,46,6,21,25,29,6,25,31,16,9,14,3,3,33,34,0],[76,26,60,9,30,15,18,11,25,36,23,16,9,5,8,33,43,0]],["2026-11-11","Macalester","h","W",0,[119,44,78,16,38,15,18,16,23,39,14,28,7,4,18,54,65,0],[82,28,50,16,26,10,13,1,18,19,18,23,22,4,6,42,40,0]],["2026-11-14","Army West Point","a","L",0,[77,28,49,11,24,10,19,4,21,25,11,11,4,1,0,39,38,0],[79,31,60,14,30,3,7,11,17,28,16,17,5,1,2,35,44,0]],["2026-11-16","LIU","a","W",0,[79,28,58,2,20,21,29,9,21,30,11,13,7,2,12,30,49,0],[70,27,58,10,26,6,10,11,27,38,23,18,17,1,6,36,34,0]],["2026-11-19","Southeast Mo. St.","h","W",0,[93,28,53,11,26,26,35,9,26,35,20,22,7,1,7,45,48,0],[61,21,59,2,18,17,27,17,20,37,26,11,13,1,5,25,36,0]],["2026-11-21","Milwaukee","a","W",0,[98,39,60,8,21,12,16,9,22,31,17,21,10,2,7,44,54,0],[70,25,60,2,17,18,19,13,15,28,15,12,11,3,8,35,35,0]],["2026-11-25","UNCW","a","L",1,[77,25,68,12,43,15,21,11,24,35,21,15,9,2,9,41,33,3],[86,27,65,9,29,23,32,19,34,53,18,7,14,1,4,37,37,12]],["2026-11-27","Liberty","a","L",0,[67,19,57,9,29,20,22,12,21,33,16,11,11,0,4,26,41,0],[76,26,49,10,21,14,19,4,26,30,16,12,11,3,6,41,35,0]],["2026-11-28","Princeton","a","L",0,[76,28,50,9,24,11,24,2,30,32,17,14,11,4,4,36,40,0],[77,26,64,12,29,13,16,10,29,39,20,19,10,0,6,33,44,0]],["2026-12-03","North Central (MN)","h","W",0,[106,39,73,16,43,12,16,20,35,55,11,22,9,4,11,55,51,0],[44,16,52,7,29,5,10,4,15,19,12,8,17,2,4,26,18,0]],["2026-12-05","Bucknell","a","L",0,[69,23,52,10,28,13,15,1,18,19,13,16,11,3,8,27,42,0],[79,29,52,8,24,13,15,6,27,33,16,18,14,5,7,30,49,0]],["2026-12-10","UNC Asheville","h","W",0,[82,27,51,9,22,19,27,5,22,27,18,19,12,1,10,40,42,0],[75,27,55,12,29,9,15,10,24,34,28,16,17,1,9,36,39,0]],["2026-12-12","Arkansas St.","h","W",0,[96,31,58,16,34,18,23,8,23,31,17,21,11,1,5,51,45,0],[84,31,58,11,30,11,18,8,22,30,22,22,13,4,6,42,42,0]]]},
+B:{t:"UC San Diego",u:"2026-12-13T23:51:56Z",g:[["2026-11-02","Whittier","h","W",0,[100,36,75,9,29,19,26,15,34,49,21,16,8,2,9,40,60,0],[75,26,64,10,30,13,21,8,29,37,23,11,12,3,4,44,31,0]],["2026-11-07","Fresno St.","h","W",0,[81,33,65,9,25,6,10,11,27,38,13,11,8,1,8,32,49,0],[65,26,68,9,37,4,5,16,24,40,12,14,13,5,4,36,29,0]],["2026-11-13","Utah St.","a","L",0,[82,30,67,13,33,9,11,7,19,26,16,15,13,1,6,34,48,0],[120,42,68,21,38,15,18,7,31,38,12,24,9,1,7,73,47,0]],["2026-11-16","Texas Southern","h","W",0,[97,34,74,7,29,22,37,23,20,43,15,21,8,0,9,52,45,0],[92,33,61,7,23,19,22,8,26,34,26,12,16,6,7,49,43,0]],["2026-11-22","Seattle U","a","L",0,[64,23,51,9,24,9,16,6,19,25,20,18,16,3,8,23,41,0],[90,29,59,11,27,21,30,13,26,39,19,16,11,2,10,46,44,0]],["2026-11-23","San Jose St.","h","L",0,[79,28,58,13,26,10,17,9,14,23,24,16,8,4,6,42,37,0],[88,26,50,11,25,25,31,10,21,31,14,18,11,3,3,43,45,0]],["2026-11-28","LMU (CA)","h","W",0,[84,30,63,6,18,18,27,14,23,37,20,9,9,5,9,32,52,0],[77,27,73,8,36,15,19,25,24,49,23,15,16,7,4,35,42,0]],["2026-12-03","California Baptist","h","L",0,[77,28,55,11,29,10,22,6,26,32,21,18,9,3,3,36,41,0],[83,27,59,13,29,16,23,8,29,37,22,18,8,2,3,31,52,0]],["2026-12-05","UC Irvine","a","L",0,[57,19,56,9,29,10,13,12,27,39,20,7,18,1,3,26,31,0],[77,28,62,6,21,15,23,12,27,39,16,11,8,4,13,41,36,0]],["2026-12-12","Stanton","h","W",0,[91,29,65,12,35,21,26,18,29,47,14,20,7,2,9,46,45,0],[57,19,58,11,29,8,11,10,20,30,20,12,13,4,3,22,35,0]]]}
+}};
+
+var S={gender:'men',pooled:false,teams:{A:null,B:null},nondi:{}};
+try{S.nondi=JSON.parse(localStorage.getItem('tapbot_nondi')||'{}')||{};}catch(e){S.nondi={};}
+function saveNd(){try{localStorage.setItem('tapbot_nondi',JSON.stringify(S.nondi));}catch(e){}}
+function $(s){return document.querySelector(s);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+/* ---------- theme (same storage key as the main basketball page) ---------- */
+function applyMode(m){
+  document.documentElement.setAttribute('data-color-mode',m);
+  $('#mode').innerHTML=m==='dark'?'&#9728; Light':'&#9790; Dark';
+}
+var mode='dark';
+try{mode=localStorage.getItem('tap_color_mode')||'dark';}catch(e){}
+applyMode(mode);
+$('#mode').addEventListener('click',function(){
+  mode=mode==='dark'?'light':'dark';applyMode(mode);
+  try{localStorage.setItem('tap_color_mode',mode);}catch(e){}
+});
+
+/* ---------- data shaping ---------- */
+function obj(arr){var o={};for(var i=0;i<K.length;i++)o[K[i]]=arr[i];return o;}
+function fromPacked(p,src){
+  return {name:p.t,updated:p.u,src:src,snapshot:true,games:p.g.map(function(a){
+    return {date:a[0],opp:a[1],ha:a[2],res:a[3],ot:!!a[4],team:obj(a[5]),o:obj(a[6])};});};
+}
+function fromJson(j,src){
+  return {name:j.team||'Team',updated:j.last_updated||j.generated_at||'',src:src,snapshot:false,games:(j.games||[]).map(function(g){
+    return {date:g.date,opp:g.opponent,ha:String(g.home_away||'').charAt(0).toLowerCase(),res:g.result,ot:!!g.ot,team:g.team||{},o:g.opp||{}};});};
+}
+function fetchTeam(slug){
+  var bases=['basketball/','./','../basketball/'];var i=0;
+  function next(){
+    if(i>=bases.length)return Promise.resolve(null);
+    var url=bases[i++]+slug+'.json?t='+Date.now();
+    return fetch(url,{cache:'no-store'}).then(function(r){
+      if(!r.ok)throw new Error('http '+r.status);return r.json();
+    }).then(function(j){
+      if(!j||!Array.isArray(j.games))throw new Error('no games');
+      return fromJson(j,url.split('?')[0]);
+    }).catch(function(){return next();});
+  }
+  return next();
+}
+
+/* ---------- math (mirrors the Excel Summary Page) ---------- */
+function val(g,side,k){
+  var t=g[side];
+  if(PCT[k]){var m=+t[PCT[k][0]],a=+t[PCT[k][1]];return (a>0&&isFinite(m))?m/a:null;}
+  var v=t[k];return (v==null||v===''||!isFinite(+v))?null:+v;
+}
+function avg(gs,side,k){
+  if(PCT[k]&&S.pooled){
+    var m=0,a=0;gs.forEach(function(g){m+=+g[side][PCT[k][0]]||0;a+=+g[side][PCT[k][1]]||0;});
+    return a>0?m/a:null;
+  }
+  var s=0,n=0;gs.forEach(function(g){var v=val(g,side,k);if(v!=null){s+=v;n++;}});
+  return n?s/n:null;
+}
+function better(k,t,o){
+  if(t==null||o==null)return 0;
+  var d=LOWER[k]?o-t:t-o;
+  return Math.abs(d)<1e-9?0:(d>0?1:-1);
+}
+function recWhen(gs,k){
+  var win=[0,0],lose=[0,0];
+  gs.forEach(function(g){
+    var t=val(g,'team',k),o=val(g,'o',k);
+    if(t==null||o==null)return;
+    var b=better(k,t,o);if(b===0)return;
+    var tgt=b>0?win:lose;
+    if(g.res==='W')tgt[0]++;else if(g.res==='L')tgt[1]++;
+  });
+  return {win:win,lose:lose};
+}
+function record(gs){var w=0,l=0;gs.forEach(function(g){if(g.res==='W')w++;else if(g.res==='L')l++;});return w+'-'+l;}
+function ndKey(T,g){return T.name+'|'+g.date+'|'+g.opp;}
+function isNonDi(T,g){var k=ndKey(T,g);return (k in S.nondi)?!!S.nondi[k]:DEFAULT_NONDI.test(g.opp||'');}
+function splitOf(T,id){
+  var G=T.games;
+  switch(id){
+    case 'nondi':return G.filter(function(g){return isNonDi(T,g);});
+    case 'exnd':return G.filter(function(g){return !isNonDi(T,g);});
+    case 'wins':return G.filter(function(g){return g.res==='W';});
+    case 'losses':return G.filter(function(g){return g.res==='L';});
+    case 'home':return G.filter(function(g){return g.ha==='h';});
+    case 'away':return G.filter(function(g){return g.ha==='a';});
+  }
+  return G;
+}
+function fmt(k,v){
+  if(v==null)return '\u2014';
+  if(PCT[k])return v.toFixed(3).replace(/^0\./,'.');
+  return v.toFixed(1);
+}
+function pctW(r){var n=r[0]+r[1];return n?(r[0]/n).toFixed(3).replace(/^0\./,'.'):'\u2014';}
+
+/* ---------- rendering ---------- */
+function panel(id){
+  var T=S.teams[id];
+  var theme=id==='A'?'st_thomas':'non_conf';
+  var eyebrow=id==='A'?'Team':'Next home opponent';
+  var fileIn='<label class="note">Load JSON file: <input type="file" accept=".json,application/json" data-file="'+id+'"></label>';
+  if(!T||!T.games.length){
+    return '<section class="panel" data-theme="'+theme+'"><div class="panel-head"><div><div class="eyebrow">'+eyebrow+'</div><h2>No data</h2></div></div><div class="panel-body"><p class="empty">No game data found. The page looks for <code>basketball/'+(id==='A'?'st_thomas_':'non_conf_')+S.gender+'.json</code>. You can also load a file directly.</p>'+fileIn+'</div></section>';
+  }
+  var sp={};SPLITS.forEach(function(s){sp[s[0]]=splitOf(T,s[0]);});
+  var h='<section class="panel" data-theme="'+theme+'"><div class="panel-head"><div><div class="eyebrow">'+eyebrow+'</div><h2>'+esc(T.name)+'</h2></div><div class="chips">'
+    +'<span class="chip">Record<b>'+record(T.games)+'</b></span>'
+    +'<span class="chip">Home<b>'+record(sp.home)+'</b></span>'
+    +'<span class="chip">Away<b>'+record(sp.away)+'</b></span>'
+    +'<span class="chip">Non-DI<b>'+record(sp.nondi)+'</b></span></div></div><div class="panel-body">'
+    +'<span class="src">'+esc(T.src)+'</span><span class="section-caption">Split averages &middot; Team vs Opp</span>';
+
+  h+='<div class="scroll"><table><thead><tr><th class="sticky" rowspan="2">Stat</th>';
+  SPLITS.forEach(function(s){h+='<th class="grp sp" colspan="2">'+s[1]+'<small>'+sp[s[0]].length+' games</small></th>';});
+  h+='</tr><tr>';
+  SPLITS.forEach(function(){h+='<th class="sp">Tm</th><th>Opp</th>';});
+  h+='</tr></thead><tbody>';
+  STATS.forEach(function(st){
+    var k=st[0];
+    h+='<tr><th class="sticky">'+st[1]+'</th>';
+    SPLITS.forEach(function(s){
+      var gs=sp[s[0]],t=avg(gs,'team',k),o=avg(gs,'o',k),b=better(k,t,o);
+      h+='<td class="sp'+(b>0?' win':'')+'">'+fmt(k,t)+'</td><td'+(b<0?' class="win"':'')+'>'+fmt(k,o)+'</td>';
+    });
+    h+='</tr>';
+  });
+  h+='</tbody></table></div>';
+
+  h+='<details open><summary>Records when winning / losing a stat</summary><div class="scroll"><table class="rt"><thead><tr><th>Stat</th><th>Wins the stat (W-L)</th><th>Win %</th><th>Loses the stat (W-L)</th><th>Win %</th></tr></thead><tbody>';
+  STATS.forEach(function(st){
+    var k=st[0];if(k==='pts')return;
+    var r=recWhen(T.games,k);
+    var wp=r.win[0]+r.win[1]?r.win[0]/(r.win[0]+r.win[1]):null;
+    var lp=r.lose[0]+r.lose[1]?r.lose[0]/(r.lose[0]+r.lose[1]):null;
+    h+='<tr><td>'+st[1]+(LOWER[k]?' <span class="faint">(fewer = win)</span>':'')+'</td>'
+      +'<td>'+r.win[0]+'-'+r.win[1]+'</td><td class="'+(wp!=null&&wp>=.5?'good':'bad')+'">'+pctW(r.win)+'</td>'
+      +'<td>'+r.lose[0]+'-'+r.lose[1]+'</td><td class="'+(lp!=null&&lp>=.5?'good':'bad')+'">'+pctW(r.lose)+'</td></tr>';
+  });
+  h+='</tbody></table></div></details>';
+
+  h+='<details><summary>Games ('+T.games.length+') &amp; Non-DI flags</summary><div class="scroll"><table class="gt"><thead><tr><th>Date</th><th>Opponent</th><th>H/A</th><th>Result</th><th>Score</th><th>Non-DI</th></tr></thead><tbody>';
+  T.games.forEach(function(g,i){
+    var ha=g.ha==='h'?'Home':g.ha==='a'?'Away':g.ha==='n'?'Neutral':'';
+    h+='<tr><td>'+esc(g.date)+'</td><td>'+esc(g.opp)+'</td><td>'+ha+'</td><td>'+esc(g.res)+(g.ot?' (OT)':'')+'</td><td>'+esc(g.team.pts)+'-'+esc(g.o.pts)+'</td>'
+      +'<td><input type="checkbox" data-nd="'+id+':'+i+'"'+(isNonDi(T,g)?' checked':'')+'></td></tr>';
+  });
+  h+='</tbody></table></div></details>'+fileIn+'</div></section>';
+  return h;
+}
+function render(){
+  var b=[];
+  ['A','B'].forEach(function(id){
+    var T=S.teams[id];if(!T)return;
+    b.push(esc(T.name)+(T.updated?' &middot; updated '+esc(String(T.updated).slice(0,16).replace('T',' '))+' UTC':''));
+  });
+  var warn=(S.teams.A&&S.teams.A.snapshot)||(S.teams.B&&S.teams.B.snapshot);
+  $('#banner').innerHTML=b.join(' &nbsp;|&nbsp; ')+(warn?'<br><span class="warn">Showing the embedded snapshot, not live data (the JSON could not be fetched here).</span>':'');
+  $('#app').innerHTML=panel('A')+panel('B');
+}
+function loadAll(){
+  $('#banner').textContent='Loading\u2026';
+  var slugs={A:'st_thomas_'+S.gender,B:'non_conf_'+S.gender};
+  return Promise.all(['A','B'].map(function(id){
+    return fetchTeam(slugs[id]).then(function(T){
+      if(!T&&SNAP[S.gender])T=fromPacked(SNAP[S.gender][id],'embedded snapshot');
+      S.teams[id]=T;
+    });
+  })).then(render);
+}
+
+/* ---------- events ---------- */
+$('#gender').addEventListener('click',function(e){
+  var b=e.target.closest('[data-g]');if(!b)return;
+  S.gender=b.dataset.g;
+  [].forEach.call(this.querySelectorAll('.div-btn'),function(x){x.classList.toggle('active',x===b);});
+  loadAll();
+});
+$('#pooled').addEventListener('click',function(e){
+  var b=e.target.closest('[data-p]');if(!b)return;
+  S.pooled=b.dataset.p==='1';
+  [].forEach.call(this.querySelectorAll('.control-pill-btn'),function(x){x.classList.toggle('active',x===b);});
+  render();
+});
+$('#reload').addEventListener('click',loadAll);
+$('#app').addEventListener('change',function(e){
+  var t=e.target;
+  if(t.dataset&&t.dataset.nd){
+    var p=t.dataset.nd.split(':'),T=S.teams[p[0]],g=T.games[+p[1]];
+    S.nondi[ndKey(T,g)]=t.checked;saveNd();render();
+  }else if(t.dataset&&t.dataset.file&&t.files&&t.files[0]){
+    var id=t.dataset.file,f=t.files[0],r=new FileReader();
+    r.onload=function(){
+      try{
+        var j=JSON.parse(r.result);
+        if(!Array.isArray(j.games))throw new Error('This file has no "games" array. Use a team JSON that has game logs, such as st_thomas_men.json.');
+        S.teams[id]=fromJson(j,'file: '+f.name);render();
+      }catch(err){alert(err.message);}
+    };
+    r.readAsText(f);
+  }
+});
+loadAll();
+})();
+</script>
+</body>
+</html>
