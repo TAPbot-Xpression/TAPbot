@@ -1,8 +1,8 @@
 {
-  "last_scan": "2026-12-13T18:05:57.730382+00:00",
-  "last_updated": "2026-12-13T18:05:57.730382+00:00",
-  "updated_at": "2026-12-13T18:05:57.730382+00:00",
-  "generated_at": "2026-12-13T18:05:57.730382+00:00",
+  "last_scan": "2026-12-14T00:57:12.787703+00:00",
+  "last_updated": "2026-12-14T00:57:12.787703+00:00",
+  "updated_at": "2026-12-14T00:57:12.787703+00:00",
+  "generated_at": "2026-12-14T00:57:12.787703+00:00",
   "team": "St. Thomas (MN)",
   "sports": {
     "football": {
@@ -1968,7 +1968,7 @@
     },
     "womens_basketball": {
       "name": "Women's Basketball",
-      "game_count": 10,
+      "game_count": 11,
       "games": [
         {
           "game_id": "6648416",
@@ -2079,12 +2079,23 @@
           "opp_score": 72,
           "outcome": "L",
           "score": "67-72"
+        },
+        {
+          "game_id": "6660864",
+          "date": "Dec. 13",
+          "date_iso": "2026-12-13",
+          "home_away": "AT",
+          "opponent": "Detroit Mercy",
+          "my_score": 71,
+          "opp_score": 61,
+          "outcome": "W",
+          "score": "71-61"
         }
       ],
       "opponent_scores": {
         "team": "Detroit Mercy",
         "source": "auto",
-        "game_count": 12,
+        "game_count": 13,
         "games": [
           {
             "game_id": "6663480",
@@ -2217,6 +2228,17 @@
             "opp_score": 54,
             "outcome": "W",
             "score": "76-54"
+          },
+          {
+            "game_id": "6660864",
+            "date": "Dec. 13",
+            "date_iso": "2026-12-13",
+            "home_away": "VS",
+            "opponent": "St. Thomas",
+            "my_score": 61,
+            "opp_score": 71,
+            "outcome": "L",
+            "score": "61-71"
           }
         ]
       }
