@@ -536,7 +536,7 @@
     tbody tr.row-highlight td { background: var(--team-glow) !important; }
     tbody tr.row-highlight td.col-jersey { color: var(--team-accent); }
 
-    /* Sticky Team Column (Shrunk width for better space) */
+    /* Sticky Team Column (compact width) */
     .sticky-col { position: sticky; left: 0; z-index: 2; background: var(--surface); }
     thead th.sticky-col { background: var(--surface-2); z-index: 3; }
     tbody tr:hover td.sticky-col { background: var(--surface-2); }
@@ -546,14 +546,14 @@
       font-family: 'Inter', sans-serif;
       font-weight: 700;
       min-width: 175px;
-      max-width: 200px;
+      max-width: 240px;
       padding: 0.75rem 0.75rem;
       box-shadow: 1px 0 0 var(--border);
     }
-    .team-cell-inner { display: flex; align-items: center; gap: 0.55rem; }
+    .team-cell-inner { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
     .team-cell-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex-shrink: 0; }
     .team-cell-dot.ring { background: transparent; border: 2px solid var(--c); }
-    .team-cell-name { color: var(--text); font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .team-cell-name { color: var(--text); font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
     .nc-tag {
       font: 700 0.62rem/1 'JetBrains Mono', monospace;
       letter-spacing: 0.06em;
@@ -666,7 +666,7 @@
     .cmp-side.win .cmp-bar { opacity: 0.32; }
     .cmp-side > *:not(.cmp-bar) { position: relative; z-index: 1; }
 
-    /* Number readable across Light/Dark modes: regular text-muted for non-winners, bold/white-or-black for winners */
+    /* Readable in Light/Dark: muted for non-leaders, bold white/black for leaders */
     .cmp-val {
       font-family: 'JetBrains Mono', monospace;
       font-size: 1.25rem;
@@ -701,7 +701,7 @@
     .cmp-label:hover { color: var(--text); background: var(--team-glow); }
     .cmp-label.active { color: var(--team-accent); }
 
-    /* ── Leaderboard Modal / Bottom Card ─────────────────────────────────────── */
+    /* ── Leaderboard ─────────────────────────────────────────────────────────── */
     .lb-card { display: none; animation: fadeIn 0.2s ease; border: 1.5px solid var(--team-accent); box-shadow: 0 0 35px var(--team-glow), 0 8px 32px rgba(0,0,0,0.25); }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -940,13 +940,11 @@
 
   <!-- ═════════ VIEW 3: PLAYER STATS ═════════ -->
   <section id="viewPlayers" class="hidden">
-    <!-- Team Pills for Player Roster -->
     <section class="selector-block">
       <span class="section-caption">Select Team Roster</span>
       <div class="team-pills" id="playerTeamPills"></div>
     </section>
 
-    <!-- Player Search Bar -->
     <section class="search-section">
       <span class="section-caption">Search Team Roster</span>
       <div class="search-row">
@@ -958,12 +956,10 @@
       </div>
     </section>
 
-    <!-- Not Found Banner -->
     <div class="not-found" id="notFound">
       No player found with that jersey number or name on this roster.
     </div>
 
-    <!-- Player Spotlight Card -->
     <div class="spotlight-card" id="spotlightCard">
       <div class="spotlight-header">
         <div class="jersey-badge" id="spotJersey">—</div>
@@ -981,7 +977,6 @@
       </div>
     </div>
 
-    <!-- Full Player Table Card -->
     <div class="table-card">
       <div class="table-card-header">
         <div class="table-card-left">
@@ -999,7 +994,6 @@
           </div>
         </div>
 
-        <!-- Filter tabs: Skaters & Goaltenders -->
         <div class="filter-tabs">
           <button class="filter-btn active" data-filter="SKATERS" onclick="setPlayerFilter('SKATERS', this)">Skaters</button>
           <button class="filter-btn" data-filter="GOALIES" onclick="setPlayerFilter('GOALIES', this)">Goaltenders</button>
@@ -1129,7 +1123,6 @@
   let cmpB = 'north_dakota_mhockey';
   let lbKey = null;
 
-  // Player roster state
   let PLAYERS = [];
   let sortPlayerCol = 'pts';
   let sortPlayerDir = -1;
@@ -1195,7 +1188,17 @@
     return d.toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
   }
 
-  function teamName(id) { return DATA[id] ? DATA[id].shortName || DATA[id].name : id; }
+  // Display name for a team. Conference teams use their short name; the
+  // non-conference slot shows the actual opponent's name from the JSON.
+  function teamName(id) {
+    const d = DATA[id];
+    if (!d) return id;
+    if (d.nonConf) {
+      const n = d.json && d.json.team;
+      return (n && n !== 'Non-Conf' && n !== 'Non-Conf Opponent' && n !== 'Non-Conference Opponent') ? n : 'Non-Conf Opponent';
+    }
+    return d.shortName || d.name;
+  }
 
   // ── Color Theme ─────────────────────────────────────────────────────────────
   function applyColorMode(mode) {
@@ -1341,8 +1344,8 @@
     const ranks = rankStat ? rankMap(rankStat) : null;
 
     const rowHtml = (t, ranked) => {
-      const d = DATA[t.id];
       const isUST = t.id.startsWith('st_thomas');
+      const displayName = teamName(t.id);
       let rankCell = '·';
       let pillCls = '';
       if (ranked && ranks && ranks[t.id]) {
@@ -1351,10 +1354,10 @@
       } else if (!ranked) { rankCell = '—'; }
 
       let tr = `<tr class="${isUST ? 'row-ust' : ''}${t.nonConf ? ' row-nc' : ''}">`;
-      tr += `<td class="team-cell sticky-col"><div class="team-cell-inner">`
+      tr += `<td class="team-cell sticky-col" title="${esc(displayName)}${t.nonConf ? ' (Non-Conference)' : ''}"><div class="team-cell-inner">`
           + `<div class="rank-num-pill${pillCls}">${rankCell}</div>`
           + `<span class="team-cell-dot${t.nonConf ? ' ring' : ''}" style="--c:${t.color}"></span>`
-          + `<span class="team-cell-name">${esc(d.shortName || d.name)}</span>`
+          + `<span class="team-cell-name">${esc(displayName)}</span>`
           + (t.nonConf ? '<span class="nc-tag">NC</span>' : '')
           + `</div></td>`;
 
@@ -1378,7 +1381,7 @@
       `Ranked by ${sortLabel} · ${sortTeamKey === 'team' ? (sortTeamAsc ? 'A–Z' : 'Z–A') : (sortTeamAsc ? 'low → high' : 'high → low')}`;
 
     document.getElementById('tableNote').innerHTML =
-      `<div>Ranks are calculated among ${cfg.conferenceLabel} conference programs. A non-conference opponent (dashed row) is provided for scouting reference and is unranked.</div>`;
+      `<div>Ranks are calculated among ${cfg.conferenceLabel} conference programs. The non-conference opponent (dashed row, <strong>NC</strong> tag) is provided for scouting reference and is unranked.</div>`;
   }
 
   // ═════════ VIEW 2: COMPARE TEAMS ═════════
@@ -1447,16 +1450,16 @@
 
     const cfg = TEAMS_CONFIG[CURRENT_DIVISION];
     const head = `<div class="cmp-head">`
-      + `<div class="cmp-team a" style="--c:${tA.color}"><div><div class="cmp-name">${esc(dA.name)}</div><div class="cmp-sub">${tA.nonConf ? 'Non-Conference' : cfg.conferenceLabel}</div></div><div class="cmp-badge" style="color:${tA.textColor || '#ffffff'};">${esc(tA.acronym)}</div></div>`
+      + `<div class="cmp-team a" style="--c:${tA.color}"><div><div class="cmp-name">${esc(teamName(cmpA) === tA.shortName ? dA.name : teamName(cmpA))}</div><div class="cmp-sub">${tA.nonConf ? 'Non-Conference' : cfg.conferenceLabel}</div></div><div class="cmp-badge" style="color:${tA.textColor || '#ffffff'};">${esc(tA.acronym)}</div></div>`
       + `<div class="cmp-mid"><div class="vs">VS</div><div class="tally">${winsA} – ${winsB}${ties ? ` · ${ties} tied` : ''}<br>categories won</div></div>`
-      + `<div class="cmp-team b" style="--c:${tB.color}"><div class="cmp-badge" style="color:${tB.textColor || '#ffffff'};">${esc(tB.acronym)}</div><div><div class="cmp-name">${esc(dB.name)}</div><div class="cmp-sub">${tB.nonConf ? 'Non-Conference' : cfg.conferenceLabel}</div></div></div>`
+      + `<div class="cmp-team b" style="--c:${tB.color}"><div class="cmp-badge" style="color:${tB.textColor || '#ffffff'};">${esc(tB.acronym)}</div><div><div class="cmp-name">${esc(teamName(cmpB) === tB.shortName ? dB.name : teamName(cmpB))}</div><div class="cmp-sub">${tB.nonConf ? 'Non-Conference' : cfg.conferenceLabel}</div></div></div>`
       + `</div>`;
 
     card.innerHTML = head + body;
     if (lbKey) renderLeaderboard();
   }
 
-  // ═════════ LEADERBOARD (Rank on Stat Click) ═════════
+  // ═════════ LEADERBOARD ═════════
   function openLeaderboard(key) {
     lbKey = key;
     renderCompare();
@@ -1506,7 +1509,7 @@
               style="--pc:${team.color}"
               onclick="selectPlayerTeam('${team.id}')">
         <span class="team-pill-dot ${team.nonConf ? 'ring' : ''}"></span>
-        <span>${esc(team.shortName)}</span>
+        <span>${esc(DATA[team.id] ? teamName(team.id) : team.shortName)}</span>
       </button>
     `).join('');
   }
@@ -1642,7 +1645,6 @@
         shg:       p.shg || '0',
         gwg:       p.gwg || '0',
         pn_pim:    p.pn_pim || '0-0',
-        // Goalie stats
         gp_gs:     p.gp_gs || '0-0',
         ga:        p.ga || '0',
         gaa:       p.gaa || '0.00',
@@ -1782,7 +1784,7 @@
     document.getElementById('spotYr').textContent     = player.year || '—';
     document.getElementById('spotPos').textContent    = player.position || (player.is_goalie ? 'G' : 'F');
     document.getElementById('spotName').textContent   = player.name || '—';
-    document.getElementById('spotSub').textContent    = `${currentTeamObj.name} · ${divCfg.divisionLabel}`;
+    document.getElementById('spotSub').textContent    = `${DATA[currentTeamObj.id] ? teamName(currentTeamObj.id) : currentTeamObj.name} · ${divCfg.divisionLabel}`;
 
     const grid = document.getElementById('spotStatGrid');
 
