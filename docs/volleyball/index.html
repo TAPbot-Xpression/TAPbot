@@ -42,7 +42,7 @@
       --radius:         12px;
       --radius-sm:      8px;
 
-      /* St. Thomas Theme (Default) */
+      /* St. Thomas Theme synced with Hub/Basketball/Hockey/Football (#5b2d86 / #8b5cf6) */
       --team-primary:   #5b2d86;
       --team-accent:    #8b5cf6;
       --team-glow:      rgba(139, 92, 246, 0.35);
@@ -153,6 +153,7 @@
       text-transform: uppercase;
       color: var(--team-accent);
       font-family: 'JetBrains Mono', monospace;
+      transition: color 0.2s;
     }
 
     h1 {
@@ -359,13 +360,13 @@
     .table-wrap { overflow-x: auto; }
 
     /* ── Table Styling ───────────────────────────────────────────────────────── */
-    table { width: 100%; border-collapse: collapse; font-size: 1.02rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 1.05rem; }
 
     thead th {
       background: rgba(0,0,0,0.15);
       color: var(--text-muted);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 700;
       padding: 0.8rem 0.85rem;
       border-bottom: 1px solid var(--border);
@@ -394,29 +395,31 @@
     .sort-ind { display: inline-block; width: 0.9em; margin-left: 0.25rem; font-size: 0.7rem; }
 
     tbody td {
-      padding: 0.78rem 0.85rem;
+      padding: 0.8rem 0.85rem;
       border-bottom: 1px solid rgba(255,255,255,0.03);
       color: var(--text);
       white-space: nowrap;
       text-align: right;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.97rem;
+      font-size: 1.08rem;
+      font-weight: 700;
     }
     [data-color-mode="light"] tbody td { border-bottom-color: rgba(0,0,0,0.05); }
 
-    tbody td.col-jersey { text-align: center; font-weight: 800; color: var(--text-muted); width: 55px; }
-    tbody td.col-pos, tbody td.col-yr { text-align: center; color: var(--text-muted); font-weight: 700; font-size: 0.85rem; width: 55px; }
+    tbody td.col-jersey { text-align: center; font-weight: 800; color: var(--text-muted); width: 50px; font-size: 1rem; }
+    tbody td.col-pos, tbody td.col-yr { text-align: center; color: var(--text-muted); font-weight: 700; font-size: 0.85rem; width: 50px; }
     tbody td.col-player {
       text-align: left;
       font-family: 'Inter', sans-serif;
       font-weight: 600;
+      font-size: 1rem;
       cursor: pointer;
       color: var(--text);
       transition: color 0.15s;
     }
     tbody td.col-player:hover { color: var(--team-accent); text-decoration: underline; }
 
-    tbody td.missing { color: var(--text-faint); }
+    tbody td.missing { color: var(--text-faint); font-weight: 500; }
     tbody tr:last-child td { border-bottom: none; }
     tbody tr:hover td { background: rgba(255,255,255,0.025); }
     [data-color-mode="light"] tbody tr:hover td { background: rgba(0,0,0,0.03); }
@@ -424,31 +427,40 @@
     tbody tr.row-highlight td { background: var(--team-glow) !important; }
     tbody tr.row-highlight td.col-jersey { color: var(--team-accent); }
 
-    /* Sticky Team Column (All Teams table) */
+    /* Sticky Team Column (compact width) */
     .sticky-col { position: sticky; left: 0; z-index: 2; background: var(--surface); }
     thead th.sticky-col { background: var(--surface-2); z-index: 3; }
     tbody tr:hover td.sticky-col { background: var(--surface-2); }
 
-    td.team-cell { text-align: left; font-family: 'Inter', sans-serif; font-weight: 700; min-width: 220px; box-shadow: 1px 0 0 var(--border); }
-    .team-cell-inner { display: flex; align-items: center; gap: 0.7rem; }
-    .team-cell-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex-shrink: 0; }
+    td.team-cell {
+      text-align: left;
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      min-width: 175px;
+      max-width: 240px;
+      padding: 0.75rem 0.75rem;
+      box-shadow: 1px 0 0 var(--border);
+    }
+    .team-cell-inner { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
+    .team-cell-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex-shrink: 0; }
     .team-cell-dot.ring { background: transparent; border: 2px solid var(--c); }
-    .team-cell-name { color: var(--text); }
+    .team-cell-name { color: var(--text); font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
     .nc-tag {
-      font: 700 0.65rem/1 'JetBrains Mono', monospace;
-      letter-spacing: 0.08em;
+      font: 700 0.62rem/1 'JetBrains Mono', monospace;
+      letter-spacing: 0.06em;
       color: var(--text-muted);
       border: 1px solid var(--border-light);
       border-radius: 999px;
-      padding: 0.18rem 0.45rem;
+      padding: 0.15rem 0.4rem;
+      flex-shrink: 0;
     }
 
     .rank-num-pill {
       font-family: 'JetBrains Mono', monospace;
       font-weight: 800;
-      font-size: 0.85rem;
-      width: 30px;
-      height: 30px;
+      font-size: 0.8rem;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -461,9 +473,9 @@
     .rank-num-pill.r2 { background: var(--silver); color: #0b1220; }
     .rank-num-pill.r3 { background: var(--bronze); color: #0b1220; }
 
-    td.tint-1 { background: var(--gold-bg);   box-shadow: inset 0 -2px 0 var(--gold); }
+    td.tint-1 { background: var(--gold-bg);   box-shadow: inset 0 -2px 0 var(--gold); color: var(--gold); }
     td.tint-2 { background: var(--silver-bg); box-shadow: inset 0 -2px 0 var(--silver); }
-    td.tint-3 { background: var(--bronze-bg); box-shadow: inset 0 -2px 0 var(--bronze); }
+    td.tint-3 { background: var(--bronze-bg); box-shadow: inset 0 -2px 0 var(--bronze); color: var(--bronze); }
     tbody tr:hover td.tint-1 { background: var(--gold-bg); }
     tbody tr:hover td.tint-2 { background: var(--silver-bg); }
     tbody tr:hover td.tint-3 { background: var(--bronze-bg); }
@@ -484,10 +496,9 @@
       background: linear-gradient(135deg, color-mix(in srgb, var(--c) 28%, var(--surface-2)) 0%, var(--surface-2) 100%);
     }
     .cmp-team.a { justify-content: flex-end; text-align: right; }
-    .cmp-team.b { justify-content: flex-start; flex-direction: row-reverse; text-align: left; }
+    .cmp-team.b { justify-content: flex-start; text-align: left; }
     .cmp-badge {
       background: var(--c);
-      color: #0b1220;
       font-family: 'JetBrains Mono', monospace;
       font-weight: 800;
       font-size: 1rem;
@@ -545,11 +556,23 @@
     .cmp-side.b .cmp-bar { left: 0; }
     .cmp-side.win .cmp-bar { opacity: 0.32; }
     .cmp-side > *:not(.cmp-bar) { position: relative; z-index: 1; }
-    .cmp-val { font: 800 1.3rem 'JetBrains Mono', monospace; color: var(--text); line-height: 1.1; text-align: inherit; }
-    .cmp-side.win .cmp-val { color: var(--c); }
-    [data-color-mode="light"] .cmp-side.win .cmp-val { filter: brightness(0.8); }
+
+    /* Muted for non-winners, bold/white-or-black for winners */
+    .cmp-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.1;
+      text-align: inherit;
+    }
+    .cmp-side.win .cmp-val {
+      color: var(--text);
+      font-weight: 900;
+    }
+
     .cmp-rank { font: 700 0.74rem 'JetBrains Mono', monospace; color: var(--text-muted); }
-    .cmp-check { font-size: 0.95rem; color: var(--c); }
+    .cmp-check { font-size: 1rem; color: var(--team-accent); font-weight: 800; }
 
     .cmp-label {
       background: var(--surface-2);
@@ -569,7 +592,7 @@
     .cmp-label:hover { color: var(--text); background: var(--team-glow); }
     .cmp-label.active { color: var(--team-accent); }
 
-    /* ── Leaderboard Modal / Bottom Card ─────────────────────────────────────── */
+    /* ── Leaderboard ─────────────────────────────────────────────────────────── */
     .lb-card { display: none; animation: fadeIn 0.2s ease; border: 1.5px solid var(--team-accent); box-shadow: 0 0 35px var(--team-glow), 0 8px 32px rgba(0,0,0,0.25); }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -702,7 +725,7 @@
 <body data-theme="st_thomas_wvball">
 <div class="container">
 
-  <!-- Back to Hub Button -->
+  <!-- TAPbot Back Button -->
   <a class="tap-back" href="../index.html" aria-label="Back to TAPbot Hub Site">
     <span class="tap-back-arrow" aria-hidden="true">←</span> TAPbot Hub
   </a>
@@ -726,12 +749,12 @@
     </div>
   </header>
 
-  <!-- View Switcher (All Teams vs Compare vs Players) -->
+  <!-- View Switcher (All Teams vs Compare Teams vs Player Stats) -->
   <section class="selector-block">
     <span class="section-caption">View</span>
     <div class="toggle-group-wrap" role="group" aria-label="View Switcher">
       <button class="toggle-btn active" id="btnViewTable"   onclick="setView('table')">📊 All Teams</button>
-      <button class="toggle-btn"        id="btnViewCompare" onclick="setView('compare')">⚔️ Compare</button>
+      <button class="toggle-btn"        id="btnViewCompare" onclick="setView('compare')">⚔️ Compare Teams</button>
       <button class="toggle-btn"        id="btnViewPlayers" onclick="setView('players')">👤 Player Stats</button>
     </div>
   </section>
@@ -759,7 +782,7 @@
     </div>
   </section>
 
-  <!-- ═════════ VIEW 2: COMPARE ═════════ -->
+  <!-- ═════════ VIEW 2: COMPARE TEAMS ═════════ -->
   <section id="viewCompare" class="hidden">
     <div class="compare-picker">
       <div>
@@ -793,7 +816,7 @@
   <section id="viewPlayers" class="hidden">
     <!-- Team Ribbon -->
     <section class="selector-block">
-      <span class="section-caption">Select Team</span>
+      <span class="section-caption">Select Team Roster</span>
       <div class="team-pills" id="playerTeamPills"></div>
     </section>
 
@@ -805,7 +828,7 @@
           <span class="search-icon">#</span>
           <input id="playerSearch" type="number" min="0" max="99" placeholder="00" autocomplete="off" aria-label="Player jersey number" />
         </div>
-        <span class="search-hint">Enter a jersey number or click any player's name in the table below to open Spotlight</span>
+        <span class="search-hint">Enter a jersey # or click any player name in the table below to open Spotlight</span>
       </div>
     </section>
 
@@ -888,20 +911,11 @@
   // ── Teams & Conference Registry ────────────────────────────────────────────
   const TEAMS = [
     {
-      id: 'st_thomas_wvball',
-      name: 'St. Thomas Tommies',
-      shortName: 'St. Thomas',
-      color: '#8b5cf6',
-      acronym: 'UST',
-      file: 'st_thomas_wvball.json',
-      statsSiteUrl: 'https://tommiesports.com/sports/wvball/stats/2026',
-      rosterSiteUrl: 'https://tommiesports.com/sports/wvball/roster/print'
-    },
-    {
       id: 'kansas_city_wvball',
       name: 'Kansas City Roos',
       shortName: 'Kansas City',
       color: '#004b87',
+      textColor: '#ffffff',
       acronym: 'KC',
       file: 'kansas_city_wvball.json',
       statsSiteUrl: 'https://kcroos.com/sports/womens-volleyball/stats/2026',
@@ -912,6 +926,7 @@
       name: 'North Dakota Fighting Hawks',
       shortName: 'North Dakota',
       color: '#009a44',
+      textColor: '#ffffff',
       acronym: 'UND',
       file: 'north_dakota_wvball.json',
       statsSiteUrl: 'https://fightinghawks.com/sports/womens-volleyball/stats',
@@ -922,6 +937,7 @@
       name: 'North Dakota State Bison',
       shortName: 'North Dakota State',
       color: '#005643',
+      textColor: '#ffffff',
       acronym: 'NDSU',
       file: 'north_dakota_state_wvball.json',
       statsSiteUrl: 'https://gobison.com/sports/womens-volleyball/stats/2026',
@@ -932,6 +948,7 @@
       name: 'Omaha Mavericks',
       shortName: 'Omaha',
       color: '#d12631',
+      textColor: '#ffffff',
       acronym: 'UNO',
       file: 'omaha_wvball.json',
       statsSiteUrl: 'https://omahamavs.com/sports/womens-volleyball/stats/2026',
@@ -942,6 +959,7 @@
       name: 'Oral Roberts Golden Eagles',
       shortName: 'Oral Roberts',
       color: '#c5b358',
+      textColor: '#000000',
       acronym: 'ORU',
       file: 'oral_roberts_wvball.json',
       statsSiteUrl: 'https://oruathletics.com/sports/wvball/stats',
@@ -952,6 +970,7 @@
       name: 'South Dakota Coyotes',
       shortName: 'South Dakota',
       color: '#c8102e',
+      textColor: '#ffffff',
       acronym: 'USD',
       file: 'south_dakota_wvball.json',
       statsSiteUrl: 'https://goyotes.com/sports/womens-volleyball/stats/2026',
@@ -962,16 +981,29 @@
       name: 'South Dakota State Jackrabbits',
       shortName: 'South Dakota State',
       color: '#0033a0',
+      textColor: '#ffffff',
       acronym: 'SDSU',
       file: 'south_dakota_state_wvball.json',
       statsSiteUrl: 'https://gojacks.com/sports/womens-volleyball/stats/2026',
       rosterSiteUrl: 'https://gojacks.com/sports/womens-volleyball/roster/print'
     },
     {
+      id: 'st_thomas_wvball',
+      name: 'St. Thomas Tommies',
+      shortName: 'St. Thomas',
+      color: '#8b5cf6',
+      textColor: '#ffffff',
+      acronym: 'UST',
+      file: 'st_thomas_wvball.json',
+      statsSiteUrl: 'https://tommiesports.com/sports/wvball/stats/2026',
+      rosterSiteUrl: 'https://tommiesports.com/sports/wvball/roster/print'
+    },
+    {
       id: 'non_conf_wvball',
       name: 'Non-Conf Opponent',
       shortName: 'Non-Conf',
       color: '#94a3b8',
+      textColor: '#0b1220',
       acronym: 'NC',
       nonConf: true,
       file: 'non_conf_wvball.json',
@@ -1110,7 +1142,15 @@
     return d.toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
   }
 
-  function teamName(id) { return DATA[id] ? DATA[id].shortName || DATA[id].name : id; }
+  function teamName(id) {
+    const d = DATA[id];
+    if (!d) return id;
+    if (d.nonConf) {
+      const n = d.json && d.json.team;
+      return (n && n !== 'Non-Conf' && n !== 'Non-Conf Opponent' && n !== 'Non-Conference Opponent') ? n : 'Non-Conf Opponent';
+    }
+    return d.shortName || d.name;
+  }
 
   // ── Color Theme ─────────────────────────────────────────────────────────────
   function applyColorMode(mode) {
@@ -1210,8 +1250,8 @@
     const ranks = rankStat ? rankMap(rankStat) : null;
 
     const rowHtml = (t, ranked) => {
-      const d = DATA[t.id];
       const isUST = t.id === 'st_thomas_wvball';
+      const displayName = teamName(t.id);
       let rankCell = '·';
       let pillCls = '';
       if (ranked && ranks && ranks[t.id]) {
@@ -1220,11 +1260,11 @@
       } else if (!ranked) { rankCell = '—'; }
 
       let tr = `<tr class="${isUST ? 'row-ust' : ''}${t.nonConf ? ' row-nc' : ''}">`;
-      tr += `<td class="team-cell sticky-col"><div class="team-cell-inner">`
+      tr += `<td class="team-cell sticky-col" title="${esc(displayName)}${t.nonConf ? ' (Non-Conference)' : ''}"><div class="team-cell-inner">`
           + `<div class="rank-num-pill${pillCls}">${rankCell}</div>`
           + `<span class="team-cell-dot${t.nonConf ? ' ring' : ''}" style="--c:${t.color}"></span>`
-          + `<span class="team-cell-name">${esc(d.name)}</span>`
-          + (t.nonConf ? '<span class="nc-tag">NON-CONF</span>' : '')
+          + `<span class="team-cell-name">${esc(displayName)}</span>`
+          + (t.nonConf ? '<span class="nc-tag">NC</span>' : '')
           + `</div></td>`;
 
       GROUPS.forEach(grp => {
@@ -1246,10 +1286,10 @@
       `Ranked by ${sortLabel} · ${sortTeamKey === 'team' ? (sortTeamAsc ? 'A–Z' : 'Z–A') : (sortTeamAsc ? 'low → high' : 'high → low')}`;
 
     document.getElementById('tableNote').innerHTML =
-      `<div>Ranks are calculated among Summit League conference programs. A non-conference opponent (dashed row) is provided for scouting reference and is unranked.</div>`;
+      `<div>Ranks are calculated among Summit League conference programs. A non-conference opponent (dashed row, <strong>NC</strong> tag) is provided for scouting reference and is unranked.</div>`;
   }
 
-  // ═════════ VIEW 2: COMPARE ═════════
+  // ═════════ VIEW 2: COMPARE TEAMS ═════════
   function renderCmpPills() {
     const build = (selected, other, handler) => loadedTeams().map(t => {
       const isActive = t.id === selected;
@@ -1314,9 +1354,9 @@
     });
 
     const head = `<div class="cmp-head">`
-      + `<div class="cmp-team a" style="--c:${tA.color}"><div><div class="cmp-name">${esc(dA.name)}</div><div class="cmp-sub">${tA.nonConf ? 'Non-Conference' : 'Summit League'}</div></div><div class="cmp-badge">${esc(tA.acronym)}</div></div>`
+      + `<div class="cmp-team a" style="--c:${tA.color}"><div><div class="cmp-name">${esc(teamName(cmpA) === tA.shortName ? dA.name : teamName(cmpA))}</div><div class="cmp-sub">${tA.nonConf ? 'Non-Conference' : 'Summit League'}</div></div><div class="cmp-badge" style="color:${tA.textColor || '#ffffff'};">${esc(tA.acronym)}</div></div>`
       + `<div class="cmp-mid"><div class="vs">VS</div><div class="tally">${winsA} – ${winsB}${ties ? ` · ${ties} tied` : ''}<br>categories won</div></div>`
-      + `<div class="cmp-team b" style="--c:${tB.color}"><div><div class="cmp-name">${esc(dB.name)}</div><div class="cmp-sub">${tB.nonConf ? 'Non-Conference' : 'Summit League'}</div></div><div class="cmp-badge">${esc(tB.acronym)}</div></div>`
+      + `<div class="cmp-team b" style="--c:${tB.color}"><div class="cmp-badge" style="color:${tB.textColor || '#ffffff'};">${esc(tB.acronym)}</div><div><div class="cmp-name">${esc(teamName(cmpB) === tB.shortName ? dB.name : teamName(cmpB))}</div><div class="cmp-sub">${tB.nonConf ? 'Non-Conference' : 'Summit League'}</div></div></div>`
       + `</div>`;
 
     card.innerHTML = head + body;
@@ -1370,7 +1410,7 @@
               style="--pc:${team.color}"
               onclick="selectPlayerTeam('${team.id}')">
         <span class="team-pill-dot ${team.nonConf ? 'ring' : ''}"></span>
-        <span>${esc(team.shortName)}</span>
+        <span>${esc(DATA[team.id] ? teamName(team.id) : team.shortName)}</span>
       </button>
     `).join('');
   }
@@ -1447,7 +1487,8 @@
 
     sortPlayerCol = null;
     const teamObj = TEAMS.find(t => t.id === CURRENT_PLAYER_TEAM) || TEAMS[0];
-    document.getElementById('playerTableTitle').textContent = `${teamObj.name} ${tab === 'offense' ? 'Offensive' : 'Defensive'} Stats`;
+    const teamDisplayName = DATA[teamObj.id] ? teamName(teamObj.id) : teamObj.name;
+    document.getElementById('playerTableTitle').textContent = `${teamDisplayName} ${tab === 'offense' ? 'Offensive' : 'Defensive'} Stats`;
 
     renderPlayerTable();
     if (searchNum) highlightPlayerRow(searchNum);
@@ -1533,9 +1574,9 @@
     const body = document.getElementById('playerTableBody');
 
     head.innerHTML = `<tr>
-      <th class="col-center no-sort" style="width:55px;">#</th>
-      <th class="col-center no-sort" style="width:55px;">Pos</th>
-      <th class="col-center no-sort" style="width:55px;">Yr</th>
+      <th class="col-center no-sort" style="width:50px;">#</th>
+      <th class="col-center no-sort" style="width:50px;">Pos</th>
+      <th class="col-center no-sort" style="width:50px;">Yr</th>
       <th class="col-left no-sort">Player</th>
       ${cols.map(c => `
         <th onclick="sortPlayerBy('${c.key}')" class="${sortPlayerCol === c.key ? 'sorted' : ''}">
@@ -1605,12 +1646,13 @@
     card.style.display     = 'block';
 
     const teamObj = TEAMS.find(t => t.id === CURRENT_PLAYER_TEAM) || TEAMS[0];
+    const teamTitle = DATA[teamObj.id] ? teamName(teamObj.id) : teamObj.name;
 
     document.getElementById('spotJersey').textContent = player.number || '—';
     document.getElementById('spotYr').textContent     = player.year || '—';
     document.getElementById('spotPos').textContent    = player.position || '—';
     document.getElementById('spotName').textContent   = player.name || '—';
-    document.getElementById('spotSub').textContent    = `${teamObj.name} · Women's Volleyball Stats`;
+    document.getElementById('spotSub').textContent    = `${teamTitle} · Women's Volleyball Stats`;
 
     // Offensive Section in Spotlight
     const offGrid = document.getElementById('spotOffenseGrid');
