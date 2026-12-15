@@ -1,8 +1,8 @@
 {
-  "last_scan": "2026-12-14T17:47:18.050618+00:00",
-  "last_updated": "2026-12-14T16:27:00.466497+00:00",
-  "updated_at": "2026-12-14T16:27:00.466497+00:00",
-  "generated_at": "2026-12-14T16:27:00.466497+00:00",
+  "last_scan": "2026-12-15T05:13:47.364683+00:00",
+  "last_updated": "2026-12-15T05:13:47.364683+00:00",
+  "updated_at": "2026-12-15T05:13:47.364683+00:00",
+  "generated_at": "2026-12-15T05:13:47.364683+00:00",
   "team": "St. Thomas (MN)",
   "sports": {
     "football": {
@@ -61,13 +61,13 @@
           "game_id": "6643185",
           "date": "Jan. 1",
           "home_away": "AT",
-          "opponent": "{SUP}2{}Providence"
+          "opponent": "{SUP}1{}Providence"
         },
         {
           "game_id": "6643186",
           "date": "Jan. 2",
           "home_away": "AT",
-          "opponent": "{SUP}2{}Providence"
+          "opponent": "{SUP}1{}Providence"
         },
         {
           "game_id": "6643427",
@@ -85,37 +85,37 @@
           "game_id": "6643218",
           "date": "Jan. 15",
           "home_away": "AT",
-          "opponent": "{SUP}8{}North Dakota"
+          "opponent": "{SUP}9{}North Dakota"
         },
         {
           "game_id": "6643219",
           "date": "Jan. 16",
           "home_away": "AT",
-          "opponent": "{SUP}8{}North Dakota"
+          "opponent": "{SUP}9{}North Dakota"
         },
         {
           "game_id": "6642768",
           "date": "Jan. 22",
           "home_away": "VS",
-          "opponent": "{SUP}10{}Western Michigan"
+          "opponent": "{SUP}12{}Western Michigan"
         },
         {
           "game_id": "6642769",
           "date": "Jan. 23",
           "home_away": "VS",
-          "opponent": "{SUP}10{}Western Michigan"
+          "opponent": "{SUP}12{}Western Michigan"
         },
         {
           "game_id": "6643240",
           "date": "Feb. 5",
           "home_away": "VS",
-          "opponent": "{SUP}13{}Miami"
+          "opponent": "{SUP}14{}Miami"
         },
         {
           "game_id": "6643241",
           "date": "Feb. 6",
           "home_away": "VS",
-          "opponent": "{SUP}13{}Miami"
+          "opponent": "{SUP}14{}Miami"
         },
         {
           "game_id": "6642830",
@@ -155,7 +155,7 @@
         }
       ],
       "opponent_schedule": {
-        "team": "{SUP}2{}Providence",
+        "team": "{SUP}1{}Providence",
         "source": "auto",
         "game_count": 18,
         "games": [
@@ -187,13 +187,13 @@
             "game_id": "6643189",
             "date": "Jan. 15",
             "home_away": "AT",
-            "opponent": "{SUP}17{}Boston College"
+            "opponent": "{SUP}16{}Boston College"
           },
           {
             "game_id": "6643190",
             "date": "Jan. 16",
             "home_away": "VS",
-            "opponent": "{SUP}17{}Boston College"
+            "opponent": "{SUP}16{}Boston College"
           },
           {
             "game_id": "6643191",
@@ -241,13 +241,13 @@
             "game_id": "6643109",
             "date": "Feb. 19",
             "home_away": "VS",
-            "opponent": "{SUP}19{}Northeastern"
+            "opponent": "{SUP}17{}Northeastern"
           },
           {
             "game_id": "6643110",
             "date": "Feb. 20",
             "home_away": "VS",
-            "opponent": "{SUP}19{}Northeastern"
+            "opponent": "{SUP}17{}Northeastern"
           },
           {
             "game_id": "6643198",

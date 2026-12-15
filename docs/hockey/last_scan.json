@@ -1,10 +1,8 @@
 {
   "sport": "hockey",
-  "last_scan": "2026-12-14T17:37:52.458700+00:00",
+  "last_scan": "2026-12-15T05:04:25.101078+00:00",
   "last_updated": "2026-12-14T17:37:17.873108+00:00",
-  "teams_updated": [
-    "minnesota_state_whockey"
-  ],
+  "teams_updated": [],
   "game_log_targets": {
     "men": {
       "st_thomas": "st_thomas_mhockey",
