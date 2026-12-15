@@ -1,6 +1,8 @@
 {
   "sport": "diamondsports",
-  "last_scan": "2026-12-15T06:33:46.795137+00:00",
-  "last_updated": "2026-12-15T00:01:09.571864+00:00",
-  "teams_updated": []
+  "last_scan": "2026-12-15T22:59:33.203283+00:00",
+  "last_updated": "2026-12-15T22:59:31.179971+00:00",
+  "teams_updated": [
+    "non_conf_baseball"
+  ]
 }
