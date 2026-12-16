@@ -1,8 +1,8 @@
 {
-  "last_scan": "2026-12-16T04:28:27.809258+00:00",
-  "last_updated": "2026-12-16T04:28:27.809258+00:00",
-  "updated_at": "2026-12-16T04:28:27.809258+00:00",
-  "generated_at": "2026-12-16T04:28:27.809258+00:00",
+  "last_scan": "2026-12-16T16:43:24.845702+00:00",
+  "last_updated": "2026-12-16T16:43:24.845702+00:00",
+  "updated_at": "2026-12-16T16:43:24.845702+00:00",
+  "generated_at": "2026-12-16T16:43:24.845702+00:00",
   "team": "St. Thomas (MN)",
   "sports": {
     "football": {
@@ -1860,130 +1860,141 @@
         }
       ],
       "opponent_scores": {
-        "team": "UC San Diego",
+        "team": "Stanford",
         "source": "auto",
-        "game_count": 11,
+        "game_count": 12,
         "games": [
           {
-            "game_id": "6655329",
+            "game_id": "6655302",
             "date": "Nov. 2",
             "date_iso": "2026-11-02",
             "home_away": "VS",
-            "opponent": "Whittier",
-            "my_score": 100,
-            "opp_score": 75,
-            "outcome": "W",
-            "score": "100-75"
-          },
-          {
-            "game_id": "6655331",
-            "date": "Nov. 7",
-            "date_iso": "2026-11-07",
-            "home_away": "VS",
-            "opponent": "Fresno St.",
-            "my_score": 81,
+            "opponent": "Eastern Wash.",
+            "my_score": 74,
             "opp_score": 65,
             "outcome": "W",
-            "score": "81-65"
+            "score": "74-65"
           },
           {
-            "game_id": "6660613",
+            "game_id": "6650320",
+            "date": "Nov. 6",
+            "date_iso": "2026-11-06",
+            "home_away": "VS",
+            "opponent": "Oakland",
+            "my_score": 81,
+            "opp_score": 63,
+            "outcome": "W",
+            "score": "81-63"
+          },
+          {
+            "game_id": "6655303",
+            "date": "Nov. 9",
+            "date_iso": "2026-11-09",
+            "home_away": "VS",
+            "opponent": "Rice",
+            "my_score": 91,
+            "opp_score": 73,
+            "outcome": "W",
+            "score": "91-73"
+          },
+          {
+            "game_id": "6655304",
             "date": "Nov. 13",
             "date_iso": "2026-11-13",
             "home_away": "AT",
-            "opponent": "Utah St.",
-            "my_score": 82,
-            "opp_score": 120,
+            "opponent": "UNLV",
+            "my_score": 68,
+            "opp_score": 76,
             "outcome": "L",
-            "score": "82-120"
+            "score": "68-76"
           },
           {
-            "game_id": "6655339",
-            "date": "Nov. 16",
-            "date_iso": "2026-11-16",
+            "game_id": "6655305",
+            "date": "Nov. 17",
+            "date_iso": "2026-11-17",
             "home_away": "VS",
-            "opponent": "Texas Southern",
-            "my_score": 97,
-            "opp_score": 92,
-            "outcome": "W",
-            "score": "97-92"
-          },
-          {
-            "game_id": "6653529",
-            "date": "Nov. 22",
-            "date_iso": "2026-11-22",
-            "home_away": "AT",
-            "opponent": "Seattle U",
-            "my_score": 64,
-            "opp_score": 90,
-            "outcome": "L",
-            "score": "64-90"
-          },
-          {
-            "game_id": "6678359",
-            "date": "Nov. 24",
-            "date_iso": "2026-11-24",
-            "home_away": "VS",
-            "opponent": "San Jose St.",
-            "my_score": 79,
-            "opp_score": 88,
-            "outcome": "L",
-            "score": "79-88"
-          },
-          {
-            "game_id": "6655340",
-            "date": "Nov. 28",
-            "date_iso": "2026-11-28",
-            "home_away": "VS",
-            "opponent": "LMU (CA)",
-            "my_score": 84,
-            "opp_score": 77,
-            "outcome": "W",
-            "score": "84-77"
-          },
-          {
-            "game_id": "6648948",
-            "date": "Dec. 3",
-            "date_iso": "2026-12-03",
-            "home_away": "VS",
-            "opponent": "California Baptist",
-            "my_score": 77,
-            "opp_score": 83,
-            "outcome": "L",
-            "score": "77-83"
-          },
-          {
-            "game_id": "6655345",
-            "date": "Dec. 5",
-            "date_iso": "2026-12-05",
-            "home_away": "AT",
             "opponent": "UC Irvine",
-            "my_score": 57,
-            "opp_score": 77,
-            "outcome": "L",
-            "score": "57-77"
-          },
-          {
-            "game_id": "6655341",
-            "date": "Dec. 12",
-            "date_iso": "2026-12-12",
-            "home_away": "VS",
-            "opponent": "Stanton",
-            "my_score": 91,
-            "opp_score": 57,
+            "my_score": 65,
+            "opp_score": 61,
             "outcome": "W",
-            "score": "91-57"
+            "score": "65-61"
           },
           {
-            "game_id": "6653922",
-            "date": "Dec. 15",
-            "date_iso": "2026-12-15",
-            "home_away": "AT",
-            "opponent": "St. Thomas",
-            "my_score": 63,
-            "opp_score": 81,
+            "game_id": "6655306",
+            "date": "Nov. 19",
+            "date_iso": "2026-11-19",
+            "home_away": "VS",
+            "opponent": "Sacramento St.",
+            "my_score": 78,
+            "opp_score": 65,
+            "outcome": "W",
+            "score": "78-65"
+          },
+          {
+            "game_id": "6654722",
+            "date": "Nov. 25",
+            "date_iso": "2026-11-25",
+            "home_away": "VS",
+            "opponent": "Colorado",
+            "my_score": 65,
+            "opp_score": 70,
             "outcome": "L",
-            "score": "63-81"
+            "score": "65-70"
+          },
+          {
+            "game_id": "6678362",
+            "date": "Nov. 26",
+            "date_iso": "2026-11-26",
+            "home_away": "AT",
+            "opponent": "Saint Louis",
+            "my_score": 64,
+            "opp_score": 66,
+            "outcome": "L",
+            "score": "64-66"
+          },
+          {
+            "game_id": "6654172",
+            "date": "Nov. 29",
+            "date_iso": "2026-11-29",
+            "home_away": "VS",
+            "opponent": "Portland",
+            "my_score": 81,
+            "opp_score": 60,
+            "outcome": "W",
+            "score": "81-60"
+          },
+          {
+            "game_id": "6649605",
+            "date": "Dec. 2",
+            "date_iso": "2026-12-02",
+            "home_away": "AT",
+            "opponent": "Texas A&M",
+            "my_score": 72,
+            "opp_score": 75,
+            "outcome": "L",
+            "score": "72-75"
+          },
+          {
+            "game_id": "6655307",
+            "date": "Dec. 6",
+            "date_iso": "2026-12-06",
+            "home_away": "VS",
+            "opponent": "Pacific",
+            "my_score": 62,
+            "opp_score": 49,
+            "outcome": "W",
+            "score": "62-49"
+          },
+          {
+            "game_id": "6654686",
+            "date": "Dec. 14",
+            "date_iso": "2026-12-14",
+            "home_away": "VS",
+            "opponent": "Northern Colo.",
+            "my_score": 92,
+            "opp_score": 80,
+            "outcome": "W",
+            "score": "92-80"
           }
         ]
       }
@@ -2126,130 +2137,130 @@
         }
       ],
       "opponent_scores": {
-        "team": "Bowling Green",
+        "team": "Green Bay",
         "source": "auto",
         "game_count": 11,
         "games": [
           {
-            "game_id": "6645976",
-            "date": "Nov. 2",
-            "date_iso": "2026-11-02",
-            "home_away": "VS",
-            "opponent": "Ga. Southern",
-            "my_score": 82,
-            "opp_score": 59,
-            "outcome": "W",
-            "score": "82-59"
-          },
-          {
-            "game_id": "6647891",
-            "date": "Nov. 5",
-            "date_iso": "2026-11-05",
-            "home_away": "VS",
-            "opponent": "Cleveland St.",
-            "my_score": 77,
-            "opp_score": 73,
-            "outcome": "W",
-            "score": "77-73"
-          },
-          {
-            "game_id": "6647890",
-            "date": "Nov. 10",
-            "date_iso": "2026-11-10",
-            "home_away": "VS",
-            "opponent": "Bellarmine",
-            "my_score": 91,
-            "opp_score": 66,
-            "outcome": "W",
-            "score": "91-66"
-          },
-          {
-            "game_id": "6647889",
-            "date": "Nov. 16",
-            "date_iso": "2026-11-16",
-            "home_away": "VS",
-            "opponent": "Lawrence Tech",
-            "my_score": 120,
-            "opp_score": 38,
-            "outcome": "W",
-            "score": "120-38"
-          },
-          {
-            "game_id": "6665979",
-            "date": "Nov. 19",
-            "date_iso": "2026-11-19",
+            "game_id": "6650618",
+            "date": "Nov. 3",
+            "date_iso": "2026-11-03",
             "home_away": "AT",
-            "opponent": "Penn St.",
-            "my_score": 70,
-            "opp_score": 72,
+            "opponent": "{SUP}4{}Duke",
+            "my_score": 60,
+            "opp_score": 76,
             "outcome": "L",
-            "score": "70-72"
+            "score": "60-76"
           },
           {
-            "game_id": "6646982",
-            "date": "Nov. 27",
-            "date_iso": "2026-11-27",
+            "game_id": "6651068",
+            "date": "Nov. 7",
+            "date_iso": "2026-11-07",
             "home_away": "VS",
-            "opponent": "Texas A&M",
-            "my_score": 56,
-            "opp_score": 69,
-            "outcome": "L",
-            "score": "56-69"
+            "opponent": "Loyola Chicago",
+            "my_score": 82,
+            "opp_score": 48,
+            "outcome": "W",
+            "score": "82-48"
           },
           {
-            "game_id": "6650746",
+            "game_id": "6651997",
+            "date": "Nov. 11",
+            "date_iso": "2026-11-11",
+            "home_away": "AT",
+            "opponent": "Illinois St.",
+            "my_score": 66,
+            "opp_score": 75,
+            "outcome": "L",
+            "score": "66-75"
+          },
+          {
+            "game_id": "6648656",
+            "date": "Nov. 14",
+            "date_iso": "2026-11-14",
+            "home_away": "VS",
+            "opponent": "Wisconsin",
+            "my_score": 81,
+            "opp_score": 76,
+            "outcome": "W",
+            "score": "81-76"
+          },
+          {
+            "game_id": "6647655",
+            "date": "Nov. 18",
+            "date_iso": "2026-11-18",
+            "home_away": "VS",
+            "opponent": "{SUP}6{}Texas",
+            "my_score": 57,
+            "opp_score": 89,
+            "outcome": "L",
+            "score": "57-89"
+          },
+          {
+            "game_id": "6648419",
+            "date": "Nov. 23",
+            "date_iso": "2026-11-23",
+            "home_away": "AT",
+            "opponent": "UNI",
+            "my_score": 75,
+            "opp_score": 71,
+            "outcome": "W",
+            "score": "75-71"
+          },
+          {
+            "game_id": "6646868",
             "date": "Nov. 28",
             "date_iso": "2026-11-28",
             "home_away": "VS",
-            "opponent": "Tulsa",
-            "my_score": 53,
-            "opp_score": 77,
-            "outcome": "L",
-            "score": "53-77"
+            "opponent": "Eastern Ill.",
+            "my_score": 90,
+            "opp_score": 45,
+            "outcome": "W",
+            "score": "90-45"
           },
           {
-            "game_id": "6647888",
-            "date": "Dec. 1",
-            "date_iso": "2026-12-01",
-            "home_away": "AT",
-            "opponent": "N.C. A&T",
-            "my_score": 59,
-            "opp_score": 68,
-            "outcome": "L",
-            "score": "59-68"
-          },
-          {
-            "game_id": "6647887",
+            "game_id": "6651200",
             "date": "Dec. 3",
             "date_iso": "2026-12-03",
             "home_away": "AT",
-            "opponent": "UNCW",
-            "my_score": 33,
-            "opp_score": 49,
-            "outcome": "L",
-            "score": "33-49"
-          },
-          {
-            "game_id": "6647886",
-            "date": "Dec. 13",
-            "date_iso": "2026-12-13",
-            "home_away": "AT",
-            "opponent": "{SUP}9{}Notre Dame",
-            "my_score": 58,
-            "opp_score": 103,
-            "outcome": "L",
-            "score": "58-103"
-          },
-          {
-            "game_id": "6647885",
-            "date": "Dec. 15",
-            "date_iso": "2026-12-15",
-            "home_away": "VS",
-            "opponent": "St. Thomas",
-            "my_score": 71,
-            "opp_score": 52,
+            "opponent": "Robert Morris",
+            "my_score": 64,
+            "opp_score": 53,
             "outcome": "W",
-            "score": "71-52"
+            "score": "64-53"
+          },
+          {
+            "game_id": "6646917",
+            "date": "Dec. 5",
+            "date_iso": "2026-12-05",
+            "home_away": "AT",
+            "opponent": "Youngstown St.",
+            "my_score": 76,
+            "opp_score": 72,
+            "outcome": "W",
+            "score": "76-72"
+          },
+          {
+            "game_id": "6648212",
+            "date": "Dec. 9",
+            "date_iso": "2026-12-09",
+            "home_away": "VS",
+            "opponent": "Wis.-Stout",
+            "my_score": 100,
+            "opp_score": 44,
+            "outcome": "W",
+            "score": "100-44"
+          },
+          {
+            "game_id": "6648004",
+            "date": "Dec. 12",
+            "date_iso": "2026-12-12",
+            "home_away": "AT",
+            "opponent": "Utah",
+            "my_score": 70,
+            "opp_score": 63,
+            "outcome": "W",
+            "score": "70-63"
           }
         ]
       }

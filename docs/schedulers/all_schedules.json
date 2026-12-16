@@ -1,8 +1,8 @@
 {
-  "last_scan": "2026-12-16T04:28:27.809258+00:00",
-  "last_updated": "2026-12-15T05:13:47.364683+00:00",
-  "updated_at": "2026-12-15T05:13:47.364683+00:00",
-  "generated_at": "2026-12-15T05:13:47.364683+00:00",
+  "last_scan": "2026-12-16T16:43:24.845702+00:00",
+  "last_updated": "2026-12-16T16:43:24.845702+00:00",
+  "updated_at": "2026-12-16T16:43:24.845702+00:00",
+  "generated_at": "2026-12-16T16:43:24.845702+00:00",
   "team": "St. Thomas (MN)",
   "sports": {
     "football": {
@@ -471,14 +471,8 @@
     },
     "mens_basketball": {
       "name": "Men's Basketball",
-      "game_count": 17,
+      "game_count": 16,
       "games": [
-        {
-          "game_id": "6653922",
-          "date": "Dec. 15",
-          "home_away": "VS",
-          "opponent": "UC San Diego"
-        },
         {
           "game_id": "6653923",
           "date": "Dec. 22",
@@ -577,155 +571,137 @@
         }
       ],
       "opponent_schedule": {
-        "team": "UC San Diego",
+        "team": "Stanford",
         "source": "auto",
-        "game_count": 22,
+        "game_count": 20,
         "games": [
           {
-            "game_id": "6653922",
-            "date": "Dec. 15",
-            "home_away": "AT",
-            "opponent": "St. Thomas"
-          },
-          {
-            "game_id": "6656198",
-            "date": "Dec. 22",
-            "home_away": "AT",
+            "game_id": "6655308",
+            "date": "Dec. 18",
+            "home_away": "VS",
             "opponent": "San Jose St."
           },
           {
-            "game_id": "6649141",
-            "date": "Dec. 31",
-            "home_away": "AT",
-            "opponent": "Cal St. Fullerton"
+            "game_id": "6653923",
+            "date": "Dec. 22",
+            "home_away": "VS",
+            "opponent": "St. Thomas"
           },
           {
-            "game_id": "6653429",
+            "game_id": "6653000",
+            "date": "Dec. 30",
+            "home_away": "AT",
+            "opponent": "Notre Dame"
+          },
+          {
+            "game_id": "6654714",
             "date": "Jan. 2",
             "home_away": "AT",
-            "opponent": "Long Beach St."
+            "opponent": "Louisville"
           },
           {
-            "game_id": "6653450",
-            "date": "Jan. 7",
+            "game_id": "6652875",
+            "date": "Jan. 6",
             "home_away": "VS",
-            "opponent": "Utah Valley"
+            "opponent": "{SUP}10{}Virginia"
           },
           {
-            "game_id": "6655342",
+            "game_id": "6652264",
             "date": "Jan. 9",
             "home_away": "VS",
-            "opponent": "Sacramento St."
+            "opponent": "Florida St."
           },
           {
-            "game_id": "6654405",
-            "date": "Jan. 14",
+            "game_id": "6654951",
+            "date": "Jan. 13",
             "home_away": "AT",
-            "opponent": "UC Riverside"
+            "opponent": "{SUP}6{}Duke"
           },
           {
-            "game_id": "6648959",
+            "game_id": "6651652",
             "date": "Jan. 16",
             "home_away": "AT",
-            "opponent": "California Baptist"
+            "opponent": "North Carolina"
           },
           {
-            "game_id": "6653434",
-            "date": "Jan. 21",
-            "home_away": "VS",
-            "opponent": "Long Beach St."
-          },
-          {
-            "game_id": "6649155",
+            "game_id": "6651736",
             "date": "Jan. 23",
-            "home_away": "VS",
-            "opponent": "Cal St. Fullerton"
-          },
-          {
-            "game_id": "6653724",
-            "date": "Jan. 28",
             "home_away": "AT",
-            "opponent": "UC Santa Barbara"
+            "opponent": "California"
           },
           {
-            "game_id": "6661632",
+            "game_id": "6654456",
+            "date": "Jan. 27",
+            "home_away": "VS",
+            "opponent": "Syracuse"
+          },
+          {
+            "game_id": "6651480",
             "date": "Jan. 30",
-            "home_away": "AT",
-            "opponent": "Cal Poly"
-          },
-          {
-            "game_id": "6651923",
-            "date": "Feb. 4",
             "home_away": "VS",
-            "opponent": "CSUN"
+            "opponent": "NC State"
           },
           {
-            "game_id": "6653704",
+            "game_id": "6655309",
+            "date": "Feb. 3",
+            "home_away": "AT",
+            "opponent": "Georgia Tech"
+          },
+          {
+            "game_id": "6651181",
             "date": "Feb. 6",
-            "home_away": "VS",
-            "opponent": "CSU Bakersfield"
-          },
-          {
-            "game_id": "6655774",
-            "date": "Feb. 11",
             "home_away": "AT",
-            "opponent": "Sacramento St."
+            "opponent": "SMU"
           },
           {
-            "game_id": "6653458",
-            "date": "Feb. 13",
-            "home_away": "AT",
-            "opponent": "Utah Valley"
-          },
-          {
-            "game_id": "6654409",
-            "date": "Feb. 18",
+            "game_id": "6651111",
+            "date": "Feb. 10",
             "home_away": "VS",
-            "opponent": "UC Riverside"
+            "opponent": "{SUP}19{}Miami (FL)"
           },
           {
-            "game_id": "6655343",
+            "game_id": "6653486",
+            "date": "Feb. 12",
+            "home_away": "VS",
+            "opponent": "Virginia Tech"
+          },
+          {
+            "game_id": "6654458",
+            "date": "Feb. 17",
+            "home_away": "AT",
+            "opponent": "Syracuse"
+          },
+          {
+            "game_id": "6653061",
             "date": "Feb. 20",
-            "home_away": "VS",
-            "opponent": "UC Irvine"
+            "home_away": "AT",
+            "opponent": "Clemson"
           },
           {
-            "game_id": "6655344",
-            "date": "Feb. 25",
+            "game_id": "6651568",
+            "date": "Feb. 24",
             "home_away": "VS",
-            "opponent": "Cal Poly"
+            "opponent": "Wake Forest"
           },
           {
-            "game_id": "6653729",
+            "game_id": "6655310",
             "date": "Feb. 27",
             "home_away": "VS",
-            "opponent": "UC Santa Barbara"
+            "opponent": "Boston College"
           },
           {
-            "game_id": "6653709",
-            "date": "Mar. 4",
-            "home_away": "AT",
-            "opponent": "CSU Bakersfield"
-          },
-          {
-            "game_id": "6651937",
+            "game_id": "6655311",
             "date": "Mar. 6",
-            "home_away": "AT",
-            "opponent": "CSUN"
+            "home_away": "VS",
+            "opponent": "California"
           }
         ]
       }
     },
     "womens_basketball": {
       "name": "Women's Basketball",
-      "game_count": 18,
+      "game_count": 17,
       "games": [
-        {
-          "game_id": "6647885",
-          "date": "Dec. 15",
-          "home_away": "AT",
-          "opponent": "Bowling Green"
-        },
         {
           "game_id": "6652003",
           "date": "Dec. 22",
@@ -830,135 +806,135 @@
         }
       ],
       "opponent_schedule": {
-        "team": "Bowling Green",
+        "team": "Green Bay",
         "source": "auto",
         "game_count": 21,
         "games": [
           {
-            "game_id": "6647885",
-            "date": "Dec. 15",
+            "game_id": "6651999",
+            "date": "Dec. 16",
             "home_away": "VS",
+            "opponent": "Wis. Lutheran"
+          },
+          {
+            "game_id": "6652001",
+            "date": "Dec. 19",
+            "home_away": "VS",
+            "opponent": "Miami"
+          },
+          {
+            "game_id": "6652003",
+            "date": "Dec. 22",
+            "home_away": "AT",
             "opponent": "St. Thomas"
           },
           {
-            "game_id": "6647884",
-            "date": "Dec. 21",
+            "game_id": "6649249",
+            "date": "Dec. 31",
+            "home_away": "VS",
+            "opponent": "Cleveland St."
+          },
+          {
+            "game_id": "6648353",
+            "date": "Jan. 2",
+            "home_away": "VS",
+            "opponent": "Purdue Fort Wayne"
+          },
+          {
+            "game_id": "6651421",
+            "date": "Jan. 7",
+            "home_away": "AT",
+            "opponent": "Wright St."
+          },
+          {
+            "game_id": "6648840",
+            "date": "Jan. 10",
+            "home_away": "AT",
+            "opponent": "Northern Ky."
+          },
+          {
+            "game_id": "6652005",
+            "date": "Jan. 13",
+            "home_away": "VS",
+            "opponent": "Detroit Mercy"
+          },
+          {
+            "game_id": "6645626",
+            "date": "Jan. 16",
+            "home_away": "AT",
+            "opponent": "Milwaukee"
+          },
+          {
+            "game_id": "6651425",
+            "date": "Jan. 21",
+            "home_away": "VS",
+            "opponent": "Wright St."
+          },
+          {
+            "game_id": "6648338",
+            "date": "Jan. 24",
             "home_away": "AT",
             "opponent": "Purdue Fort Wayne"
           },
           {
-            "game_id": "6647882",
-            "date": "Dec. 28",
+            "game_id": "6651224",
+            "date": "Jan. 28",
             "home_away": "VS",
-            "opponent": "Fresno St."
+            "opponent": "Robert Morris"
           },
           {
-            "game_id": "6647880",
-            "date": "Jan. 2",
-            "home_away": "AT",
-            "opponent": "Ohio"
-          },
-          {
-            "game_id": "6645809",
-            "date": "Jan. 6",
-            "home_away": "AT",
-            "opponent": "Central Mich."
-          },
-          {
-            "game_id": "6645913",
-            "date": "Jan. 9",
+            "game_id": "6652007",
+            "date": "Jan. 31",
             "home_away": "VS",
-            "opponent": "Buffalo"
+            "opponent": "NIU"
           },
           {
-            "game_id": "6646267",
-            "date": "Jan. 13",
-            "home_away": "VS",
-            "opponent": "Western Michigan"
-          },
-          {
-            "game_id": "6647879",
-            "date": "Jan. 16",
-            "home_away": "AT",
-            "opponent": "Ball St."
-          },
-          {
-            "game_id": "6647878",
-            "date": "Jan. 20",
-            "home_away": "AT",
-            "opponent": "Eastern Mich."
-          },
-          {
-            "game_id": "6647876",
-            "date": "Jan. 23",
-            "home_away": "VS",
-            "opponent": "Toledo"
-          },
-          {
-            "game_id": "6647875",
-            "date": "Jan. 27",
-            "home_away": "VS",
-            "opponent": "Kent St."
-          },
-          {
-            "game_id": "6645918",
-            "date": "Jan. 30",
-            "home_away": "AT",
-            "opponent": "Buffalo"
-          },
-          {
-            "game_id": "6646966",
+            "game_id": "6648823",
             "date": "Feb. 3",
-            "home_away": "VS",
-            "opponent": "Massachusetts"
-          },
-          {
-            "game_id": "6647874",
-            "date": "Feb. 10",
             "home_away": "AT",
-            "opponent": "Akron"
+            "opponent": "Oakland"
           },
           {
-            "game_id": "6647873",
+            "game_id": "6652009",
+            "date": "Feb. 6",
+            "home_away": "AT",
+            "opponent": "Detroit Mercy"
+          },
+          {
+            "game_id": "6649261",
+            "date": "Feb. 9",
+            "home_away": "AT",
+            "opponent": "Cleveland St."
+          },
+          {
+            "game_id": "6645634",
             "date": "Feb. 13",
             "home_away": "VS",
-            "opponent": "Ohio"
+            "opponent": "Milwaukee"
           },
           {
-            "game_id": "6647650",
+            "game_id": "6652011",
             "date": "Feb. 17",
-            "home_away": "AT",
-            "opponent": "Miami"
+            "home_away": "VS",
+            "opponent": "IU Indy"
           },
           {
-            "game_id": "6647872",
+            "game_id": "6646934",
             "date": "Feb. 20",
             "home_away": "VS",
-            "opponent": "Ball St."
+            "opponent": "Youngstown St."
           },
           {
-            "game_id": "6647846",
-            "date": "Feb. 24",
-            "home_away": "VS",
-            "opponent": "Eastern Mich."
+            "game_id": "6652013",
+            "date": "Feb. 25",
+            "home_away": "AT",
+            "opponent": "NIU"
           },
           {
-            "game_id": "6647845",
+            "game_id": "6648850",
             "date": "Feb. 27",
-            "home_away": "AT",
-            "opponent": "Toledo"
-          },
-          {
-            "game_id": "6645827",
-            "date": "Mar. 3",
             "home_away": "VS",
-            "opponent": "Central Mich."
-          },
-          {
-            "game_id": "6646979",
-            "date": "Mar. 6",
-            "home_away": "AT",
-            "opponent": "Massachusetts"
+            "opponent": "Northern Ky."
           }
         ]
       }
