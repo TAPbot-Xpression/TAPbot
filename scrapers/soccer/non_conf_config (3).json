@@ -1,0 +1,12 @@
+{
+  "men": {
+    "name": "Opponent Name",
+    "stats_url": "",
+    "roster_url": ""
+  },
+  "women": {
+    "name": "Opponent Name",
+    "stats_url": "",
+    "roster_url": ""
+  }
+}
