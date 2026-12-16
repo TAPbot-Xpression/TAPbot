@@ -29,7 +29,7 @@
 [data-theme="non_conf"]{--team-primary:#334155;--team-accent:#94a3b8;--team-glow:rgba(148,163,184,.30);--team-light:#e2e8f0;--team-btn-text:#0b1220}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:16px;min-height:100vh;padding:2.5rem 1.5rem 4.5rem;transition:background-color .25s,color .25s}
-.container{max-width:1360px;margin:0 auto}
+.container{max-width:1600px;margin:0 auto}
 
 .tap-back{display:inline-flex;align-items:center;gap:.45rem;margin:0 0 1.25rem;padding:.45rem .85rem;background:var(--surface);border:1px solid var(--border-light);border-radius:999px;color:var(--text-muted);font:700 .82rem/1 'JetBrains Mono',monospace;letter-spacing:.04em;text-decoration:none;transition:color .15s,border-color .15s,box-shadow .15s}
 .tap-back:hover,.tap-back:focus-visible{color:var(--text);border-color:var(--team-accent);box-shadow:0 0 10px var(--team-glow)}
@@ -73,7 +73,8 @@ main{display:grid;gap:2.25rem}
 .src{font:500 .78rem 'JetBrains Mono',monospace;color:var(--text-muted);margin-bottom:.9rem;display:block;word-break:break-all}
 .section-caption{font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin:0 0 .65rem;display:block}
 
-.scroll{overflow:auto;border:1px solid var(--border);border-radius:var(--radius-sm);max-height:660px;background:var(--surface)}
+/* Unconstrained vertical height so all rows are visible without scrolling */
+.scroll{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface)}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-family:'JetBrains Mono',monospace;font-size:.88rem}
 th,td{padding:.45rem .8rem;text-align:right;white-space:nowrap;border-bottom:1px solid var(--border)}
 tbody tr:hover td,tbody tr:hover th.sticky{background:var(--surface-2)}
@@ -84,8 +85,75 @@ thead th.sticky{z-index:3;background:var(--surface-2);color:var(--text-muted);fo
 .grp small{display:block;font-weight:500;font-size:.66rem;color:var(--text-faint);letter-spacing:.04em}
 .sp{border-left:2px solid var(--border-light)}
 td.win{color:var(--green);font-weight:800}
+
+/* Center all data and header columns in Records table so they align vertically */
+.rt th, .rt td{text-align:center}
 .rt td:first-child,.rt th:first-child{text-align:left;font-family:'Inter',sans-serif;font-weight:600;color:var(--text)}
-.gt td,.gt th{text-align:center}.gt td:nth-child(2){text-align:left;font-family:'Inter',sans-serif;font-weight:600}
+
+/* ── Game by game table (compact for full screen viewing) ── */
+.gt th{text-align:center;font-size:.64rem;letter-spacing:.03em;padding:.4rem .32rem}
+.gt td{text-align:center;font-size:.82rem;padding:.4rem .32rem}
+.gt td.gt-left,.gt th.gt-left{text-align:left;font-family:'Inter',sans-serif}
+
+/* Game info cells span both rows, are centered vertically and stay neutral */
+.gt td.gt-rs{background:transparent;vertical-align:middle;padding-left:.4rem;padding-right:.4rem}
+.gt td.gt-date{font-size:.76rem;color:var(--text-muted)}
+.gt td.gt-ha{font-weight:800;color:var(--text-muted)}
+.gt td.gt-oppname{font-size:.84rem;color:var(--text);white-space:normal;line-height:1.2;width:8rem;min-width:6rem}
+.gt th.gt-oppname{width:8rem}
+.gt .gt-ot{display:block;font-size:.58rem;font-weight:800;letter-spacing:.06em;color:var(--amber);line-height:1.1}
+.gt td.gt-score{font-size:.8rem}
+
+/* Divider between game info block and stats */
+.gt td.gt-side-tm,.gt td.gt-side-opp{border-left:2px solid var(--border-light)}
+
+/* Team row / opponent row */
+.gt tbody tr.gt-tm-row td{border-bottom:1px solid var(--border)}
+.gt-opp-row td{border-bottom:1px solid var(--border-light);background:rgba(0,0,0,.12)}
+[data-color-mode="light"] .gt-opp-row td{background:rgba(0,0,0,.03)}
+
+/* Game separation: alternating game tint on info cells and spacer rows */
+.gt tbody tr.gt-alt td.gt-rs{background:rgba(148,163,184,.08)}
+[data-color-mode="light"] .gt tbody tr.gt-alt td.gt-rs{background:rgba(100,116,139,.08)}
+.gt tbody tr.gt-spacer td{
+  padding:0;height:.9rem;line-height:0;font-size:0;
+  background:var(--scout-open-bg);
+  border-top:2px solid var(--border-light);
+  border-bottom:2px solid var(--border-light);
+}
+.gt tbody tr.gt-spacer:hover td{background:var(--scout-open-bg)}
+
+/* St. Thomas table: slight purple glow on the team row */
+.gt-ust .gt-tm-row td:not(.gt-rs){background:color-mix(in srgb,var(--team-accent) 14%,transparent)}
+.gt-ust .gt-tm-row td.gt-side-tm{box-shadow:inset 3px 0 0 var(--team-accent)}
+[data-color-mode="light"] .gt-ust .gt-tm-row td:not(.gt-rs){background:color-mix(in srgb,var(--team-accent) 12%,transparent)}
+
+/* Other team's table: lighter grey team row */
+.gt-nc .gt-tm-row td:not(.gt-rs){background:rgba(148,163,184,.20)}
+.gt-nc .gt-tm-row td.gt-side-tm{box-shadow:inset 3px 0 0 var(--team-accent)}
+[data-color-mode="light"] .gt-nc .gt-tm-row td:not(.gt-rs){background:rgba(100,116,139,.16)}
+
+.gt-side-tm{color:var(--team-accent);font-weight:800}
+.gt-side-opp{color:var(--text-muted);font-weight:700}
+.gt-res-w{color:var(--green);font-weight:800}
+.gt-res-l{color:var(--red);font-weight:800}
+.gt-res-t{color:var(--amber);font-weight:800}
+
+/* Season high (green) / season low (red) */
+.gt tbody tr.gt-row td.gt-hi{background:rgba(16,185,129,.30);color:var(--green);font-weight:800;box-shadow:inset 0 0 0 1px rgba(16,185,129,.55)}
+.gt tbody tr.gt-row td.gt-lo{background:rgba(239,68,68,.28);color:var(--red);font-weight:800;box-shadow:inset 0 0 0 1px rgba(239,68,68,.55)}
+[data-color-mode="light"] .gt tbody tr.gt-row td.gt-hi{background:rgba(16,185,129,.20);color:#047857}
+[data-color-mode="light"] .gt tbody tr.gt-row td.gt-lo{background:rgba(239,68,68,.18);color:#b91c1c}
+
+.gt-legend{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;align-items:center;font-size:.78rem;color:var(--text-muted);margin:0 0 .75rem;font-family:'JetBrains Mono',monospace}
+.gt-legend span{display:inline-flex;align-items:center;gap:.4rem}
+.gt-legend i{display:inline-block;width:.95rem;height:.95rem;border-radius:3px;border:1px solid var(--border-light)}
+.gt-legend i.lg-hi{background:rgba(16,185,129,.45);border-color:rgba(16,185,129,.8)}
+.gt-legend i.lg-lo{background:rgba(239,68,68,.45);border-color:rgba(239,68,68,.8)}
+.gt-legend i.lg-ust{background:color-mix(in srgb,var(--team-accent) 30%,transparent)}
+.gt-legend i.lg-nc{background:rgba(148,163,184,.35)}
+.gt-legend i.lg-opp{background:rgba(0,0,0,.35)}
+
 .good{color:var(--green);font-weight:800}.bad{color:var(--red);font-weight:800}
 .faint{color:var(--text-faint);font-weight:500;font-size:.75rem}
 
@@ -116,12 +184,12 @@ footer a:hover{text-decoration:underline}
 </head>
 <body>
 <div class="container">
-  <a class="tap-back" href="index.html"><span class="tap-back-arrow">&larr;</span> Hockey Stats</a>
+  <a class="tap-back" href="index.html"><span class="tap-back-arrow">&larr;</span> Back to Hockey Stats</a>
 
   <header>
     <div class="wordmark">
-      <div class="wordmark-eyebrow">Hockey</div>
-      <h1>Game-by-Game Summary</h1>
+      <div class="wordmark-eyebrow">Tommie Athletic Productions Broadcast Operations Tool · 2026-27 Season</div>
+      <h1>Hockey Game-by-Game Summary</h1>
       <div class="meta" id="banner">Loading&hellip;</div>
     </div>
     <div class="header-right-controls">
@@ -148,8 +216,8 @@ footer a:hover{text-decoration:underline}
 
   <p class="howto">
     <b>How to read this:</b> Green marks the better side (fewer is better for penalties). "Opp" is what opponents did in the same games.
-    "Records when" shows the team's W-L-T when it had more of a stat than its opponent (fewer, for penalties); stat ties are left out.
-    PP, SH and EN are goals scored on the power play, short-handed and into an empty net.
+    "Records when" shows the team's W-L-T when it won or lost a stat; ties are left out.
+    PP, SHG, EN, GW, GTG, HT, and UA are goals scored on the power play, short-handed, empty net, game-winners, game-tying, hat tricks, and unassisted.
   </p>
 
   <main id="app"></main>
@@ -172,6 +240,12 @@ var DEC={};STATS.forEach(function(s){DEC[s[0]]=(s[2]==null?2:s[2]);});
 var NOREC={g:1,pts:1,gw:1};   /* skipped in "Records when": they just restate the result */
 var SPLITS=[['all','Season'],['wins','In Wins'],['losses','In Losses'],['home','At Home'],['away','Away']];
 var RIDX={W:0,L:1,T:2};
+
+/* Columns displayed in the game-by-game table */
+var GAME_COLS=['g','a','pts','sh','pct','pn','pim','pp','shg','en','gw','gtg','ht','ua','blk'];
+var GT_COLSPAN=6+GAME_COLS.length;
+var BOLD_COLS={g:1,pts:1};
+var NO_HILITE={};
 
 var S={gender:'men',pooled:false,teams:{A:null,B:null},meta:{A:null,B:null},seq:0,open:{}};
 function $(s){return document.querySelector(s);}
@@ -223,7 +297,7 @@ function fetchTeam(slug){
   return fetchFirst(slug,function(j){return Array.isArray(j.games);}).then(function(r){return r?fromJson(r.j,r.src):null;});
 }
 
-/* ---------- math (per-game averages, like the basketball summary) ---------- */
+/* ---------- math (per-game averages, mirrors Basketball Summary) ---------- */
 function val(g,side,k){
   var t=g[side]||{};
   if(PCT[k]){var m=+t[PCT[k][0]],a=+t[PCT[k][1]];return (a>0&&isFinite(m))?m/a:null;}
@@ -273,6 +347,60 @@ function fmt(k,v){
 function cnt(v){return (v==null||v==='')?'\u2014':v;}
 function pctW(r){var n=r[0]+r[1]+r[2];return n?(r[0]/n).toFixed(3).replace(/^0\./,'.'):'\u2014';}
 
+function shortDate(d){
+  var m=/^\d{4}-(\d{2})-(\d{2})/.exec(String(d==null?'':d));
+  return m?m[1]+'/'+m[2]:String(d==null?'':d);
+}
+
+function fmtGameStat(sideObj, k){
+  if(PCT[k]){
+    var m=+sideObj[PCT[k][0]], a=+sideObj[PCT[k][1]];
+    if(a>0 && isFinite(m)) return (m/a).toFixed(3).replace(/^0\./,'.');
+    return '\u2014';
+  }
+  var v = sideObj[k];
+  return (v==null || v==='' || !isFinite(+v)) ? '\u2014' : String(+v);
+}
+
+/* Season high / low for every stat, computed separately for team side and opponent side */
+function seasonExtremes(games){
+  var ex={team:{},o:{}};
+  ['team','o'].forEach(function(side){
+    GAME_COLS.forEach(function(k){
+      if(NO_HILITE[k]){ex[side][k]=null;return;}
+      var hi=-Infinity,lo=Infinity,n=0;
+      games.forEach(function(g){
+        var v=val(g,side,k);if(v==null)return;
+        n++;if(v>hi)hi=v;if(v<lo)lo=v;
+      });
+      ex[side][k]=(n>=2&&hi-lo>1e-9)?{hi:hi,lo:lo}:null;
+    });
+  });
+  return ex;
+}
+
+function gameCell(g,side,k,ex){
+  var v=val(g,side,k),e=ex[side][k],cls='',title='';
+  if(e&&v!=null){
+    if(Math.abs(v-e.hi)<1e-9){cls=' class="gt-hi"';title=' title="Season high"';}
+    else if(Math.abs(v-e.lo)<1e-9){cls=' class="gt-lo"';title=' title="Season low"';}
+  }
+  var txt=fmtGameStat(g[side]||{},k);
+  if(BOLD_COLS[k])txt='<b>'+txt+'</b>';
+  return '<td'+cls+title+'>'+txt+'</td>';
+}
+
+function gameCells(g,side,ex){
+  var o='';GAME_COLS.forEach(function(k){o+=gameCell(g,side,k,ex);});return o;
+}
+
+/* Check if any opponent stats exist in the game log */
+function hasOppStats(games){
+  return games.some(function(g){
+    return g.o && Object.keys(g.o).some(function(k){ return g.o[k] != null && g.o[k] !== ''; });
+  });
+}
+
 /* ---------- rendering ---------- */
 function isOpen(key,def){return (key in S.open)?!!S.open[key]:def;}
 function fileFor(id){return (id==='A'?S.meta.slugA:S.meta.slugB)||'';}
@@ -291,6 +419,7 @@ function emptyPanel(id,theme,eyebrow,T){
   var title=(T&&T.name)||(id==='B'&&nh?nh.opponent:'No data');
   return '<section class="panel" data-theme="'+theme+'"><div class="panel-head"><div><div class="eyebrow">'+eyebrow+'</div><h2>'+esc(title)+'</h2></div></div><div class="panel-body"><p class="empty">'+msg+'</p>'+fileIn+'</div></section>';
 }
+
 function panel(id){
   var T=S.teams[id];
   var theme=id==='A'?'st_thomas':'non_conf';
@@ -337,19 +466,54 @@ function panel(id){
   });
   h+='</tbody></table></div></div></details>';
 
-  h+='<details class="drawer" data-key="'+kGames+'"'+(isOpen(kGames,false)?' open':'')+'><summary><span>Games ('+T.games.length+')</span><span class="drawer-count">team game log</span></summary><div class="drawer-body"><p class="drawer-hint">One row per game: this team\'s own numbers, as listed on its stats page.</p><div class="scroll"><table class="gt"><thead><tr><th>Date</th><th>Opponent</th><th>H/A</th><th>Result</th><th>Score</th><th>G</th><th>A</th><th>PTS</th><th>SH</th><th>PCT</th><th>NO-MIN</th><th>PP</th><th>SHG</th><th>EN</th><th>GW</th><th>GTG</th><th>HT</th><th>UA</th><th>BLK</th></tr></thead><tbody>';
-  T.games.forEach(function(g){
-    var t=g.team||{};
-    var ha=g.ha==='h'?'Home':g.ha==='a'?'Away':g.ha==='n'?'Neutral':'';
-    var pn=(t.pn==null&&t.pim==null)?'\u2014':cnt(t.pn)+'-'+cnt(t.pim);
-    var pc=(t.pct==null)?'\u2014':(+t.pct).toFixed(3).replace(/^0\./,'.');
-    h+='<tr><td>'+esc(g.date)+'</td><td>'+esc(g.opp)+'</td><td>'+ha+'</td><td>'+esc(g.res)+(g.ot?' (OT)':'')+'</td><td>'+(g.score?esc(g.score):'\u2014')+'</td>'
-      +'<td>'+cnt(t.g)+'</td><td>'+cnt(t.a)+'</td><td>'+cnt(t.pts)+'</td><td>'+cnt(t.sh)+'</td><td>'+pc+'</td><td>'+pn+'</td>'
-      +'<td>'+cnt(t.pp)+'</td><td>'+cnt(t.shg)+'</td><td>'+cnt(t.en)+'</td><td>'+cnt(t.gw)+'</td><td>'+cnt(t.gtg)+'</td><td>'+cnt(t.ht)+'</td><td>'+cnt(t.ua)+'</td><td>'+cnt(t.blk)+'</td></tr>';
+  /* Game-by-game drawer */
+  var ex=seasonExtremes(T.games);
+  var oppStatsAvailable=hasOppStats(T.games);
+  var tblCls='gt '+(id==='A'?'gt-ust':'gt-nc');
+  var teamSwatch=id==='A'?'<span><i class="lg-ust"></i>'+esc(T.name)+' row</span>':'<span><i class="lg-nc"></i>'+esc(T.name)+' row</span>';
+
+  h+='<details class="drawer" data-key="'+kGames+'"'+(isOpen(kGames,false)?' open':'')+'><summary><span>Games ('+T.games.length+') &amp; Game-by-Game Stats</span><span class="drawer-count">'+T.games.length+' games</span></summary><div class="drawer-body">'
+    +'<p class="drawer-hint">Game-by-game box stats for '+esc(T.name)+(oppStatsAvailable?' and opponents':'')+'. Hover a date or H/A letter for the full text.</p>'
+    +'<div class="gt-legend">'+teamSwatch+(oppStatsAvailable?'<span><i class="lg-opp"></i>Opponent row</span>':'')+'<span><i class="lg-hi"></i>Season high</span><span><i class="lg-lo"></i>Season low</span><span>(highs and lows compare each side across the season)</span></div>'
+    +'<div class="scroll"><table class="'+tblCls+'"><thead><tr>'
+    +'<th class="gt-left">Date</th><th class="gt-left gt-oppname">Opponent</th><th title="Home / Away / Neutral">H/A</th><th>Res</th><th>Score</th>'+(oppStatsAvailable?'<th>Side</th>':'')
+    +'<th>G</th><th>A</th><th>PTS</th><th>SH</th><th>PCT</th><th>NO</th><th>MIN</th><th>PP</th><th>SHG</th><th>EN</th><th>GW</th><th>GTG</th><th>HT</th><th>UA</th><th>BLK</th>'
+    +'</tr></thead><tbody>';
+
+  T.games.forEach(function(g,i){
+    var haFull=g.ha==='h'?'Home':g.ha==='a'?'Away':g.ha==='n'?'Neutral':'';
+    var ha=g.ha==='h'?'H':g.ha==='a'?'A':g.ha==='n'?'N':'';
+    var resClass=g.res==='W'?'gt-res-w':g.res==='L'?'gt-res-l':g.res==='T'?'gt-res-t':'';
+    var alt=(i%2===1)?' gt-alt':'';
+    var rSpan=oppStatsAvailable?' rowspan="2"':'';
+
+    /* Blank spacer row between games */
+    if(i>0)h+='<tr class="gt-spacer" aria-hidden="true"><td colspan="'+GT_COLSPAN+'"></td></tr>';
+
+    /* Team row */
+    h+='<tr class="gt-row gt-tm-row'+alt+'">'
+      +'<td'+rSpan+' class="gt-left gt-rs gt-date" title="'+esc(g.date)+'">'+esc(shortDate(g.date))+'</td>'
+      +'<td'+rSpan+' class="gt-left gt-rs gt-oppname"><b>'+esc(g.opp)+'</b></td>'
+      +'<td'+rSpan+' class="gt-rs gt-ha" title="'+haFull+'">'+ha+'</td>'
+      +'<td'+rSpan+' class="gt-rs '+resClass+'">'+esc(g.res)+(g.ot?'<span class="gt-ot">OT</span>':'')+'</td>'
+      +'<td'+rSpan+' class="gt-rs gt-score"><b>'+(g.score?esc(g.score):'\u2014')+'</b></td>'
+      +(oppStatsAvailable?'<td class="gt-side-tm">Tm</td>':'')
+      +gameCells(g,'team',ex)
+      +'</tr>';
+
+    /* Opponent row if available */
+    if(oppStatsAvailable){
+      h+='<tr class="gt-row gt-opp-row'+alt+'">'
+        +'<td class="gt-side-opp">Opp</td>'
+        +gameCells(g,'o',ex)
+        +'</tr>';
+    }
   });
+
   h+='</tbody></table></div></div></details>'+fileIn+'</div></section>';
   return h;
 }
+
 function render(){
   var sc=[].map.call(document.querySelectorAll('#app .scroll'),function(e){return [e.scrollTop,e.scrollLeft];});
   var wy=window.pageYOffset||0;
@@ -366,18 +530,19 @@ function render(){
   for(var i=0;i<els.length&&i<sc.length;i++){els[i].scrollTop=sc[i][0];els[i].scrollLeft=sc[i][1];}
   window.scrollTo(0,wy);
 }
+
 function loadAll(){
   var my=++S.seq;
   $('#banner').textContent='Loading\u2026';
   var code=S.gender==='men'?'mhockey':'whockey';
   var slugA='st_thomas_'+code;
-  /* last_scan.json says who St. Thomas' next HOME opponent is (written by the scraper) */
+
   return fetchFirst('last_scan',function(j){return j&&typeof j==='object';}).then(function(ls){
     var t=ls&&ls.j&&ls.j.game_log_targets&&ls.j.game_log_targets[S.gender];
     var nh=(t&&t.next_home_opponent)||null;
     var slugB=nh?(nh.slug||null):('non_conf_'+code);
     return Promise.all([fetchTeam(slugA),slugB?fetchTeam(slugB):Promise.resolve(null)]).then(function(r){
-      if(my!==S.seq)return;   /* a newer request superseded this one */
+      if(my!==S.seq)return;
       S.teams.A=r[0];S.teams.B=r[1];
       S.meta={A:null,B:nh,slugA:slugA,slugB:slugB};
       render();
@@ -400,7 +565,6 @@ $('#pooled').addEventListener('click',function(e){
   [].forEach.call(this.querySelectorAll('.control-pill-btn'),function(x){x.classList.toggle('active',x===b);});
   render();
 });
-/* 'toggle' doesn't bubble, so listen in the capture phase to remember which drawers are open */
 $('#app').addEventListener('toggle',function(e){
   var d=e.target;
   if(d&&d.dataset&&d.dataset.key)S.open[d.dataset.key]=d.open;
@@ -412,7 +576,7 @@ $('#app').addEventListener('change',function(e){
     r.onload=function(){
       try{
         var j=JSON.parse(r.result);
-        if(!Array.isArray(j.games))throw new Error('This file has no "games" array. Use a team JSON that has game logs, such as st_thomas_mhockey.json after the scraper update.');
+        if(!Array.isArray(j.games))throw new Error('This file has no "games" array. Use a team JSON that has game logs, such as st_thomas_mhockey.json.');
         S.teams[id]=fromJson(j,'file: '+f.name);render();
       }catch(err){alert(err.message);}
     };
