@@ -29,7 +29,7 @@
 [data-theme="non_conf"]{--team-primary:#334155;--team-accent:#94a3b8;--team-glow:rgba(148,163,184,.30);--team-light:#e2e8f0;--team-btn-text:#0b1220}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:16px;min-height:100vh;padding:2.5rem 1.5rem 4.5rem;transition:background-color .25s,color .25s}
-.container{max-width:1440px;margin:0 auto}
+.container{max-width:1600px;margin:0 auto}
 
 .tap-back{display:inline-flex;align-items:center;gap:.45rem;margin:0 0 1.25rem;padding:.45rem .85rem;background:var(--surface);border:1px solid var(--border-light);border-radius:999px;color:var(--text-muted);font:700 .82rem/1 'JetBrains Mono',monospace;letter-spacing:.04em;text-decoration:none;transition:color .15s,border-color .15s,box-shadow .15s}
 .tap-back:hover,.tap-back:focus-visible{color:var(--text);border-color:var(--team-accent);box-shadow:0 0 10px var(--team-glow)}
@@ -90,15 +90,19 @@ td.win{color:var(--green);font-weight:800}
 .rt th, .rt td{text-align:center}
 .rt td:first-child,.rt th:first-child{text-align:left;font-family:'Inter',sans-serif;font-weight:600;color:var(--text)}
 
-/* ── Game by game table ─────────────────────────────────────────────────── */
-.gt th{text-align:center;font-size:.7rem;padding:.4rem .55rem}
-.gt td{text-align:center;font-size:.82rem;padding:.42rem .55rem}
+/* ── Game by game table (compact so it fits a full-screen window without side scrolling) ── */
+.gt th{text-align:center;font-size:.64rem;letter-spacing:.03em;padding:.4rem .28rem}
+.gt td{text-align:center;font-size:.8rem;padding:.4rem .28rem}
 .gt td.gt-left,.gt th.gt-left{text-align:left;font-family:'Inter',sans-serif}
 
 /* Game info cells (date, opponent, result...) span both rows, are centered vertically and stay neutral */
-.gt td.gt-rs{background:transparent;vertical-align:middle;padding-left:.7rem;padding-right:.7rem}
-.gt td.gt-date{font-size:.8rem;color:var(--text-muted)}
-.gt td.gt-opp{font-size:.92rem;color:var(--text);min-width:9rem}
+.gt td.gt-rs{background:transparent;vertical-align:middle;padding-left:.4rem;padding-right:.4rem}
+.gt td.gt-date{font-size:.76rem;color:var(--text-muted)}
+.gt td.gt-ha{font-weight:800;color:var(--text-muted)}
+.gt td.gt-oppname{font-size:.84rem;color:var(--text);white-space:normal;line-height:1.2;width:7.5rem;min-width:5.5rem}
+.gt th.gt-oppname{width:7.5rem}
+.gt .gt-ot{display:block;font-size:.58rem;font-weight:800;letter-spacing:.06em;color:var(--amber);line-height:1.1}
+.gt td.gt-score{font-size:.8rem}
 
 /* Divider between the game info block and the stat columns */
 .gt td.gt-side-tm,.gt td.gt-side-opp{border-left:2px solid var(--border-light)}
@@ -366,6 +370,12 @@ function fmtGameStat(sideObj, k){
   return (v==null || v==='' || !isFinite(+v)) ? '\u2014' : String(+v);
 }
 
+/* "2026-11-02" -> "11/02" so the Date column stays narrow. The full date is kept as a hover tooltip. */
+function shortDate(d){
+  var m=/^\d{4}-(\d{2})-(\d{2})/.exec(String(d==null?'':d));
+  return m?m[1]+'/'+m[2]:String(d==null?'':d);
+}
+
 /* Season high / low for every stat, computed separately for the team side and the opponent side.
    A stat is only marked when there are 2+ games with data and the high and low differ. Ties are all marked. */
 function seasonExtremes(games){
@@ -450,16 +460,17 @@ function panel(id){
   var teamSwatch=id==='A'?'<span><i class="lg-ust"></i>'+esc(T.name)+' row</span>':'<span><i class="lg-nc"></i>'+esc(T.name)+' row</span>';
 
   h+='<details class="drawer" data-key="'+kGames+'"'+(isOpen(kGames,false)?' open':'')+'><summary><span>Games ('+T.games.length+') &amp; Game-by-Game Stats</span><span class="drawer-count">'+sp.nondi.length+' flagged Non-DI</span></summary><div class="drawer-body">'
-    +'<p class="drawer-hint">Game-by-game box stats for the team (Tm) and its opponent (Opp). Check Non-DI to count a game as a Non-DI matchup.</p>'
+    +'<p class="drawer-hint">Game-by-game box stats for the team (Tm) and its opponent (Opp). Check Non-DI to count a game as a Non-DI matchup. Hover a date or H/A letter for the full text.</p>'
     +'<div class="gt-legend">'+teamSwatch+'<span><i class="lg-opp"></i>Opponent row</span><span><i class="lg-hi"></i>Season high</span><span><i class="lg-lo"></i>Season low</span><span>(highs and lows compare each side across the season; OT is not marked)</span></div>'
     +'<div class="scroll"><table class="'+tblCls+'"><thead><tr>'
-    +'<th class="gt-left">Date</th><th class="gt-left">Opponent</th><th>H/A</th><th>Res</th><th>Score</th><th>Non-DI</th><th>Side</th>'
+    +'<th class="gt-left">Date</th><th class="gt-left gt-oppname">Opponent</th><th title="Home / Away / Neutral">H/A</th><th>Res</th><th>Score</th><th>Non-DI</th><th>Side</th>'
     +'<th>PTS</th><th>FGM</th><th>FGA</th><th>FG%</th><th>3PM</th><th>3PA</th><th>3P%</th><th>FTM</th><th>FTA</th><th>FT%</th>'
     +'<th>OREB</th><th>DREB</th><th>REB</th><th>AST</th><th>TO</th><th>BLK</th><th>STL</th><th>PF</th><th>1H</th><th>2H</th><th>OT</th>'
     +'</tr></thead><tbody>';
 
   T.games.forEach(function(g,i){
-    var ha=g.ha==='h'?'Home':g.ha==='a'?'Away':g.ha==='n'?'Neutral':'';
+    var haFull=g.ha==='h'?'Home':g.ha==='a'?'Away':g.ha==='n'?'Neutral':'';
+    var ha=g.ha==='h'?'H':g.ha==='a'?'A':g.ha==='n'?'N':'';
     var resClass=g.res==='W'?'gt-res-w':g.res==='L'?'gt-res-l':'';
     var alt=(i%2===1)?' gt-alt':'';
 
@@ -468,11 +479,11 @@ function panel(id){
 
     /* Team row (carries the game info cells, which span both rows) */
     h+='<tr class="gt-row gt-tm-row'+alt+'">'
-      +'<td rowspan="2" class="gt-left gt-rs gt-date">'+esc(g.date)+'</td>'
-      +'<td rowspan="2" class="gt-left gt-rs gt-opp"><b>'+esc(g.opp)+'</b></td>'
-      +'<td rowspan="2" class="gt-rs">'+ha+'</td>'
-      +'<td rowspan="2" class="gt-rs '+resClass+'">'+esc(g.res)+(g.ot?' (OT)':'')+'</td>'
-      +'<td rowspan="2" class="gt-rs"><b>'+esc(g.team.pts)+'-'+esc(g.o.pts)+'</b></td>'
+      +'<td rowspan="2" class="gt-left gt-rs gt-date" title="'+esc(g.date)+'">'+esc(shortDate(g.date))+'</td>'
+      +'<td rowspan="2" class="gt-left gt-rs gt-oppname"><b>'+esc(g.opp)+'</b></td>'
+      +'<td rowspan="2" class="gt-rs gt-ha" title="'+haFull+'">'+ha+'</td>'
+      +'<td rowspan="2" class="gt-rs '+resClass+'">'+esc(g.res)+(g.ot?'<span class="gt-ot">OT</span>':'')+'</td>'
+      +'<td rowspan="2" class="gt-rs gt-score"><b>'+esc(g.team.pts)+'-'+esc(g.o.pts)+'</b></td>'
       +'<td rowspan="2" class="gt-rs"><label class="ndl"><input type="checkbox" data-nd="'+id+':'+i+'"'+(isNonDi(T,g)?' checked':'')+' aria-label="Non-DI: '+esc(g.opp)+'"></label></td>'
       +'<td class="gt-side-tm">Tm</td>'
       +gameCells(g,'team',ex)
