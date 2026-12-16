@@ -6,9 +6,9 @@ Men's Hockey, Women's Hockey, Men's Soccer, Women's Soccer.
 
 Outputs (all in docs/schedulers/):
   1. all_schedules.json : next N games from TODAY forward (Central Time, includes today)
-                          for St. Thomas and for St. Thomas's next opponent.
+                          for St. Thomas and for St. Thomas's next HOME opponent.
   2. all_scores.json    : completed games with final scores for St. Thomas and for
-                          St. Thomas's next opponent (the same opponent as above).
+                          St. Thomas's next HOME opponent (the same opponent as above).
   3. last_scan.json     : run telemetry (last_scan / last_updated / sports updated).
 
 Performance & Optimization Safeguards:
@@ -453,12 +453,18 @@ def matcher_for_name(text: str) -> Callable[[Dict[str, Any]], bool]:
     return lambda t: _norm(t.get("name")) == target or _norm(display_name(t.get("name"))) == target
 
 
+def st_thomas_is_home(rec: Dict[str, Any]) -> bool:
+    """True only when the record explicitly marks St. Thomas as the home team."""
+    return any(is_st_thomas(t) and t.get("home") is True for t in rec["teams"])
+
+
 def pick_opponent(records: List[Dict[str, Any]], today: date, override: Optional[str], warn: bool = False) -> Optional[Dict[str, Any]]:
-    """Next St. Thomas opponent, INCLUDING today's game (>= today)."""
+    """Next opponent St. Thomas plays AT HOME, INCLUDING today's game (>= today)."""
     st_recs = [r for r in records
                if any(is_st_thomas(t) for t in r["teams"])
                and (r["gdate"] is None or r["gdate"] >= today)]
     st_recs.sort(key=lambda r: (r["gdate"] or date.max, r["epoch"] or 0))
+    home_recs = [r for r in st_recs if st_thomas_is_home(r)]
 
     if override:
         m = matcher_for_name(override)
@@ -475,7 +481,7 @@ def pick_opponent(records: List[Dict[str, Any]], today: date, override: Optional
             return chosen
         return teams[0]
 
-    for rec in st_recs:
+    for rec in home_recs:
         opp = next((t for t in rec["teams"] if not is_st_thomas(t)), None)
         if opp:
             return opp
@@ -692,7 +698,7 @@ def collect_sport(
 
     if opp is None:
         note = (f"'{override}' was not found in the API data." if override
-                else "No upcoming St. Thomas game, so there is no opponent to look up.")
+                else "No upcoming St. Thomas home game, so there is no home opponent to look up.")
         opp_upcoming_block = {"team": override or "", "source": source, "game_count": 0, "games": [], "note": note}
         opp_past_block = {"team": override or "", "source": source, "game_count": 0, "games": [], "note": note}
     else:
