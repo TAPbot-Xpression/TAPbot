@@ -1,8 +1,8 @@
 {
   "men": {
-    "name": "UC San Diego",
-    "stats_url": "https://ucsdtritons.com/sports/mens-basketball/stats/",
-    "roster_url": "https://ucsdtritons.com/sports/mens-basketball/roster?print=true"
+    "name": "St. Olaf",
+    "stats_url": "https://athletics.stolaf.edu/sports/mens-basketball/stats",
+    "roster_url": "https://athletics.stolaf.edu/sports/mens-basketball/roster?print=true"
   },
   "women": {
     "name": "Green Bay",
