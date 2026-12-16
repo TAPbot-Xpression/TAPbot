@@ -1,0 +1,26 @@
+{
+  "sport": "soccer",
+  "last_scan": "2026-12-16T22:37:58.327745+00:00",
+  "last_updated": "2026-12-16T22:37:58.257865+00:00",
+  "teams_updated": [
+    "belmont_msoc",
+    "belmont_wsoc",
+    "bowling_green_msoc",
+    "bradley_msoc",
+    "drake_msoc",
+    "drake_wsoc",
+    "evansville_msoc",
+    "evansville_wsoc",
+    "illinois_state_wsoc",
+    "indiana_state_wsoc",
+    "murray_state_wsoc",
+    "southern_illinois_wsoc",
+    "st_thomas_msoc",
+    "st_thomas_wsoc",
+    "uic_msoc",
+    "uic_wsoc",
+    "uni_wsoc",
+    "valparaiso_wsoc",
+    "western_michigan_msoc"
+  ]
+}
