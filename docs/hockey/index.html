@@ -222,6 +222,8 @@
       white-space: nowrap;
     }
     .control-pill-btn:hover { color: var(--text); background: var(--surface-2); }
+    a.control-pill-btn { text-decoration: none; }
+    a.control-pill-btn:focus-visible { outline: 2px solid var(--team-accent); outline-offset: 2px; }
 
     /* ── Division Switcher ───────────────────────────────────────────────────── */
     .division-control-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 0.35rem; }
@@ -852,6 +854,11 @@
     <div class="header-right-controls">
       <div class="top-toolbar">
         <a id="teamExcelLink" href="st_thomas_mhockey_roster.xlsx" download class="excel-download-btn" title="Download Excel Roster Workbook">📥 Roster Excel ⤓</a>
+        <div class="control-pill-group" role="group" aria-label="Page Navigation">
+          <a href="summary.html" class="control-pill-btn" aria-label="Go to Hockey Summary">
+            <span>📋 Summary</span>
+          </a>
+        </div>
         <div class="control-pill-group" role="group" aria-label="Theme Selection">
           <button id="btnThemeToggle" class="control-pill-btn" onclick="toggleColorMode()">
             <span id="themeToggleLabel">🌙 Dark</span>
@@ -1459,7 +1466,7 @@
     if (lbKey) renderLeaderboard();
   }
 
-  // ═════════ LEADERBOARD ═════════
+  // ═════════ LEADERBOARD (Rank on Stat Click) ═════════
   function openLeaderboard(key) {
     lbKey = key;
     renderCompare();
