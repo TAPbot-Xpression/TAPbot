@@ -1,12 +1,12 @@
 {
   "men": {
     "name": "Opponent Name",
-    "stats_url": "",
-    "roster_url": ""
+    "stats_url": "https://denverpioneers.com/sports/mens-soccer/stats/2026",
+    "roster_url": "https://denverpioneers.com/sports/mens-soccer/roster/print"
   },
   "women": {
     "name": "Opponent Name",
-    "stats_url": "",
-    "roster_url": ""
+    "stats_url": "https://denverpioneers.com/sports/womens-soccer/stats/2026",
+    "roster_url": "https://denverpioneers.com/sports/womens-soccer/roster/print"
   }
 }
