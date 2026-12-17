@@ -1,8 +1,8 @@
 {
-  "last_scan": "2026-12-16T20:25:58.907192+00:00",
-  "last_updated": "2026-12-16T20:25:58.907192+00:00",
-  "updated_at": "2026-12-16T20:25:58.907192+00:00",
-  "generated_at": "2026-12-16T20:25:58.907192+00:00",
+  "last_scan": "2026-12-17T15:55:58.715477+00:00",
+  "last_updated": "2026-12-17T15:55:58.715477+00:00",
+  "updated_at": "2026-12-17T15:55:58.715477+00:00",
+  "generated_at": "2026-12-17T15:55:58.715477+00:00",
   "team": "St. Thomas (MN)",
   "sports": {
     "football": {
@@ -157,14 +157,8 @@
       "opponent_schedule": {
         "team": "St. Cloud State",
         "source": "auto",
-        "game_count": 17,
+        "game_count": 16,
         "games": [
-          {
-            "game_id": "6643519",
-            "date": "Dec. 16",
-            "home_away": "VS",
-            "opponent": "Bemidji St."
-          },
           {
             "game_id": "6643580",
             "date": "Jan. 1",
@@ -682,14 +676,8 @@
       "opponent_schedule": {
         "team": "Green Bay",
         "source": "auto",
-        "game_count": 21,
+        "game_count": 20,
         "games": [
-          {
-            "game_id": "6651999",
-            "date": "Dec. 16",
-            "home_away": "VS",
-            "opponent": "Wis. Lutheran"
-          },
           {
             "game_id": "6652001",
             "date": "Dec. 19",
