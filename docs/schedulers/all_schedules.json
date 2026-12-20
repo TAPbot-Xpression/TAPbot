@@ -1,8 +1,8 @@
 {
-  "last_scan": "2026-12-19T15:06:39.646171+00:00",
-  "last_updated": "2026-12-17T15:55:58.715477+00:00",
-  "updated_at": "2026-12-17T15:55:58.715477+00:00",
-  "generated_at": "2026-12-17T15:55:58.715477+00:00",
+  "last_scan": "2026-12-20T15:23:02.867567+00:00",
+  "last_updated": "2026-12-20T15:23:02.867567+00:00",
+  "updated_at": "2026-12-20T15:23:02.867567+00:00",
+  "generated_at": "2026-12-20T15:23:02.867567+00:00",
   "team": "St. Thomas (MN)",
   "sports": {
     "football": {
@@ -676,14 +676,8 @@
       "opponent_schedule": {
         "team": "Green Bay",
         "source": "auto",
-        "game_count": 20,
+        "game_count": 19,
         "games": [
-          {
-            "game_id": "6652001",
-            "date": "Dec. 19",
-            "home_away": "VS",
-            "opponent": "Miami"
-          },
           {
             "game_id": "6652003",
             "date": "Dec. 22",
