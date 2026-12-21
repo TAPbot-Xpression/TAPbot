@@ -33,6 +33,9 @@ Excel Exports (TEAM ROSTERS sheet):
     * Skater stats: Goals, Games Played, Assists.
     * Goalie stats: Record (W-L-T), Goals Against Average (GAA), Save Percentage (SV%).
     * Grouped team-by-team sequentially row-by-row (starting at Row 3).
+
+GAA FIX: goalie GAA is now (1) mapped from many header spellings and (2) computed from
+GA and MIN (GA * 60 / minutes) whenever the site column is missing, blank, or 0.00.
 """
 
 from __future__ import annotations
@@ -409,6 +412,30 @@ def _f(x: Any) -> Optional[float]:
     except Exception:
         return None
 
+def _compute_gaa(raw_gaa: Any, ga_val: Any, min_val: Any) -> str:
+    """
+    Returns GAA as a 2-decimal string. Uses the site's value when it is a positive number;
+    otherwise computes GA * 60 / minutes played (minutes as 'MMM:SS' or a plain number).
+    """
+    parsed = _f(raw_gaa)
+    if parsed is not None and parsed > 0.0:
+        return f"{parsed:.2f}"
+
+    try:
+        ga = float(clean_stat_int(ga_val))
+        min_str = str(min_val or "").strip()
+        if ":" in min_str:
+            parts = min_str.split(":")
+            mins = float(parts[0]) + (float(parts[1]) / 60.0 if len(parts) > 1 and parts[1] else 0.0)
+        else:
+            mins = float(min_str) if min_str else 0.0
+        if mins > 0:
+            return f"{(ga * 60.0) / mins:.2f}"
+    except Exception:
+        pass
+
+    return f"{parsed:.2f}" if parsed is not None else "0.00"
+
 def _pct_str(raw: Any) -> Optional[str]:
     """Returns a 3-decimal string like '.257' for team statistics."""
     v = _f(raw)
@@ -490,7 +517,7 @@ EXCEL_HOME_SLUGS = {"men": "st_thomas_mhockey", "women": "st_thomas_whockey"}
 MENS_HEADERS = ["NUM", "NAME", "POS", "YEAR", "GOALS/GAA", "STAT 2/SV%", "STAT 3/REC", "STAT 4/SO"]
 MENS_COL_WIDTHS = [8.0, 39.3, 8.0, 8.0, 12.0, 12.0, 12.0, 13.0]
 
-# Women's headers & column widths (8 columns total: NUM, FIRST NAME, LAST NAME, POS, YEAR, GOALS (REC), GP (GAA), ASSISTS (SV%))
+# Women's headers & column widths (8 columns total)
 WOMENS_HEADERS = ["NUM", "FIRST NAME", "LAST NAME", "POS", "YEAR", "GOALS (REC)", "GP (GAA)", "ASSISTS (SV%)"]
 WOMENS_COL_WIDTHS = [8.0, 18.0, 22.0, 8.0, 8.0, 14.0, 14.0, 14.0]
 
@@ -985,11 +1012,15 @@ SKATER_HEADER_DICT = {
 GOALIE_HEADER_DICT = {
     "#": "number", "NO": "number", "NO.": "number", "JERSEY": "number", "NUM": "number", "NUMBER": "number", "UNIFORM": "number",
     "PLAYER": "name", "NAME": "name", "PLAYERNAME": "name", "FULLNAME": "name", "ATHLETE": "name",
+    "GOALIE": "name", "GOALTENDER": "name",
     "GP": "gp", "GP-GS": "gp_gs", "GP/GS": "gp_gs", "GAMES": "gp", "GS": "gs",
-    "GA": "ga", "GOALSAGAINST": "ga", "GOALSALLOW": "ga",
-    "GAA": "gaa", "GAAVG": "gaa", "GOALSAGAINSTAVG": "gaa", "GOALSAGAINSTAVERAGE": "gaa",
+    "GA": "ga", "GOALSAGAINST": "ga", "GOALSALLOW": "ga", "GOALSALLOWED": "ga",
+    # GAA header spellings seen across Sidearm (new/old) and WMT (ASU)
+    "GAA": "gaa", "GAAVG": "gaa", "GA/AVG": "gaa", "GA-AVG": "gaa", "GA/G": "gaa", "GA/GM": "gaa",
+    "AVG": "gaa", "AVERAGE": "gaa", "GOALSAGAINSTAVG": "gaa", "GOALSAGAINSTAVERAGE": "gaa", "GOALSAVG": "gaa",
     "SV": "sv", "SAVES": "sv", "SVS": "sv",
-    "SV%": "sv_pct", "SV_PCT": "sv_pct", "SAVEPCT": "sv_pct", "SAVEPCT%": "sv_pct", "PCT": "sv_pct", "SAVE%": "sv_pct", "SAVINGPCT": "sv_pct",
+    "SV%": "sv_pct", "SV_PCT": "sv_pct", "SAVEPCT": "sv_pct", "SAVEPCT%": "sv_pct", "PCT": "sv_pct",
+    "SAVE%": "sv_pct", "SAVINGPCT": "sv_pct", "SAVES%": "sv_pct",
     "SO": "sho", "SHO": "sho", "SHUTOUTS": "sho", "SHUTOUT": "sho",
     "W": "w", "WIN": "w", "WINS": "w",
     "L": "l", "LOSS": "l", "LOSSES": "l",
@@ -1125,6 +1156,10 @@ def parse_goalies_table(soup: BeautifulSoup) -> List[Dict[str, Any]]:
             else:
                 wlt_str = "0-0-0"
 
+            ga_str = g("ga")
+            min_str = g("min", "0:00")
+            final_gaa = _compute_gaa(g("gaa", "0.00"), ga_str, min_str)
+
             goalies.append({
                 "number": clean_number(raw_num),
                 "name": c_name,
@@ -1132,13 +1167,13 @@ def parse_goalies_table(soup: BeautifulSoup) -> List[Dict[str, Any]]:
                 "year": "",
                 "is_goalie": True,
                 "gp_gs": gp_gs_str,
-                "ga": g("ga"),
-                "gaa": g("gaa", "0.00"),
+                "ga": ga_str,
+                "gaa": final_gaa,
                 "sv": g("sv"),
                 "sv_pct": g("sv_pct", ".000"),
                 "sho": g("sho"),
                 "w_l_t": wlt_str,
-                "min": g("min", "0:00"),
+                "min": min_str,
             })
 
     return goalies
@@ -1351,7 +1386,7 @@ def parse_goalies_table_grouped(soup: BeautifulSoup) -> List[Dict[str, Any]]:
     goalies: List[Dict[str, Any]] = []
     for table in _candidate_tables(soup):
         mapping, body_rows, _ = _grouped_mapping(table, map_goalie_header)
-        if not ("gp" in mapping and ("gaa" in mapping or "sv_pct" in mapping)):
+        if not ("gp" in mapping and ("gaa" in mapping or "sv_pct" in mapping or "ga" in mapping)):
             continue
 
         name_idx = mapping.get("name", 1)
@@ -1359,7 +1394,7 @@ def parse_goalies_table_grouped(soup: BeautifulSoup) -> List[Dict[str, Any]]:
 
         for r in body_rows:
             cells = [c.get_text(" ", strip=True) for c in r.find_all(["td", "th"])]
-            if len(cells) < 6:
+            if len(cells) < 5:
                 continue
 
             c_name = clean_name(cells[name_idx] if name_idx < len(cells) else "")
@@ -1378,7 +1413,9 @@ def parse_goalies_table_grouped(soup: BeautifulSoup) -> List[Dict[str, Any]]:
             else:
                 wlt = clean_w_l_t(_cell(cells, mapping, "w_l_t", "0-0-0"))
 
-            gaa_f = _f(_cell(cells, mapping, "gaa", "0"))
+            ga_str = _cell(cells, mapping, "ga", "0")
+            min_str = _cell(cells, mapping, "min", "0:00")
+            final_gaa = _compute_gaa(_cell(cells, mapping, "gaa", "0.00"), ga_str, min_str)
 
             goalies.append({
                 "number": clean_number(raw_num),
@@ -1387,13 +1424,13 @@ def parse_goalies_table_grouped(soup: BeautifulSoup) -> List[Dict[str, Any]]:
                 "year": "",
                 "is_goalie": True,
                 "gp_gs": gp_gs,
-                "ga": _cell(cells, mapping, "ga", "0"),
-                "gaa": f"{gaa_f:.2f}" if gaa_f is not None else "0.00",
+                "ga": ga_str,
+                "gaa": final_gaa,
                 "sv": _cell(cells, mapping, "sv", "0"),
                 "sv_pct": _cell(cells, mapping, "sv_pct", ".000"),
                 "sho": _cell(cells, mapping, "sho", "0"),
                 "w_l_t": wlt,
-                "min": _cell(cells, mapping, "min", "0:00"),
+                "min": min_str,
             })
     return goalies
 
@@ -1529,7 +1566,7 @@ def finalize_player(p: Dict[str, Any]) -> Dict[str, str]:
     if is_goalie:
         record["gp_gs"] = str(p.get("gp_gs") or "0-0")
         record["ga"] = clean_stat_int(p.get("ga"))
-        record["gaa"] = str(p.get("gaa") or "0.00")
+        record["gaa"] = _compute_gaa(p.get("gaa"), p.get("ga"), p.get("min"))
         record["sv"] = clean_stat_int(p.get("sv"))
         record["sv_pct"] = clean_stat_pct(p.get("sv_pct"))
         record["sho"] = clean_stat_int(p.get("sho"))
@@ -1609,7 +1646,7 @@ SELECT_SHOWS_GOALIES_JS = r"""
 
 GOALIE_HEADERS_JS = r"""
 () => {
-  const want = ['GAA', 'SV%', 'SV', 'SAVES', 'GA'];
+  const want = ['GAA', 'GA/AVG', 'GAAVG', 'SV%', 'SV', 'SAVES', 'GA', 'MIN'];
   return Array.from(document.querySelectorAll('th')).some(th => {
     if (!th.offsetParent) return false;
     const t = (th.textContent || '').replace(/\s+/g, ' ').trim().toUpperCase();
@@ -1914,14 +1951,14 @@ def parse_players_asu(soup: BeautifulSoup, kind: str) -> List[Dict[str, Any]]:
             if not ("g" in mapping and "pts" in mapping and "gp" in mapping):
                 continue
         else:
-            if not ("gp" in mapping and ("gaa" in mapping or "sv_pct" in mapping)):
+            if not ("gp" in mapping and ("gaa" in mapping or "sv_pct" in mapping or "ga" in mapping)):
                 continue
         name_idx = mapping.get("name", 1)
         num_idx = mapping.get("number", 0)
 
         for r in body_rows:
             cells = [" ".join(c.get_text(" ", strip=True).split()) for c in r.find_all(["td", "th"])]
-            if len(cells) < 6:
+            if len(cells) < 5:
                 continue
             c_name = clean_name(_strip_asu_name(cells[name_idx] if name_idx < len(cells) else ""))
             if not is_valid_player_candidate(c_name):
@@ -1940,22 +1977,24 @@ def parse_players_asu(soup: BeautifulSoup, kind: str) -> List[Dict[str, Any]]:
                 else:
                     p["pn_pim"] = "0-0"
             else:
-                gaa_f = _f(_cell(cells, mapping, "gaa", "0"))
                 gp = _cell(cells, mapping, "gp", "0")
+                ga_str = _cell(cells, mapping, "ga", "0")
+                min_str = _cell(cells, mapping, "min", "0:00")
+                final_gaa = _compute_gaa(_cell(cells, mapping, "gaa", "0.00"), ga_str, min_str)
                 p = {
                     "number": clean_number(raw_num), "name": c_name, "position": "G",
                     "year": "", "is_goalie": True,
                     # ASU publishes GP but no GS column, so only games played is recorded.
                     "gp_gs": f"{gp}-{_cell(cells, mapping, 'gs', '0')}" if "gs" in mapping else gp,
-                    "ga": _cell(cells, mapping, "ga", "0"),
-                    "gaa": f"{gaa_f:.2f}" if gaa_f is not None else "0.00",
+                    "ga": ga_str,
+                    "gaa": final_gaa,
                     "sv": _cell(cells, mapping, "sv", "0"),
                     "sv_pct": _cell(cells, mapping, "sv_pct", ".000"),
                     "sho": _cell(cells, mapping, "sho", "0"),
                     "w_l_t": (f"{clean_stat_int(_cell(cells, mapping, 'w', '0'))}-"
                               f"{clean_stat_int(_cell(cells, mapping, 'l', '0'))}-"
                               f"{clean_stat_int(_cell(cells, mapping, 't', '0'))}"),
-                    "min": _cell(cells, mapping, "min", "0:00"),
+                    "min": min_str,
                 }
             out.append(p)
         if out:
