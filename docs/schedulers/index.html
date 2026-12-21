@@ -22,7 +22,7 @@
       --border-light:   #2a3d5c;
 
       /* St. Thomas Purple Brand Palette */
-      --team-primary:   #510c76;
+      --team-primary:   #5b2d86;
       --team-accent:    #8b5cf6;
       --team-glow:      rgba(139, 92, 246, 0.35);
       --team-light:     #ddd6fe;
@@ -189,13 +189,23 @@
     }
 
     .meta {
-      font-size: 0.92rem;
+      font-size: 0.85rem;
       color: var(--text-muted);
       font-family: 'JetBrains Mono', monospace;
-      margin-top: 0.25rem;
-      line-height: 1.5;
+      margin-top: 0.35rem;
+      line-height: 1.4;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.65rem;
     }
-    .meta strong { color: var(--text); }
+    .meta b {
+      color: var(--text);
+      font-weight: 700;
+    }
+    .meta .meta-sep {
+      color: var(--border-light);
+    }
     .meta .meta-stale { color: var(--amber); }
     .meta .meta-bad   { color: var(--red); }
 
@@ -437,7 +447,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 0.95rem;
-      table-layout: fixed; /* Guarantees strict identical column widths across all sports */
+      table-layout: fixed;
     }
 
     /* Explicit Standardized Column Widths Across Main & Scout Tables */
@@ -496,6 +506,7 @@
       margin-right: 0.45rem;
       text-transform: uppercase;
     }
+
     td.col-in   { text-align: center; white-space: nowrap; }
     td.col-ha   { text-align: center; white-space: nowrap; }
     td.col-opp  { font-weight: 600; white-space: nowrap; }
@@ -534,7 +545,7 @@
     .ha-at { color: var(--badge-stale-txt); background: var(--badge-stale-bg); }
     .ha-na { color: var(--text-faint); }
 
-    /* ── Enhanced Result Badges & Larger Scores ──────────────────────────────── */
+    /* ── Result Badges & Scores ─────────────────────────────────────────────── */
     .outcome-badge {
       display: inline-flex;
       align-items: center;
@@ -618,7 +629,7 @@
     }
     .in-chip.past { color: var(--text-faint); }
 
-    /* ── Opponent Scouting Drawer (Enhanced Open State) ──────────────────────── */
+    /* ── Opponent Scouting Drawer ────────────────────────────────────────────── */
     .scout {
       border-top: 1px dashed var(--border-light);
       background: var(--surface);
@@ -655,7 +666,6 @@
       outline-offset: -2px;
     }
 
-    /* Distinct Drawer Header & Background when OPEN */
     .scout[open] {
       background: var(--scout-open-bg);
       border-top: 2px solid var(--scout-open-border);
@@ -849,9 +859,8 @@
   const RAW_SCORES_FALLBACK   = 'https://raw.githubusercontent.com/TAPbot-Xpression/TAPbot/main/docs/schedulers/all_scores.json';
 
   const REFRESH_MS  = 5 * 60 * 1000;
-  const STALE_HOURS = 24;
   const DAY_MS      = 86400000;
-  const PREVIEW_COUNT = 4;   // rows shown per section before "Show All"
+  const PREVIEW_COUNT = 4;
 
   const SPORT_ORDER = [
     'football',
@@ -885,11 +894,11 @@
   let SPORTS = [];
   let SCHEDULE_DATA = null;
   let SCORES_DATA = null;
-  const OPEN_SCOUT         = new Set();
-  const EXPANDED_PAST      = new Set();   // main table: past results expanded
-  const EXPANDED_UPCOMING  = new Set();   // main table: upcoming expanded
-  const EXPANDED_OPP_PAST  = new Set();   // scouting panel: past results expanded
-  const EXPANDED_OPP_UPCOMING = new Set();// scouting panel: upcoming expanded
+  const OPEN_SCOUT            = new Set();
+  const EXPANDED_PAST         = new Set();
+  const EXPANDED_UPCOMING     = new Set();
+  const EXPANDED_OPP_PAST     = new Set();
+  const EXPANDED_OPP_UPCOMING = new Set();
   let loading = false;
 
   // ══ HELPERS ═════════════════════════════════════════════════════════════════
@@ -962,7 +971,6 @@
     };
   }
 
-  // Oldest -> newest (stable, so same-day games keep their file order)
   function sortChronological(games) {
     return games.slice().sort((a, b) => (a.date ? a.date.getTime() : 0) - (b.date ? b.date.getTime() : 0));
   }
@@ -981,13 +989,20 @@
     return d ? d.toLocaleDateString('en-US', { weekday: 'short' }) : '';
   }
 
-  function fmtStamp(iso) {
-    const d = new Date(iso);
-    if (isNaN(d.getTime())) return null;
-    return {
-      text: d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }),
-      ageHours: (Date.now() - d.getTime()) / 3600000
-    };
+  // ── Relative Time Helpers (Synced with Standings & Polls) ───────────────────
+  function ago(ms) {
+    if (ms === null || isNaN(ms)) return '—';
+    const m = Math.round(Math.max(ms, 0) / 60000);
+    if (m < 60) return `${Math.max(m, 1)}m ago`;
+    const h = Math.round(m / 60);
+    if (h < 48) return `${h}h ago`;
+    return `${Math.round(h / 24)}d ago`;
+  }
+
+  function parseIso(val) {
+    if (!val || typeof val !== 'string') return null;
+    const t = Date.parse(val);
+    return isNaN(t) ? null : t;
   }
 
   // ══ DATA LOADING ════════════════════════════════════════════════════════════
@@ -1003,7 +1018,6 @@
     }
   }
 
-  // Record string like "6-3" (or "6-3-1" when there are ties). Empty if no games.
   function calculateRecord(pastGames) {
     let w = 0, l = 0, t = 0;
     pastGames.forEach(g => {
@@ -1015,7 +1029,6 @@
     return t > 0 ? `${w}-${l}-${t}` : `${w}-${l}`;
   }
 
-  // Current streak from the most recent game backwards. Expects chronological order.
   function calculateStreak(pastGames) {
     const played = pastGames.filter(g => g.outcome === 'W' || g.outcome === 'L' || g.outcome === 'T');
     if (!played.length) return null;
@@ -1047,11 +1060,11 @@
       const upcomingGames = (sSched.games || []).map(g => normGame(g, false));
       const pastGames     = sortChronological((sScore.games || []).map(g => normGame(g, true)));
 
-      const oppUpcoming = sSched.opponent_schedule || {};
-      const oppPast     = sScore.opponent_scores || {};
-      const oppPastGames = sortChronological((oppPast.games || []).map(g => normGame(g, true)));
+      const oppUpcoming   = sSched.opponent_schedule || {};
+      const oppPast       = sScore.opponent_scores || {};
+      const oppPastGames  = sortChronological((oppPast.games || []).map(g => normGame(g, true)));
 
-      const oppTeamRaw = oppUpcoming.team || oppPast.team || '';
+      const oppTeamRaw    = oppUpcoming.team || oppPast.team || '';
 
       out.push({
         uid: safeId(key),
@@ -1107,15 +1120,35 @@
   // ══ RENDERING ═══════════════════════════════════════════════════════════════
   function renderMeta() {
     const meta = document.getElementById('metaBar');
-    const ts = (SCHEDULE_DATA && (SCHEDULE_DATA.last_updated || SCHEDULE_DATA.updated_at)) ||
-               (SCORES_DATA && (SCORES_DATA.last_updated || SCORES_DATA.updated_at));
-    const st = ts ? fmtStamp(ts) : null;
 
-    if (st) {
-      const stale = st.ageHours > STALE_HOURS;
-      meta.innerHTML = `<span class="${stale ? 'meta-stale' : ''}">${stale ? '⚠ ' : ''}Feeds updated: ${esc(st.text)}</span>`;
+    const scanCandidates = [
+      SCHEDULE_DATA && SCHEDULE_DATA.last_scan,
+      SCORES_DATA && SCORES_DATA.last_scan,
+      SCHEDULE_DATA && SCHEDULE_DATA.generated_at,
+      SCORES_DATA && SCORES_DATA.generated_at
+    ].map(parseIso).filter(Boolean);
+
+    const dataCandidates = [
+      SCHEDULE_DATA && SCHEDULE_DATA.last_updated,
+      SCORES_DATA && SCORES_DATA.last_updated,
+      SCHEDULE_DATA && SCHEDULE_DATA.updated_at,
+      SCORES_DATA && SCORES_DATA.updated_at
+    ].map(parseIso).filter(Boolean);
+
+    const scanTime = scanCandidates.length ? Math.max(...scanCandidates) : null;
+    const dataTime = dataCandidates.length ? Math.max(...dataCandidates) : null;
+
+    if (scanTime || dataTime) {
+      const scanAgoStr = scanTime ? ago(Date.now() - scanTime) : '—';
+      const dataAgoStr = dataTime ? ago(Date.now() - dataTime) : '—';
+
+      meta.innerHTML = `
+        <span>Last Scan: <b>${scanAgoStr}</b></span>
+        <span class="meta-sep">·</span>
+        <span>Last Data Update: <b>${dataAgoStr}</b></span>
+      `;
     } else {
-      meta.innerHTML = `<span>Feeds loaded</span>`;
+      meta.textContent = "Feeds loaded";
     }
   }
 
@@ -1148,8 +1181,7 @@
     if (!g.outcome) return '';
     const outClass = g.outcome === 'W' ? 'outcome-w' : (g.outcome === 'L' ? 'outcome-l' : 'outcome-t');
     const badgeContent = `<span class="outcome-badge ${outClass}">${esc(g.outcome)}</span><span class="score-text">${esc(g.score)}</span>`;
-    
-    // Hyperlink directly to the NCAA box score if game_id is present
+
     if (g.id) {
       return `<a href="https://www.ncaa.com/game/${esc(g.id)}/boxscore" target="_blank" rel="noopener noreferrer" class="score-link" title="Open NCAA Box Score">${badgeContent}<span class="ext-icon">↗</span></a>`;
     }
@@ -1164,7 +1196,6 @@
     return `<span class="streak-chip ${cls}" title="${esc(tip)}">${streak.type}${streak.count}</span>`;
   }
 
-  // ── Shared builders for the section divider row + toggle button ─────────────
   function sectionDivider(colspan, label, toggleHtml) {
     return `
       <tr class="section-divider-row">
@@ -1258,7 +1289,7 @@
       </div>`;
   }
 
-  // ── Scouting Table (opponent's results + upcoming, with toggles) ────────────
+  // ── Scouting Table (Opponent's Results + Upcoming with toggles) ─────────────
   function scoutTable(opp, uid) {
     const pastAll = opp.pastGames || [];
     const upcomingAll = opp.upcomingGames || [];
@@ -1337,11 +1368,9 @@
       ? `<span class="badge badge-ok">Next · ${esc(countdownText(daysUntil(next.date)))}</span>`
       : `<span class="badge badge-stale">${s.record ? 'FINAL · OFF-SEASON' : 'OFF-SEASON'}</span>`;
 
-    // Title: "Women's Basketball (6-3)  [W2]"
     const recordHtml = s.record ? `<span class="title-record">(${esc(s.record)})</span>` : '';
     const titleStreak = streakChip(s.streak);
 
-    // Scouting title: "Opponent Scouting • Grand Canyon (6-3)  [W3]"
     const scoutTeamLabel = s.opp.team ? (
       (s.opp.team.rank ? `<span class="rank-chip" title="Ranked #${esc(s.opp.team.rank)}">#${esc(s.opp.team.rank)}</span>` : '') +
       `<span class="scout-team">${esc(s.opp.team.name)}</span>` +
@@ -1395,7 +1424,6 @@
       return;
     }
 
-    // Active cards: sports with either upcoming games OR past results
     const active = SPORTS
       .filter(s => s.upcomingGames.length > 0 || s.pastGames.length > 0)
       .sort((a, b) => {
