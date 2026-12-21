@@ -33,9 +33,6 @@ Excel Exports (TEAM ROSTERS sheet):
     * Skater stats: Goals, Games Played, Assists.
     * Goalie stats: Record (W-L-T), Goals Against Average (GAA), Save Percentage (SV%).
     * Grouped team-by-team sequentially row-by-row (starting at Row 3).
-
-GAA FIX: goalie GAA is now (1) mapped from many header spellings and (2) computed from
-GA and MIN (GA * 60 / minutes) whenever the site column is missing, blank, or 0.00.
 """
 
 from __future__ import annotations
@@ -413,14 +410,12 @@ def _f(x: Any) -> Optional[float]:
         return None
 
 def _compute_gaa(raw_gaa: Any, ga_val: Any, min_val: Any) -> str:
-    """
-    Returns GAA as a 2-decimal string. Uses the site's value when it is a positive number;
-    otherwise computes GA * 60 / minutes played (minutes as 'MMM:SS' or a plain number).
-    """
+    """Computes or verifies GAA formatting. If raw_gaa is missing or 0.00 while GA/MIN exist, calculates it."""
     parsed = _f(raw_gaa)
     if parsed is not None and parsed > 0.0:
         return f"{parsed:.2f}"
-
+    
+    # Calculate fallback from GA and Minutes (GA * 60 / Minutes)
     try:
         ga = float(clean_stat_int(ga_val))
         min_str = str(min_val or "").strip()
@@ -429,11 +424,13 @@ def _compute_gaa(raw_gaa: Any, ga_val: Any, min_val: Any) -> str:
             mins = float(parts[0]) + (float(parts[1]) / 60.0 if len(parts) > 1 and parts[1] else 0.0)
         else:
             mins = float(min_str) if min_str else 0.0
+
         if mins > 0:
-            return f"{(ga * 60.0) / mins:.2f}"
+            calc_gaa = (ga * 60.0) / mins
+            return f"{calc_gaa:.2f}"
     except Exception:
         pass
-
+    
     return f"{parsed:.2f}" if parsed is not None else "0.00"
 
 def _pct_str(raw: Any) -> Optional[str]:
@@ -1015,7 +1012,7 @@ GOALIE_HEADER_DICT = {
     "GOALIE": "name", "GOALTENDER": "name",
     "GP": "gp", "GP-GS": "gp_gs", "GP/GS": "gp_gs", "GAMES": "gp", "GS": "gs",
     "GA": "ga", "GOALSAGAINST": "ga", "GOALSALLOW": "ga", "GOALSALLOWED": "ga",
-    # GAA header spellings seen across Sidearm (new/old) and WMT (ASU)
+    # Comprehensive GAA Header Spellings
     "GAA": "gaa", "GAAVG": "gaa", "GA/AVG": "gaa", "GA-AVG": "gaa", "GA/G": "gaa", "GA/GM": "gaa",
     "AVG": "gaa", "AVERAGE": "gaa", "GOALSAGAINSTAVG": "gaa", "GOALSAGAINSTAVERAGE": "gaa", "GOALSAVG": "gaa",
     "SV": "sv", "SAVES": "sv", "SVS": "sv",
@@ -1265,6 +1262,7 @@ def _table_caption(table) -> str:
 
 def _candidate_tables(soup: BeautifulSoup) -> List[Any]:
     tables = soup.find_all("table")
+    # Exclude conference-only tables so overall season stats are prioritized
     non_conf = [t for t in tables if "conference" not in _table_caption(t)]
     return non_conf or tables
 
@@ -1319,8 +1317,9 @@ def build_header_labels(table) -> Tuple[List[str], List[Any]]:
                 break
         labels.append(label)
 
+    # Exclude thead and footer rows from body_rows
     all_rows = table.find_all("tr")
-    body_rows = [r for r in all_rows if r not in header_rows]
+    body_rows = [r for r in all_rows if r not in header_rows and "footer_row" not in (r.get("class") or [])]
     return labels, body_rows
 
 def _grouped_mapping(table, mapper) -> Tuple[Dict[str, int], List[Any], int]:
@@ -1345,6 +1344,52 @@ def _cell(cells: List[str], mapping: Dict[str, int], key: str, default: str) -> 
 def parse_skaters_table_grouped(soup: BeautifulSoup) -> List[Dict[str, Any]]:
     skaters: List[Dict[str, Any]] = []
     for table in _candidate_tables(soup):
+        # 1. Try data-label extraction on rows (Sidearm responsive standard)
+        data_label_rows = []
+        for r in table.find_all("tr"):
+            if "footer_row" in (r.get("class") or []):
+                continue
+            cells = r.find_all(["td", "th"])
+            row_map = {}
+            for c in cells:
+                dl = c.get("data-label")
+                if dl:
+                    row_map[dl.strip().upper()] = c.get_text(" ", strip=True)
+            if "G" in row_map and ("PTS" in row_map or "TP" in row_map or "A" in row_map):
+                data_label_rows.append((r, row_map, cells))
+
+        if data_label_rows:
+            for r, rmap, cells in data_label_rows:
+                raw_name = rmap.get("PLAYER") or rmap.get("NAME") or ""
+                if not raw_name and len(cells) > 1:
+                    raw_name = cells[1].get_text(" ", strip=True)
+                c_name = clean_name(raw_name)
+                if not is_valid_player_candidate(c_name):
+                    continue
+
+                raw_num = rmap.get("#") or rmap.get("NO") or (cells[0].get_text(strip=True) if cells else "")
+                p: Dict[str, Any] = {
+                    "number": clean_number(raw_num),
+                    "name": c_name,
+                    "position": "F",
+                    "year": "",
+                    "is_goalie": False,
+                    "gp": rmap.get("GP", "0"),
+                    "g": rmap.get("G", "0"),
+                    "a": rmap.get("A", "0"),
+                    "pts": rmap.get("PTS") or rmap.get("TP", "0"),
+                    "sh": rmap.get("SH") or rmap.get("SOG") or rmap.get("SHOTS", "0"),
+                    "blk": rmap.get("BLK") or rmap.get("BS") or rmap.get("BLKS", "0"),
+                    "ppg": rmap.get("PPG") or rmap.get("PP", "0"),
+                    "shg": rmap.get("SHG") or rmap.get("SH", "0"),
+                    "gwg": rmap.get("GWG") or rmap.get("GW", "0"),
+                    "pn_pim": rmap.get("PEN/PIM") or rmap.get("PEN-PIM") or rmap.get("PN-PIM", "0-0")
+                }
+                skaters.append(p)
+            if skaters:
+                return skaters
+
+        # 2. Fallback to coordinate-grid grouped mapping
         mapping, body_rows, _ = _grouped_mapping(table, map_skater_header)
         if not ("g" in mapping and "pts" in mapping and "gp" in mapping):
             continue
@@ -1362,7 +1407,7 @@ def parse_skaters_table_grouped(soup: BeautifulSoup) -> List[Dict[str, Any]]:
                 continue
 
             raw_num = cells[num_idx] if num_idx < len(cells) else ""
-            p: Dict[str, Any] = {
+            p = {
                 "number": clean_number(raw_num),
                 "name": c_name,
                 "position": "F",
@@ -1385,6 +1430,66 @@ def parse_skaters_table_grouped(soup: BeautifulSoup) -> List[Dict[str, Any]]:
 def parse_goalies_table_grouped(soup: BeautifulSoup) -> List[Dict[str, Any]]:
     goalies: List[Dict[str, Any]] = []
     for table in _candidate_tables(soup):
+        # 1. Primary: Parse directly by data-label attributes (Sidearm 2-row table rows)
+        data_label_rows = []
+        for r in table.find_all("tr"):
+            if "footer_row" in (r.get("class") or []):
+                continue
+            cells = r.find_all(["td", "th"])
+            row_map = {}
+            for c in cells:
+                dl = c.get("data-label")
+                if dl:
+                    row_map[dl.strip().upper()] = c.get_text(" ", strip=True)
+            if ("GA" in row_map or "AVG" in row_map or "GAA" in row_map or "SV" in row_map) and len(row_map) >= 3:
+                data_label_rows.append((r, row_map, cells))
+
+        if data_label_rows:
+            for r, rmap, cells in data_label_rows:
+                raw_name = rmap.get("PLAYER") or rmap.get("NAME") or ""
+                if not raw_name and len(cells) > 1:
+                    raw_name = cells[1].get_text(" ", strip=True)
+                c_name = clean_name(raw_name)
+                if not is_valid_player_candidate(c_name):
+                    continue
+
+                raw_num = rmap.get("#") or rmap.get("NO") or (cells[0].get_text(strip=True) if cells else "")
+                
+                # Record (W-L-T)
+                if "W" in rmap and "L" in rmap:
+                    w_val = clean_stat_int(rmap.get("W"))
+                    l_val = clean_stat_int(rmap.get("L"))
+                    t_val = clean_stat_int(rmap.get("T", "0"))
+                    wlt_str = f"{w_val}-{l_val}-{t_val}"
+                elif "W-L-T" in rmap or "RECORD" in rmap:
+                    wlt_str = clean_w_l_t(rmap.get("W-L-T") or rmap.get("RECORD"))
+                else:
+                    wlt_str = "0-0-0"
+
+                ga_str = rmap.get("GA", "0")
+                min_str = rmap.get("MIN") or rmap.get("MINUTES", "0:00")
+                raw_gaa = rmap.get("AVG") or rmap.get("GAA") or rmap.get("GAAVG") or "0.00"
+                final_gaa = _compute_gaa(raw_gaa, ga_str, min_str)
+
+                goalies.append({
+                    "number": clean_number(raw_num),
+                    "name": c_name,
+                    "position": "G",
+                    "year": "",
+                    "is_goalie": True,
+                    "gp_gs": rmap.get("GP-GS") or rmap.get("GP/GS") or rmap.get("GP", "0-0"),
+                    "ga": ga_str,
+                    "gaa": final_gaa,
+                    "sv": rmap.get("SV") or rmap.get("SAVES", "0"),
+                    "sv_pct": rmap.get("SV%") or rmap.get("PCT") or ".000",
+                    "sho": rmap.get("SHO") or rmap.get("SO", "0"),
+                    "w_l_t": wlt_str,
+                    "min": min_str,
+                })
+            if goalies:
+                return goalies
+
+        # 2. Secondary: Coordinate-grid grouped mapping
         mapping, body_rows, _ = _grouped_mapping(table, map_goalie_header)
         if not ("gp" in mapping and ("gaa" in mapping or "sv_pct" in mapping or "ga" in mapping)):
             continue
@@ -1415,7 +1520,8 @@ def parse_goalies_table_grouped(soup: BeautifulSoup) -> List[Dict[str, Any]]:
 
             ga_str = _cell(cells, mapping, "ga", "0")
             min_str = _cell(cells, mapping, "min", "0:00")
-            final_gaa = _compute_gaa(_cell(cells, mapping, "gaa", "0.00"), ga_str, min_str)
+            raw_gaa = _cell(cells, mapping, "gaa", "0.00")
+            final_gaa = _compute_gaa(raw_gaa, ga_str, min_str)
 
             goalies.append({
                 "number": clean_number(raw_num),
@@ -1874,13 +1980,6 @@ async def scrape_single_team_old_style(context: BrowserContext, team_cfg: Dict[s
         return write_team_json(slug, team_data)
 
 # ── Arizona State (WMT Statistics, stats inside an <iframe>) ─────────────────
-# ASU's stats page embeds a separate stats app in a (nested) iframe, so page.content()
-# on the main page never contains the tables. Everything below is used ONLY for style == "asu".
-#   Team tab   : one <table> per section, each under an <h2> (Shots, Power Plays, ...)
-#   Individual : Overall -> Skaters / Goaltenders
-#   Names      : "Benjamin Kevan , open statistics" (hidden suffix), "First Last" order
-#   Goalies    : GP and MIN but no GS column
-#   Roster     : card-style <li> list (?view=list) or table (?view=table)
 def _strip_asu_name(raw: str) -> str:
     return re.sub(r"\s*,?\s*open statistics\s*$", "", " ".join(str(raw).split()), flags=re.I).strip()
 
@@ -1980,7 +2079,8 @@ def parse_players_asu(soup: BeautifulSoup, kind: str) -> List[Dict[str, Any]]:
                 gp = _cell(cells, mapping, "gp", "0")
                 ga_str = _cell(cells, mapping, "ga", "0")
                 min_str = _cell(cells, mapping, "min", "0:00")
-                final_gaa = _compute_gaa(_cell(cells, mapping, "gaa", "0.00"), ga_str, min_str)
+                raw_gaa = _cell(cells, mapping, "gaa", "0.00")
+                final_gaa = _compute_gaa(raw_gaa, ga_str, min_str)
                 p = {
                     "number": clean_number(raw_num), "name": c_name, "position": "G",
                     "year": "", "is_goalie": True,
