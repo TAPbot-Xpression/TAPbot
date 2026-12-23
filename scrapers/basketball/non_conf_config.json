@@ -5,8 +5,8 @@
     "roster_url": "https://athletics.stolaf.edu/sports/mens-basketball/roster?print=true"
   },
   "women": {
-    "name": "Green Bay",
-    "stats_url": "https://greenbayphoenix.com/sports/womens-basketball/stats/2026-27",
-    "roster_url": "https://greenbayphoenix.com/sports/womens-basketball/roster?print=true"
+    "name": "Wis-Superior",
+    "stats_url": "https://uwsyellowjackets.com/sports/womens-basketball/stats/2026-27",
+    "roster_url": "https://uwsyellowjackets.com/sports/womens-basketball/roster?print=true"
   }
 }
