@@ -1,8 +1,8 @@
 {
-  "last_scan": "2026-12-22T16:49:58.725414+00:00",
-  "last_updated": "2026-12-20T15:23:02.867567+00:00",
-  "updated_at": "2026-12-20T15:23:02.867567+00:00",
-  "generated_at": "2026-12-20T15:23:02.867567+00:00",
+  "last_scan": "2026-12-23T17:00:13.035427+00:00",
+  "last_updated": "2026-12-23T17:00:13.035427+00:00",
+  "updated_at": "2026-12-23T17:00:13.035427+00:00",
+  "generated_at": "2026-12-23T17:00:13.035427+00:00",
   "team": "St. Thomas (MN)",
   "sports": {
     "football": {
@@ -453,14 +453,8 @@
     },
     "mens_basketball": {
       "name": "Men's Basketball",
-      "game_count": 16,
+      "game_count": 15,
       "games": [
-        {
-          "game_id": "6653923",
-          "date": "Dec. 22",
-          "home_away": "AT",
-          "opponent": "Stanford"
-        },
         {
           "game_id": "6653924",
           "date": "Jan. 2",
@@ -568,14 +562,8 @@
     },
     "womens_basketball": {
       "name": "Women's Basketball",
-      "game_count": 17,
+      "game_count": 16,
       "games": [
-        {
-          "game_id": "6652003",
-          "date": "Dec. 22",
-          "home_away": "VS",
-          "opponent": "Green Bay"
-        },
         {
           "game_id": "6660851",
           "date": "Dec. 28",
@@ -674,123 +662,15 @@
         }
       ],
       "opponent_schedule": {
-        "team": "Green Bay",
+        "team": "Wis.-Superior",
         "source": "auto",
-        "game_count": 19,
+        "game_count": 1,
         "games": [
           {
-            "game_id": "6652003",
-            "date": "Dec. 22",
+            "game_id": "6660851",
+            "date": "Dec. 28",
             "home_away": "AT",
             "opponent": "St. Thomas"
-          },
-          {
-            "game_id": "6649249",
-            "date": "Dec. 31",
-            "home_away": "VS",
-            "opponent": "Cleveland St."
-          },
-          {
-            "game_id": "6648353",
-            "date": "Jan. 2",
-            "home_away": "VS",
-            "opponent": "Purdue Fort Wayne"
-          },
-          {
-            "game_id": "6651421",
-            "date": "Jan. 7",
-            "home_away": "AT",
-            "opponent": "Wright St."
-          },
-          {
-            "game_id": "6648840",
-            "date": "Jan. 10",
-            "home_away": "AT",
-            "opponent": "Northern Ky."
-          },
-          {
-            "game_id": "6652005",
-            "date": "Jan. 13",
-            "home_away": "VS",
-            "opponent": "Detroit Mercy"
-          },
-          {
-            "game_id": "6645626",
-            "date": "Jan. 16",
-            "home_away": "AT",
-            "opponent": "Milwaukee"
-          },
-          {
-            "game_id": "6651425",
-            "date": "Jan. 21",
-            "home_away": "VS",
-            "opponent": "Wright St."
-          },
-          {
-            "game_id": "6648338",
-            "date": "Jan. 24",
-            "home_away": "AT",
-            "opponent": "Purdue Fort Wayne"
-          },
-          {
-            "game_id": "6651224",
-            "date": "Jan. 28",
-            "home_away": "VS",
-            "opponent": "Robert Morris"
-          },
-          {
-            "game_id": "6652007",
-            "date": "Jan. 31",
-            "home_away": "VS",
-            "opponent": "NIU"
-          },
-          {
-            "game_id": "6648823",
-            "date": "Feb. 3",
-            "home_away": "AT",
-            "opponent": "Oakland"
-          },
-          {
-            "game_id": "6652009",
-            "date": "Feb. 6",
-            "home_away": "AT",
-            "opponent": "Detroit Mercy"
-          },
-          {
-            "game_id": "6649261",
-            "date": "Feb. 9",
-            "home_away": "AT",
-            "opponent": "Cleveland St."
-          },
-          {
-            "game_id": "6645634",
-            "date": "Feb. 13",
-            "home_away": "VS",
-            "opponent": "Milwaukee"
-          },
-          {
-            "game_id": "6652011",
-            "date": "Feb. 17",
-            "home_away": "VS",
-            "opponent": "IU Indy"
-          },
-          {
-            "game_id": "6646934",
-            "date": "Feb. 20",
-            "home_away": "VS",
-            "opponent": "Youngstown St."
-          },
-          {
-            "game_id": "6652013",
-            "date": "Feb. 25",
-            "home_away": "AT",
-            "opponent": "NIU"
-          },
-          {
-            "game_id": "6648850",
-            "date": "Feb. 27",
-            "home_away": "VS",
-            "opponent": "Northern Ky."
           }
         ]
       }
