@@ -1,9 +1,11 @@
 {
   "sport": "basketball",
-  "last_scan": "2026-12-23T16:49:00.042907+00:00",
-  "last_updated": "2026-12-23T16:48:51.870641+00:00",
+  "last_scan": "2026-12-24T16:22:53.571177+00:00",
+  "last_updated": "2026-12-24T16:22:52.305653+00:00",
   "teams_updated": [
-    "north_dakota_state_women",
+    "kansas_city_men",
+    "non_conf_women",
+    "south_dakota_state_men",
     "st_thomas_men"
   ],
   "game_log_targets": {

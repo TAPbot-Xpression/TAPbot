@@ -2,9 +2,9 @@
   "team": "Wis-Superior",
   "slug": "non_conf_women",
   "gender": "women",
-  "last_scan": "2026-12-23T16:48:48.430421+00:00",
-  "last_updated": "2026-12-23T16:36:58.111613+00:00",
-  "generated_at": "2026-12-23T16:36:58.111613+00:00",
+  "last_scan": "2026-12-24T16:22:52.305653+00:00",
+  "last_updated": "2026-12-24T16:22:52.305653+00:00",
+  "generated_at": "2026-12-24T16:22:52.305653+00:00",
   "display_name": "Non-Conf",
   "is_non_conf": true,
   "status": "ok",
@@ -488,7 +488,7 @@
       "result": "L",
       "ot": false,
       "score": "48-66",
-      "boxscore_url": "https://uwsyellowjackets.com/boxscore.aspx?id=11771&path=",
+      "boxscore_url": "https://uwsyellowjackets.com/boxscore.aspx?id=11771&path=wbball",
       "team": {
         "pts": 48,
         "fgm": 17,
@@ -537,7 +537,7 @@
       "result": "L",
       "ot": false,
       "score": "58-65",
-      "boxscore_url": "https://uwsyellowjackets.com/boxscore.aspx?id=11772&path=",
+      "boxscore_url": "https://uwsyellowjackets.com/boxscore.aspx?id=11772&path=wbball",
       "team": {
         "pts": 58,
         "fgm": 21,
@@ -586,7 +586,7 @@
       "result": "L",
       "ot": false,
       "score": "48-56",
-      "boxscore_url": "https://uwsyellowjackets.com/boxscore.aspx?id=11773&path=",
+      "boxscore_url": "https://uwsyellowjackets.com/boxscore.aspx?id=11773&path=wbball",
       "team": {
         "pts": 48,
         "fgm": 17,
@@ -635,7 +635,7 @@
       "result": "L",
       "ot": false,
       "score": "52-78",
-      "boxscore_url": "https://uwsyellowjackets.com/boxscore.aspx?id=11774&path=",
+      "boxscore_url": "https://uwsyellowjackets.com/boxscore.aspx?id=11774&path=wbball",
       "team": {
         "pts": 52,
         "fgm": 19,
@@ -684,7 +684,7 @@
       "result": "L",
       "ot": false,
       "score": "58-65",
-      "boxscore_url": "https://uwsyellowjackets.com/boxscore.aspx?id=11775&path=",
+      "boxscore_url": "https://uwsyellowjackets.com/boxscore.aspx?id=11775&path=wbball",
       "team": {
         "pts": 58,
         "fgm": 24,
@@ -733,7 +733,7 @@
       "result": "L",
       "ot": false,
       "score": "55-56",
-      "boxscore_url": "https://uwsyellowjackets.com/boxscore.aspx?id=11776&path=",
+      "boxscore_url": "https://uwsyellowjackets.com/boxscore.aspx?id=11776&path=wbball",
       "team": {
         "pts": 55,
         "fgm": 23,
@@ -782,7 +782,7 @@
       "result": "L",
       "ot": false,
       "score": "42-71",
-      "boxscore_url": "https://uwsyellowjackets.com/boxscore.aspx?id=11777&path=",
+      "boxscore_url": "https://uwsyellowjackets.com/boxscore.aspx?id=11777&path=wbball",
       "team": {
         "pts": 42,
         "fgm": 17,
@@ -831,7 +831,7 @@
       "result": "W",
       "ot": false,
       "score": "68-62",
-      "boxscore_url": "https://uwsyellowjackets.com/boxscore.aspx?id=11778&path=",
+      "boxscore_url": "https://uwsyellowjackets.com/boxscore.aspx?id=11778&path=wbball",
       "team": {
         "pts": 68,
         "fgm": 27,
@@ -880,7 +880,7 @@
       "result": "L",
       "ot": false,
       "score": "64-77",
-      "boxscore_url": "https://uwsyellowjackets.com/boxscore.aspx?id=11779&path=",
+      "boxscore_url": "https://uwsyellowjackets.com/boxscore.aspx?id=11779&path=wbball",
       "team": {
         "pts": 64,
         "fgm": 20,
@@ -929,7 +929,7 @@
       "result": "L",
       "ot": false,
       "score": "86-92",
-      "boxscore_url": "https://uwsyellowjackets.com/boxscore.aspx?id=11781&path=",
+      "boxscore_url": "https://uwsyellowjackets.com/boxscore.aspx?id=11781&path=wbball",
       "team": {
         "pts": 86,
         "fgm": 35,
@@ -978,7 +978,7 @@
       "result": "W",
       "ot": false,
       "score": "61-52",
-      "boxscore_url": "https://uwsyellowjackets.com/boxscore.aspx?id=11780&path=",
+      "boxscore_url": "https://uwsyellowjackets.com/boxscore.aspx?id=11780&path=wbball",
       "team": {
         "pts": 61,
         "fgm": 22,
@@ -1027,7 +1027,7 @@
       "result": "W",
       "ot": false,
       "score": "67-64",
-      "boxscore_url": "https://uwsyellowjackets.com/boxscore.aspx?id=11782&path=",
+      "boxscore_url": "https://uwsyellowjackets.com/boxscore.aspx?id=11782&path=wbball",
       "team": {
         "pts": 67,
         "fgm": 26,
