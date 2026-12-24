@@ -90,6 +90,44 @@ td.win{color:var(--green);font-weight:800}
 .rt th, .rt td{text-align:center}
 .rt td:first-child,.rt th:first-child{text-align:left;font-family:'Inter',sans-serif;font-weight:600;color:var(--text)}
 
+/* Custom Benchmark Threshold Check Input & Columns */
+.thresh-input-wrap{display:inline-flex;align-items:center;position:relative}
+.thresh-input{
+  background:var(--surface-2);
+  border:1.5px solid var(--border-light);
+  border-radius:6px;
+  color:var(--text);
+  font-family:'JetBrains Mono',monospace;
+  font-size:.82rem;
+  font-weight:700;
+  width:78px;
+  padding:.25rem .2rem .25rem .45rem;
+  text-align:center;
+  transition:all .15s ease;
+  outline:none;
+}
+.thresh-input{color-scheme:dark;-moz-appearance:number-input;appearance:auto}
+[data-color-mode="light"] .thresh-input{color-scheme:light}
+.thresh-input::-webkit-inner-spin-button,.thresh-input::-webkit-outer-spin-button{opacity:1;cursor:pointer;height:1.3rem}
+.thresh-suffix{margin-left:.3rem;font-weight:800;color:var(--text-muted);font-size:.82rem}
+.thresh-input:focus{
+  border-color:var(--team-accent);
+  box-shadow:0 0 0 2px var(--team-glow);
+  background:var(--surface-3);
+}
+.thresh-input::placeholder{
+  color:var(--text-faint);
+  font-weight:500;
+}
+.rt td.col-custom{
+  border-left:2px solid var(--border-light);
+}
+.rt th.col-custom-head{
+  border-left:2px solid var(--border-light);
+  background:color-mix(in srgb,var(--team-accent) 15%,var(--surface-2));
+  color:var(--team-light);
+}
+
 /* ── Game by game table (compact so it fits a full-screen window without side scrolling) ── */
 .gt th{text-align:center;font-size:.64rem;letter-spacing:.03em;padding:.4rem .28rem}
 .gt td{text-align:center;font-size:.8rem;padding:.4rem .28rem}
@@ -171,8 +209,6 @@ td.win{color:var(--green);font-weight:800}
 
 .ndl{display:flex;align-items:center;justify-content:center;width:100%;min-height:1.8rem;cursor:pointer}
 input[type=checkbox]{accent-color:var(--team-accent);width:1.15rem;height:1.15rem;cursor:pointer}
-.note{font-size:.85rem;color:var(--text-muted);margin-top:1rem;display:block}
-.note input[type=file]{font:500 .8rem 'JetBrains Mono',monospace;color:var(--text-muted)}
 .empty{color:var(--text-muted);font-size:.95rem;margin-bottom:.9rem}
 code{font-family:'JetBrains Mono',monospace;background:var(--surface-2);padding:.1rem .35rem;border-radius:4px;font-size:.85em}
 
@@ -217,7 +253,7 @@ footer a:hover{text-decoration:underline}
 
   <p class="howto">
     <b>How to read this:</b> Green marks the better side (lower is better for PF and TO). "Opp" is what opponents did in the same games.
-    "Records when" shows the team's W-L when it won or lost a stat; ties are left out.
+    "Records when" shows the team's W-L when it won or lost a stat against its opponent, or when hitting a custom benchmark value typed in below.
     Mark games as Non-DI in the Games list; your choices are saved in this browser.
   </p>
 
@@ -252,7 +288,7 @@ A:{t:"St. Thomas",u:"2026-12-13T23:30:27Z",g:[["2026-11-02","Presbyterian","a","
 B:{t:"UC San Diego",u:"2026-12-13T23:51:56Z",g:[["2026-11-02","Whittier","h","W",0,[100,36,75,9,29,19,26,15,34,49,21,16,8,2,9,40,60,0],[75,26,64,10,30,13,21,8,29,37,23,11,12,3,4,44,31,0]],["2026-11-07","Fresno St.","h","W",0,[81,33,65,9,25,6,10,11,27,38,13,11,8,1,8,32,49,0],[65,26,68,9,37,4,5,16,24,40,12,14,13,5,4,36,29,0]],["2026-11-13","Utah St.","a","L",0,[82,30,67,13,33,9,11,7,19,26,16,15,13,1,6,34,48,0],[120,42,68,21,38,15,18,7,31,38,12,24,9,1,7,73,47,0]],["2026-11-16","Texas Southern","h","W",0,[97,34,74,7,29,22,37,23,20,43,15,21,8,0,9,52,45,0],[92,33,61,7,23,19,22,8,26,34,26,12,16,6,7,49,43,0]],["2026-11-22","Seattle U","a","L",0,[64,23,51,9,24,9,16,6,19,25,20,18,16,3,8,23,41,0],[90,29,59,11,27,21,30,13,26,39,19,16,11,2,10,46,44,0]],["2026-11-23","San Jose St.","h","L",0,[79,28,58,13,26,10,17,9,14,23,24,16,8,4,6,42,37,0],[88,26,50,11,25,25,31,10,21,31,14,18,11,3,3,43,45,0]],["2026-11-28","LMU (CA)","h","W",0,[84,30,63,6,18,18,27,14,23,37,20,9,9,5,9,32,52,0],[77,27,73,8,36,15,19,25,24,49,23,15,16,7,4,35,42,0]],["2026-12-03","California Baptist","h","L",0,[77,28,55,11,29,10,22,6,26,32,21,18,9,3,3,36,41,0],[83,27,59,13,29,16,23,8,29,37,22,18,8,2,3,31,52,0]],["2026-12-05","UC Irvine","a","L",0,[57,19,56,9,29,10,13,12,27,39,20,7,18,1,3,26,31,0],[77,28,62,6,21,15,23,12,27,39,16,11,8,4,13,41,36,0]],["2026-12-12","Stanton","h","W",0,[91,29,65,12,35,21,26,18,29,47,14,20,7,2,9,46,45,0],[57,19,58,11,29,8,11,10,20,30,20,12,13,4,3,22,35,0]]]}
 }};
 
-var S={gender:'men',pooled:false,teams:{A:null,B:null},nondi:{},seq:0,open:{}};
+var S={gender:'men',pooled:false,teams:{A:null,B:null},nondi:{},seq:0,open:{},thresholds:{}};
 try{S.nondi=JSON.parse(localStorage.getItem('tapbot_nondi')||'{}')||{};}catch(e){S.nondi={};}
 function saveNd(){try{localStorage.setItem('tapbot_nondi',JSON.stringify(S.nondi));}catch(e){}}
 function $(s){return document.querySelector(s);}
@@ -338,6 +374,45 @@ function recWhen(gs,k){
   });
   return {win:win,lose:lose};
 }
+
+/* Custom benchmark threshold evaluator */
+function parseThreshold(k, raw){
+  if(raw==null)return null;
+  var str=String(raw).trim().replace('%','');
+  if(!str||!isFinite(+str))return null;
+  var num=+str;
+  if(PCT[k])num=num/100;   /* boxes for FG%, 3FG%, FT% are in whole percent: 80 = 80% */
+  return num;
+}
+function recThreshold(gs, k, rawThresh){
+  var thresh=parseThreshold(k, rawThresh);
+  if(thresh===null)return null;
+  var isLower=!!LOWER[k];
+  var r=[0,0];
+  var totalChecked=0;
+  gs.forEach(function(g){
+    var t=val(g,'team',k);
+    if(t==null)return;
+    var hit=isLower ? (t<=thresh+1e-9) : (t>=thresh-1e-9);
+    if(hit){
+      totalChecked++;
+      if(g.res==='W')r[0]++;else if(g.res==='L')r[1]++;
+    }
+  });
+  return {rec:r, total:totalChecked, thresh:thresh};
+}
+
+function threshResult(T,k,raw){
+  var res=recThreshold(T.games,k,raw);
+  var out={rec:'\u2014',pct:'\u2014',cls:''};
+  if(res){
+    out.rec=res.rec[0]+'-'+res.rec[1]+' <small style="color:var(--text-muted);font-weight:600">('+res.total+'g)</small>';
+    var tot=res.rec[0]+res.rec[1];
+    if(tot>0){out.pct=pctW(res.rec);out.cls=(res.rec[0]/tot>=.5)?'good':'bad';}
+  }
+  return out;
+}
+
 function record(gs){var w=0,l=0;gs.forEach(function(g){if(g.res==='W')w++;else if(g.res==='L')l++;});return w+'-'+l;}
 function ndKey(T,g){return T.name+'|'+g.date+'|'+g.opp;}
 function isNonDi(T,g){var k=ndKey(T,g);return (k in S.nondi)?!!S.nondi[k]:DEFAULT_NONDI.test(g.opp||'');}
@@ -370,14 +445,12 @@ function fmtGameStat(sideObj, k){
   return (v==null || v==='' || !isFinite(+v)) ? '\u2014' : String(+v);
 }
 
-/* "2026-11-02" -> "11/02" so the Date column stays narrow. The full date is kept as a hover tooltip. */
+/* "2026-11-02" -> "11/02" so Date column stays narrow */
 function shortDate(d){
   var m=/^\d{4}-(\d{2})-(\d{2})/.exec(String(d==null?'':d));
   return m?m[1]+'/'+m[2]:String(d==null?'':d);
 }
 
-/* Season high / low for every stat, computed separately for the team side and the opponent side.
-   A stat is only marked when there are 2+ games with data and the high and low differ. Ties are all marked. */
 function seasonExtremes(games){
   var ex={team:{},o:{}};
   ['team','o'].forEach(function(side){
@@ -413,9 +486,8 @@ function panel(id){
   var T=S.teams[id];
   var theme=id==='A'?'st_thomas':'non_conf';
   var eyebrow=id==='A'?'Team':'Next home opponent';
-  var fileIn='<label class="note">Load JSON file: <input type="file" accept=".json,application/json" data-file="'+id+'"></label>';
   if(!T||!T.games.length){
-    return '<section class="panel" data-theme="'+theme+'"><div class="panel-head"><div><div class="eyebrow">'+eyebrow+'</div><h2>No data</h2></div></div><div class="panel-body"><p class="empty">No game data found. The page looks for <code>'+(id==='A'?'st_thomas_':'non_conf_')+S.gender+'.json</code> in this folder. You can also load a file directly.</p>'+fileIn+'</div></section>';
+    return '<section class="panel" data-theme="'+theme+'"><div class="panel-head"><div><div class="eyebrow">'+eyebrow+'</div><h2>No data</h2></div></div><div class="panel-body"><p class="empty">No game data found. The page looks for <code>'+(id==='A'?'st_thomas_':'non_conf_')+S.gender+'.json</code> in this folder.</p></div></section>';
   }
   var sp={};SPLITS.forEach(function(s){sp[s[0]]=splitOf(T,s[0]);});
   var h='<section class="panel" data-theme="'+theme+'"><div class="panel-head"><div><div class="eyebrow">'+eyebrow+'</div><h2>'+esc(T.name)+'</h2></div><div class="chips">'
@@ -442,15 +514,38 @@ function panel(id){
   h+='</tbody></table></div>';
 
   var kRec=id+':rec',kGames=id+':games';
-  h+='<details class="drawer" data-key="'+kRec+'"'+(isOpen(kRec,true)?' open':'')+'><summary><span>Records when winning / losing a stat</span><span class="drawer-count">'+(STATS.length-1)+' stats</span></summary><div class="drawer-body"><div class="scroll"><table class="rt"><thead><tr><th>Stat</th><th>Wins the stat (W-L)</th><th>Win %</th><th>Loses the stat (W-L)</th><th>Win %</th></tr></thead><tbody>';
+  h+='<details class="drawer" data-key="'+kRec+'"'+(isOpen(kRec,true)?' open':'')+'><summary><span>Records in Stat Categories</span><span class="drawer-count">'+(STATS.length-1)+' stats</span></summary><div class="drawer-body">'
+    +'<p class="drawer-hint">Type a target number into the <b>Custom Value Check</b> column, or use the arrows (or the up/down arrow keys) to move it by 1. Example: <code>13</code> FG Made, or <code>80</code> for 80% FT%. The record shows games where the team hit that number or better (for PF and TO, that number or fewer).</p>'
+    +'<div class="scroll"><table class="rt"><thead><tr>'
+    +'<th>Stat</th>'
+    +'<th>Wins the stat (W-L)</th><th>Win %</th>'
+    +'<th>Loses the stat (W-L)</th><th>Win %</th>'
+    +'<th class="col-custom-head">Custom Value Check</th>'
+    +'<th class="col-custom-head">When Hit (W-L)</th>'
+    +'<th class="col-custom-head">Win %</th>'
+    +'</tr></thead><tbody>';
+
   STATS.forEach(function(st){
-    var k=st[0];if(k==='pts')return;
+    var k=st[0];
+    if(k==='pts')return;
+    var isLower=!!LOWER[k];
     var r=recWhen(T.games,k);
     var wp=r.win[0]+r.win[1]?r.win[0]/(r.win[0]+r.win[1]):null;
     var lp=r.lose[0]+r.lose[1]?r.lose[0]/(r.lose[0]+r.lose[1]):null;
-    h+='<tr><td>'+st[1]+(LOWER[k]?' <span class="faint">(fewer = win)</span>':'')+'</td>'
+    var tKey=id+':'+k;
+    var userVal=S.thresholds[tKey]!==undefined?S.thresholds[tKey]:'';
+    var tr=threshResult(T,k,userVal);
+    var placeholder=PCT[k]?'80':isLower?'10':'13';
+    var inAttrs='type="number" min="0" step="1" inputmode="decimal"'+(PCT[k]?' max="100"':'');
+    var tip=isLower?'Record in games where the team had this many or fewer':'Record in games where the team had this many or more';
+
+    h+='<tr><td>'+st[1]+(isLower?' <span class="faint">(fewer = win)</span>':'')+'</td>'
       +'<td>'+r.win[0]+'-'+r.win[1]+'</td><td class="'+(wp!=null&&wp>=.5?'good':'bad')+'">'+pctW(r.win)+'</td>'
-      +'<td>'+r.lose[0]+'-'+r.lose[1]+'</td><td class="'+(lp!=null&&lp>=.5?'good':'bad')+'">'+pctW(r.lose)+'</td></tr>';
+      +'<td>'+r.lose[0]+'-'+r.lose[1]+'</td><td class="'+(lp!=null&&lp>=.5?'good':'bad')+'">'+pctW(r.lose)+'</td>'
+      +'<td class="col-custom"><div class="thresh-input-wrap"><input '+inAttrs+' class="thresh-input" data-tkey="'+tKey+'" value="'+esc(userVal)+'" placeholder="'+placeholder+'" title="'+tip+' (use the arrows or the up/down arrow keys)" autocomplete="off">'+(PCT[k]?'<span class="thresh-suffix">%</span>':'')+'</div></td>'
+      +'<td class="thr-rec">'+tr.rec+'</td>'
+      +'<td class="thr-pct '+tr.cls+'">'+tr.pct+'</td>'
+      +'</tr>';
   });
   h+='</tbody></table></div></div></details>';
 
@@ -474,10 +569,8 @@ function panel(id){
     var resClass=g.res==='W'?'gt-res-w':g.res==='L'?'gt-res-l':'';
     var alt=(i%2===1)?' gt-alt':'';
 
-    /* Blank spacer row between games (not before the first game) */
     if(i>0)h+='<tr class="gt-spacer" aria-hidden="true"><td colspan="'+GT_COLSPAN+'"></td></tr>';
 
-    /* Team row (carries the game info cells, which span both rows) */
     h+='<tr class="gt-row gt-tm-row'+alt+'">'
       +'<td rowspan="2" class="gt-left gt-rs gt-date" title="'+esc(g.date)+'">'+esc(shortDate(g.date))+'</td>'
       +'<td rowspan="2" class="gt-left gt-rs gt-oppname"><b>'+esc(g.opp)+'</b></td>'
@@ -489,14 +582,13 @@ function panel(id){
       +gameCells(g,'team',ex)
       +'</tr>';
 
-    /* Opponent row */
     h+='<tr class="gt-row gt-opp-row'+alt+'">'
       +'<td class="gt-side-opp">Opp</td>'
       +gameCells(g,'o',ex)
       +'</tr>';
   });
 
-  h+='</tbody></table></div></div></details>'+fileIn+'</div></section>';
+  h+='</tbody></table></div></div></details></div></section>';
   return h;
 }
 function render(focusSel){
@@ -549,22 +641,24 @@ $('#app').addEventListener('toggle',function(e){
   var d=e.target;
   if(d&&d.dataset&&d.dataset.key)S.open[d.dataset.key]=d.open;
 },true);
+$('#app').addEventListener('input',function(e){
+  var t=e.target;
+  if(t.dataset&&t.dataset.tkey){
+    S.thresholds[t.dataset.tkey]=t.value;
+    var parts=t.dataset.tkey.split(':'),T=S.teams[parts[0]],row=t.closest('tr');
+    if(!T||!row)return;
+    var r=threshResult(T,parts[1],t.value);
+    var rc=row.querySelector('.thr-rec'),pc=row.querySelector('.thr-pct');
+    if(rc)rc.innerHTML=r.rec;
+    if(pc){pc.innerHTML=r.pct;pc.className='thr-pct '+r.cls;}
+  }
+});
 $('#app').addEventListener('change',function(e){
   var t=e.target;
   if(t.dataset&&t.dataset.nd){
     var p=t.dataset.nd.split(':'),T=S.teams[p[0]],g=T.games[+p[1]];
     S.nondi[ndKey(T,g)]=t.checked;saveNd();
     render('input[data-nd="'+t.dataset.nd+'"]');
-  }else if(t.dataset&&t.dataset.file&&t.files&&t.files[0]){
-    var id=t.dataset.file,f=t.files[0],r=new FileReader();
-    r.onload=function(){
-      try{
-        var j=JSON.parse(r.result);
-        if(!Array.isArray(j.games))throw new Error('This file has no "games" array. Use a team JSON that has game logs, such as st_thomas_men.json.');
-        S.teams[id]=fromJson(j,'file: '+f.name);render();
-      }catch(err){alert(err.message);}
-    };
-    r.readAsText(f);
   }
 });
 loadAll();
