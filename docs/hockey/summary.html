@@ -90,6 +90,33 @@ td.win{color:var(--green);font-weight:800}
 .rt th, .rt td{text-align:center}
 .rt td:first-child,.rt th:first-child{text-align:left;font-family:'Inter',sans-serif;font-weight:600;color:var(--text)}
 
+/* Custom Benchmark Value Check inputs */
+.thresh-input-wrap{display:inline-flex;align-items:center;justify-content:center}
+.thresh-input{
+  width:78px;
+  padding:.25rem .2rem .25rem .45rem;
+  background:var(--surface-2);
+  border:1.5px solid var(--border-light);
+  border-radius:6px;
+  color:var(--text);
+  font-family:'JetBrains Mono',monospace;
+  font-size:.82rem;
+  font-weight:700;
+  text-align:center;
+  outline:none;
+  transition:all .15s ease;
+  color-scheme:dark;
+  -moz-appearance:number-input;
+  appearance:auto;
+}
+[data-color-mode="light"] .thresh-input{color-scheme:light}
+.thresh-input::-webkit-inner-spin-button,.thresh-input::-webkit-outer-spin-button{opacity:1;cursor:pointer;height:1.3rem}
+.thresh-suffix{margin-left:.3rem;font-weight:800;color:var(--text-muted);font-size:.82rem}
+.thresh-input:focus{border-color:var(--team-accent);box-shadow:0 0 0 2px var(--team-glow);background:var(--surface-3)}
+.thresh-input::placeholder{color:var(--text-faint);font-weight:500;opacity:.7}
+.col-custom-head{background:var(--surface-3)!important;color:var(--text)!important;border-left:1px solid var(--border-light)}
+.rt td.col-custom{border-left:1px solid var(--border-light)}
+
 /* ── Game by game table (compact for full screen viewing) ── */
 .gt th{text-align:center;font-size:.64rem;letter-spacing:.03em;padding:.4rem .32rem}
 .gt td{text-align:center;font-size:.82rem;padding:.4rem .32rem}
@@ -170,8 +197,6 @@ td.win{color:var(--green);font-weight:800}
 .drawer-body{padding:1rem 1.25rem 1.25rem}
 .drawer-hint{font-size:.85rem;color:var(--text-muted);margin-bottom:.75rem}
 
-.note{font-size:.85rem;color:var(--text-muted);margin-top:1rem;display:block}
-.note input[type=file]{font:500 .8rem 'JetBrains Mono',monospace;color:var(--text-muted)}
 .empty{color:var(--text-muted);font-size:.95rem;margin-bottom:.9rem;line-height:1.5}
 code{font-family:'JetBrains Mono',monospace;background:var(--surface-2);padding:.1rem .35rem;border-radius:4px;font-size:.85em}
 
@@ -216,7 +241,7 @@ footer a:hover{text-decoration:underline}
 
   <p class="howto">
     <b>How to read this:</b> Green marks the better side (fewer is better for penalties). "Opp" is what opponents did in the same games.
-    "Records when" shows the team's W-L-T when it won or lost a stat; ties are left out.
+    "Records in Stat Categories" shows the team's W-L-T when it won or lost a stat, or when surpassing / held under a custom benchmark value.
     PP, SHG, EN, GW, GTG, HT, and UA are goals scored on the power play, short-handed, empty net, game-winners, game-tying, hat tricks, and unassisted.
   </p>
 
@@ -247,7 +272,7 @@ var GT_COLSPAN=6+GAME_COLS.length;
 var BOLD_COLS={g:1,pts:1};
 var NO_HILITE={};
 
-var S={gender:'men',pooled:false,teams:{A:null,B:null},meta:{A:null,B:null},seq:0,open:{}};
+var S={gender:'men',pooled:false,teams:{A:null,B:null},meta:{A:null,B:null},seq:0,open:{},thresholds:{}};
 function $(s){return document.querySelector(s);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 
@@ -327,6 +352,47 @@ function recWhen(gs,k){
   });
   return {win:win,lose:lose};
 }
+
+/* Custom benchmark threshold evaluator for Hockey */
+function parseThreshold(k, raw){
+  if(raw==null)return null;
+  var str=String(raw).trim().replace('%','');
+  if(!str||!isFinite(+str))return null;
+  var num=+str;
+  if(PCT[k])num=num/100;
+  return num;
+}
+function recThreshold(gs, k, rawThresh){
+  var thresh=parseThreshold(k, rawThresh);
+  if(thresh===null)return null;
+  var over=[0,0,0],under=[0,0,0],atN=0;
+  gs.forEach(function(g){
+    var t=val(g,'team',k);
+    if(t==null)return;
+    var tgt=null;
+    if(t>thresh+1e-9)tgt=over;
+    else if(t<thresh-1e-9)tgt=under;
+    else{atN++;return;}
+    var i=RIDX[g.res];
+    if(i!=null)tgt[i]++;
+  });
+  return {over:over,under:under,atN:atN,thresh:thresh};
+}
+function threshResult(T,k,raw){
+  var res=recThreshold(T.games,k,raw);
+  var out={overRec:'\u2014',overPct:'\u2014',overCls:'',underRec:'\u2014',underPct:'\u2014',underCls:''};
+  if(!res)return out;
+  function cell(r){
+    var g=r[0]+r[1]+r[2];
+    return {rec:rec3(r)+' <small style="color:var(--text-muted);font-weight:600">('+g+'g)</small>',
+            pct:g?pctW(r):'\u2014',cls:g?(r[0]/g>=.5?'good':'bad'):''};
+  }
+  var o=cell(res.over),u=cell(res.under);
+  out.overRec=o.rec;out.overPct=o.pct;out.overCls=o.cls;
+  out.underRec=u.rec;out.underPct=u.pct;out.underCls=u.cls;
+  return out;
+}
+
 function rec3(r){return r[0]+'-'+r[1]+'-'+r[2];}
 function record(gs){var r=[0,0,0];gs.forEach(function(g){var i=RIDX[g.res];if(i!=null)r[i]++;});return rec3(r);}
 function splitOf(T,id){
@@ -405,7 +471,6 @@ function hasOppStats(games){
 function isOpen(key,def){return (key in S.open)?!!S.open[key]:def;}
 function fileFor(id){return (id==='A'?S.meta.slugA:S.meta.slugB)||'';}
 function emptyPanel(id,theme,eyebrow,T){
-  var fileIn='<label class="note">Load JSON file: <input type="file" accept=".json,application/json" data-file="'+id+'"></label>';
   var nh=S.meta.B,msg;
   if(id==='B'&&nh&&!nh.slug){
     msg='The next home opponent is <b>'+esc(nh.opponent)+'</b> ('+esc(nh.date)+'), but it is not an NCHC/WCHA team in the scraper and it is not the Non-Conf slot. Update the entry in <code>scrapers/hockey/non_conf_config.json</code> and run the hockey scraper.';
@@ -414,10 +479,10 @@ function emptyPanel(id,theme,eyebrow,T){
   }else if(T&&!T.games.length){
     msg='The scraper found this team but could not read its game log (status: <code>'+esc(T.status||'unknown')+'</code>).';
   }else{
-    msg='No game log found in <code>'+esc(fileFor(id))+'.json</code>. The hockey scraper writes it on its next run. You can also load a file directly.';
+    msg='No game log found in <code>'+esc(fileFor(id))+'.json</code>. The hockey scraper writes it on its next run.';
   }
   var title=(T&&T.name)||(id==='B'&&nh?nh.opponent:'No data');
-  return '<section class="panel" data-theme="'+theme+'"><div class="panel-head"><div><div class="eyebrow">'+eyebrow+'</div><h2>'+esc(title)+'</h2></div></div><div class="panel-body"><p class="empty">'+msg+'</p>'+fileIn+'</div></section>';
+  return '<section class="panel" data-theme="'+theme+'"><div class="panel-head"><div><div class="eyebrow">'+eyebrow+'</div><h2>'+esc(title)+'</h2></div></div><div class="panel-body"><p class="empty">'+msg+'</p></div></section>';
 }
 
 function panel(id){
@@ -425,7 +490,6 @@ function panel(id){
   var theme=id==='A'?'st_thomas':'non_conf';
   var eyebrow=id==='A'?'Team':'Next home opponent'+(S.meta.B&&S.meta.B.date?' &middot; '+esc(S.meta.B.date):'');
   if(!T||!T.games.length)return emptyPanel(id,theme,eyebrow,T);
-  var fileIn='<label class="note">Load JSON file: <input type="file" accept=".json,application/json" data-file="'+id+'"></label>';
   var sp={};SPLITS.forEach(function(s){sp[s[0]]=splitOf(T,s[0]);});
   var neutral=T.games.filter(function(g){return g.ha==='n';});
   var h='<section class="panel" data-theme="'+theme+'"><div class="panel-head"><div><div class="eyebrow">'+eyebrow+'</div><h2>'+esc(T.name)+'</h2></div><div class="chips">'
@@ -454,15 +518,41 @@ function panel(id){
 
   var kRec=id+':rec',kGames=id+':games';
   var nRec=STATS.filter(function(s){return !NOREC[s[0]];}).length;
-  h+='<details class="drawer" data-key="'+kRec+'"'+(isOpen(kRec,true)?' open':'')+'><summary><span>Records when winning / losing a stat</span><span class="drawer-count">'+nRec+' stats</span></summary><div class="drawer-body"><div class="scroll"><table class="rt"><thead><tr><th>Stat</th><th>Wins the stat (W-L-T)</th><th>Win %</th><th>Loses the stat (W-L-T)</th><th>Win %</th></tr></thead><tbody>';
+  h+='<details class="drawer" data-key="'+kRec+'"'+(isOpen(kRec,true)?' open':'')+'><summary><span>Records in Stat Categories</span><span class="drawer-count">'+nRec+' stats</span></summary><div class="drawer-body">'
+    +'<p class="drawer-hint">Type a target number into the <b>Custom Value Check</b> column, or use the arrows (or the up/down arrow keys) to move it by 1. <b>Surpasses</b> is the team&#39;s record in games where it went <i>above</i> that number; <b>Held Under</b> is its record in games where it stayed <i>below</i> it. Games exactly at the number count in neither. Example: <code>30</code> Shots, or <code>10</code> for 10% Shot %.</p>'
+    +'<div class="scroll"><table class="rt"><thead><tr>'
+    +'<th>Stat</th>'
+    +'<th>Wins the stat (W-L-T)</th><th>Win %</th>'
+    +'<th>Loses the stat (W-L-T)</th><th>Win %</th>'
+    +'<th class="col-custom-head">Custom Value Check</th>'
+    +'<th class="col-custom-head">Surpasses (W-L-T)</th>'
+    +'<th class="col-custom-head">Win %</th>'
+    +'<th class="col-custom-head">Held Under (W-L-T)</th>'
+    +'<th class="col-custom-head">Win %</th>'
+    +'</tr></thead><tbody>';
+
   STATS.forEach(function(st){
     var k=st[0];if(NOREC[k])return;
+    var isLower=!!LOWER[k];
     var r=recWhen(T.games,k);
     var wn=r.win[0]+r.win[1]+r.win[2],ln=r.lose[0]+r.lose[1]+r.lose[2];
     var wp=wn?r.win[0]/wn:null,lp=ln?r.lose[0]/ln:null;
-    h+='<tr><td>'+st[1]+(LOWER[k]?' <span class="faint">(fewer = win)</span>':'')+'</td>'
+    var tKey=id+':'+k;
+    var userVal=S.thresholds[tKey]!==undefined?S.thresholds[tKey]:'';
+    var tr=threshResult(T,k,userVal);
+    var placeholder=PCT[k]?'10':isLower?'4':'30';
+    var inAttrs='type="number" min="0" step="1" inputmode="decimal"'+(PCT[k]?' max="100"':'');
+    var tip='Surpasses = more than this number. Held Under = fewer than this number. Games exactly at the number count in neither (use the arrows or the up/down arrow keys)';
+
+    h+='<tr><td>'+st[1]+(isLower?' <span class="faint">(fewer = win)</span>':'')+'</td>'
       +'<td>'+rec3(r.win)+'</td><td class="'+(wp!=null&&wp>=.5?'good':'bad')+'">'+pctW(r.win)+'</td>'
-      +'<td>'+rec3(r.lose)+'</td><td class="'+(lp!=null&&lp>=.5?'good':'bad')+'">'+pctW(r.lose)+'</td></tr>';
+      +'<td>'+rec3(r.lose)+'</td><td class="'+(lp!=null&&lp>=.5?'good':'bad')+'">'+pctW(r.lose)+'</td>'
+      +'<td class="col-custom"><div class="thresh-input-wrap"><input '+inAttrs+' class="thresh-input" data-tkey="'+tKey+'" value="'+esc(userVal)+'" placeholder="'+placeholder+'" title="'+tip+'" autocomplete="off">'+(PCT[k]?'<span class="thresh-suffix">%</span>':'')+'</div></td>'
+      +'<td class="thr-over-rec">'+tr.overRec+'</td>'
+      +'<td class="thr-over-pct '+tr.overCls+'">'+tr.overPct+'</td>'
+      +'<td class="thr-under-rec">'+tr.underRec+'</td>'
+      +'<td class="thr-under-pct '+tr.underCls+'">'+tr.underPct+'</td>'
+      +'</tr>';
   });
   h+='</tbody></table></div></div></details>';
 
@@ -510,7 +600,7 @@ function panel(id){
     }
   });
 
-  h+='</tbody></table></div></div></details>'+fileIn+'</div></section>';
+  h+='</tbody></table></div></div></details></div></section>';
   return h;
 }
 
@@ -569,18 +659,16 @@ $('#app').addEventListener('toggle',function(e){
   var d=e.target;
   if(d&&d.dataset&&d.dataset.key)S.open[d.dataset.key]=d.open;
 },true);
-$('#app').addEventListener('change',function(e){
+$('#app').addEventListener('input',function(e){
   var t=e.target;
-  if(t.dataset&&t.dataset.file&&t.files&&t.files[0]){
-    var id=t.dataset.file,f=t.files[0],r=new FileReader();
-    r.onload=function(){
-      try{
-        var j=JSON.parse(r.result);
-        if(!Array.isArray(j.games))throw new Error('This file has no "games" array. Use a team JSON that has game logs, such as st_thomas_mhockey.json.');
-        S.teams[id]=fromJson(j,'file: '+f.name);render();
-      }catch(err){alert(err.message);}
-    };
-    r.readAsText(f);
+  if(t.dataset&&t.dataset.tkey){
+    S.thresholds[t.dataset.tkey]=t.value;
+    var parts=t.dataset.tkey.split(':'),T=S.teams[parts[0]],row=t.closest('tr');
+    if(!T||!row)return;
+    var r=threshResult(T,parts[1],t.value);
+    function put(sel,html,cls){var c=row.querySelector(sel);if(c){c.innerHTML=html;if(cls!==undefined)c.className=sel.slice(1)+' '+cls;}}
+    put('.thr-over-rec',r.overRec);put('.thr-over-pct',r.overPct,r.overCls);
+    put('.thr-under-rec',r.underRec);put('.thr-under-pct',r.underPct,r.underCls);
   }
 });
 loadAll();
