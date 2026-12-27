@@ -1,8 +1,8 @@
 {
-  "last_scan": "2026-12-27T19:22:40.335047+00:00",
-  "last_updated": "2026-12-27T19:22:40.335047+00:00",
-  "updated_at": "2026-12-27T19:22:40.335047+00:00",
-  "generated_at": "2026-12-27T19:22:40.335047+00:00",
+  "last_scan": "2026-12-27T19:48:27.288900+00:00",
+  "last_updated": "2026-12-27T19:48:27.288900+00:00",
+  "updated_at": "2026-12-27T19:48:27.288900+00:00",
+  "generated_at": "2026-12-27T19:48:27.288900+00:00",
   "team": "St. Thomas (MN)",
   "sports": {
     "football": {
@@ -549,7 +549,7 @@
       "opponent_schedule": {
         "team": "St. Olaf",
         "source": "auto",
-        "game_count": 5,
+        "game_count": 14,
         "games": [
           {
             "game_id": "6653924",
@@ -579,6 +579,60 @@
             "game_id": "6671752",
             "date": "Jan. 16",
             "home_away": "AT",
+            "opponent": "Hamline"
+          },
+          {
+            "game_id": "6660474",
+            "date": "Jan. 20",
+            "home_away": "AT",
+            "opponent": "Carleton"
+          },
+          {
+            "game_id": "6660475",
+            "date": "Jan. 27",
+            "home_away": "VS",
+            "opponent": "Carleton"
+          },
+          {
+            "game_id": "6669246",
+            "date": "Jan. 30",
+            "home_away": "VS",
+            "opponent": "Saint John's (MN)"
+          },
+          {
+            "game_id": "6660476",
+            "date": "Feb. 3",
+            "home_away": "VS",
+            "opponent": "Gustavus Adolphus"
+          },
+          {
+            "game_id": "6671987",
+            "date": "Feb. 6",
+            "home_away": "AT",
+            "opponent": "Macalester"
+          },
+          {
+            "game_id": "6671507",
+            "date": "Feb. 10",
+            "home_away": "AT",
+            "opponent": "Saint Mary's (MN)"
+          },
+          {
+            "game_id": "6660477",
+            "date": "Feb. 13",
+            "home_away": "AT",
+            "opponent": "Bethel (MN)"
+          },
+          {
+            "game_id": "6660478",
+            "date": "Feb. 17",
+            "home_away": "VS",
+            "opponent": "Augsburg"
+          },
+          {
+            "game_id": "6671754",
+            "date": "Feb. 20",
+            "home_away": "VS",
             "opponent": "Hamline"
           }
         ]
@@ -688,7 +742,7 @@
       "opponent_schedule": {
         "team": "Wis.-Superior",
         "source": "auto",
-        "game_count": 5,
+        "game_count": 14,
         "games": [
           {
             "game_id": "6660851",
@@ -718,6 +772,60 @@
             "game_id": "6671568",
             "date": "Jan. 16",
             "home_away": "VS",
+            "opponent": "Martin Luther"
+          },
+          {
+            "game_id": "6671569",
+            "date": "Jan. 20",
+            "home_away": "AT",
+            "opponent": "Northwestern-St. Paul"
+          },
+          {
+            "game_id": "6671570",
+            "date": "Jan. 23",
+            "home_away": "AT",
+            "opponent": "Minn.-Morris"
+          },
+          {
+            "game_id": "6671571",
+            "date": "Jan. 27",
+            "home_away": "VS",
+            "opponent": "Crown (MN)"
+          },
+          {
+            "game_id": "6671572",
+            "date": "Jan. 30",
+            "home_away": "VS",
+            "opponent": "Bethany Lutheran"
+          },
+          {
+            "game_id": "6671574",
+            "date": "Feb. 3",
+            "home_away": "AT",
+            "opponent": "North Central (MN)"
+          },
+          {
+            "game_id": "6671576",
+            "date": "Feb. 6",
+            "home_away": "VS",
+            "opponent": "Northwestern-St. Paul"
+          },
+          {
+            "game_id": "6671578",
+            "date": "Feb. 10",
+            "home_away": "AT",
+            "opponent": "Crown (MN)"
+          },
+          {
+            "game_id": "6671579",
+            "date": "Feb. 17",
+            "home_away": "VS",
+            "opponent": "Minn.-Morris"
+          },
+          {
+            "game_id": "6671580",
+            "date": "Feb. 20",
+            "home_away": "AT",
             "opponent": "Martin Luther"
           }
         ]

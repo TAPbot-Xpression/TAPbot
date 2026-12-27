@@ -1,8 +1,8 @@
 {
-  "last_scan": "2026-12-27T19:22:40.335047+00:00",
-  "last_updated": "2026-12-23T17:00:13.035427+00:00",
-  "updated_at": "2026-12-23T17:00:13.035427+00:00",
-  "generated_at": "2026-12-23T17:00:13.035427+00:00",
+  "last_scan": "2026-12-27T19:48:27.288900+00:00",
+  "last_updated": "2026-12-27T19:48:27.288900+00:00",
+  "updated_at": "2026-12-27T19:48:27.288900+00:00",
+  "generated_at": "2026-12-27T19:48:27.288900+00:00",
   "team": "St. Thomas (MN)",
   "sports": {
     "football": {
@@ -1906,8 +1906,141 @@
       "opponent_scores": {
         "team": "St. Olaf",
         "source": "auto",
-        "game_count": 0,
-        "games": []
+        "game_count": 12,
+        "games": [
+          {
+            "game_id": "6667615",
+            "date": "Nov. 6",
+            "date_iso": "2026-11-06",
+            "home_away": "AT",
+            "opponent": "Wis.-Superior",
+            "my_score": 81,
+            "opp_score": 82,
+            "outcome": "L",
+            "score": "81-82"
+          },
+          {
+            "game_id": "6660470",
+            "date": "Nov. 7",
+            "date_iso": "2026-11-07",
+            "home_away": "AT",
+            "opponent": "Wis.-La Crosse",
+            "my_score": 74,
+            "opp_score": 80,
+            "outcome": "L",
+            "score": "74-80"
+          },
+          {
+            "game_id": "6660479",
+            "date": "Nov. 11",
+            "date_iso": "2026-11-11",
+            "home_away": "AT",
+            "opponent": "Wis.-Stevens Point",
+            "my_score": 49,
+            "opp_score": 64,
+            "outcome": "L",
+            "score": "49-64"
+          },
+          {
+            "game_id": "6671542",
+            "date": "Nov. 13",
+            "date_iso": "2026-11-13",
+            "home_away": "VS",
+            "opponent": "UW-River Falls",
+            "my_score": 58,
+            "opp_score": 76,
+            "outcome": "L",
+            "score": "58-76"
+          },
+          {
+            "game_id": "6671736",
+            "date": "Nov. 18",
+            "date_iso": "2026-11-18",
+            "home_away": "AT",
+            "opponent": "Crown (MN)",
+            "my_score": 82,
+            "opp_score": 76,
+            "outcome": "W",
+            "score": "82-76"
+          },
+          {
+            "game_id": "6672123",
+            "date": "Nov. 21",
+            "date_iso": "2026-11-21",
+            "home_away": "AT",
+            "opponent": "Northwestern-St. Paul",
+            "my_score": 72,
+            "opp_score": 84,
+            "outcome": "L",
+            "score": "72-84"
+          },
+          {
+            "game_id": "6660471",
+            "date": "Nov. 24",
+            "date_iso": "2026-11-24",
+            "home_away": "VS",
+            "opponent": "Luther",
+            "my_score": 55,
+            "opp_score": 60,
+            "outcome": "L",
+            "score": "55-60"
+          },
+          {
+            "game_id": "6671649",
+            "date": "Nov. 30",
+            "date_iso": "2026-11-30",
+            "home_away": "VS",
+            "opponent": "Wis.-Eau Claire",
+            "my_score": 52,
+            "opp_score": 82,
+            "outcome": "L",
+            "score": "52-82"
+          },
+          {
+            "game_id": "6660472",
+            "date": "Dec. 2",
+            "date_iso": "2026-12-02",
+            "home_away": "AT",
+            "opponent": "St. Scholastica",
+            "my_score": 75,
+            "opp_score": 64,
+            "outcome": "W",
+            "score": "75-64"
+          },
+          {
+            "game_id": "6669238",
+            "date": "Dec. 5",
+            "date_iso": "2026-12-05",
+            "home_away": "AT",
+            "opponent": "Saint John's (MN)",
+            "my_score": 65,
+            "opp_score": 101,
+            "outcome": "L",
+            "score": "65-101"
+          },
+          {
+            "game_id": "6660388",
+            "date": "Dec. 9",
+            "date_iso": "2026-12-09",
+            "home_away": "VS",
+            "opponent": "Concordia-M'head",
+            "my_score": 73,
+            "opp_score": 56,
+            "outcome": "W",
+            "score": "73-56"
+          },
+          {
+            "game_id": "6660480",
+            "date": "Dec. 12",
+            "date_iso": "2026-12-12",
+            "home_away": "AT",
+            "opponent": "Wartburg",
+            "my_score": 69,
+            "opp_score": 85,
+            "outcome": "L",
+            "score": "69-85"
+          }
+        ]
       }
     },
     "womens_basketball": {
@@ -2061,8 +2194,141 @@
       "opponent_scores": {
         "team": "Wis.-Superior",
         "source": "auto",
-        "game_count": 0,
-        "games": []
+        "game_count": 12,
+        "games": [
+          {
+            "game_id": "6667662",
+            "date": "Nov. 6",
+            "date_iso": "2026-11-06",
+            "home_away": "AT",
+            "opponent": "Lawrence",
+            "my_score": 48,
+            "opp_score": 66,
+            "outcome": "L",
+            "score": "48-66"
+          },
+          {
+            "game_id": "6671545",
+            "date": "Nov. 12",
+            "date_iso": "2026-11-12",
+            "home_away": "VS",
+            "opponent": "St. Scholastica",
+            "my_score": 58,
+            "opp_score": 65,
+            "outcome": "L",
+            "score": "58-65"
+          },
+          {
+            "game_id": "6670731",
+            "date": "Nov. 14",
+            "date_iso": "2026-11-14",
+            "home_away": "VS",
+            "opponent": "Hamline",
+            "my_score": 48,
+            "opp_score": 56,
+            "outcome": "L",
+            "score": "48-56"
+          },
+          {
+            "game_id": "6671548",
+            "date": "Nov. 18",
+            "date_iso": "2026-11-18",
+            "home_away": "AT",
+            "opponent": "Wis.-Stevens Point",
+            "my_score": 52,
+            "opp_score": 78,
+            "outcome": "L",
+            "score": "52-78"
+          },
+          {
+            "game_id": "6671550",
+            "date": "Nov. 21",
+            "date_iso": "2026-11-21",
+            "home_away": "VS",
+            "opponent": "St. Catherine",
+            "my_score": 58,
+            "opp_score": 65,
+            "outcome": "L",
+            "score": "58-65"
+          },
+          {
+            "game_id": "6671552",
+            "date": "Nov. 24",
+            "date_iso": "2026-11-24",
+            "home_away": "VS",
+            "opponent": "Macalester",
+            "my_score": 55,
+            "opp_score": 56,
+            "outcome": "L",
+            "score": "55-56"
+          },
+          {
+            "game_id": "6671553",
+            "date": "Dec. 1",
+            "date_iso": "2026-12-01",
+            "home_away": "AT",
+            "opponent": "Wis.-Stout",
+            "my_score": 42,
+            "opp_score": 71,
+            "outcome": "L",
+            "score": "42-71"
+          },
+          {
+            "game_id": "6671555",
+            "date": "Dec. 5",
+            "date_iso": "2026-12-05",
+            "home_away": "VS",
+            "opponent": "Bethany Lutheran",
+            "my_score": 68,
+            "opp_score": 62,
+            "outcome": "W",
+            "score": "68-62"
+          },
+          {
+            "game_id": "6671556",
+            "date": "Dec. 9",
+            "date_iso": "2026-12-09",
+            "home_away": "AT",
+            "opponent": "North Central (MN)",
+            "my_score": 64,
+            "opp_score": 77,
+            "outcome": "L",
+            "score": "64-77"
+          },
+          {
+            "game_id": "6671557",
+            "date": "Dec. 12",
+            "date_iso": "2026-12-12",
+            "home_away": "AT",
+            "opponent": "Crown (MN)",
+            "my_score": 86,
+            "opp_score": 92,
+            "outcome": "L",
+            "score": "86-92"
+          },
+          {
+            "game_id": "6671559",
+            "date": "Dec. 16",
+            "date_iso": "2026-12-16",
+            "home_away": "VS",
+            "opponent": "Northwestern-St. Paul",
+            "my_score": 61,
+            "opp_score": 52,
+            "outcome": "W",
+            "score": "61-52"
+          },
+          {
+            "game_id": "6671562",
+            "date": "Dec. 19",
+            "date_iso": "2026-12-19",
+            "home_away": "AT",
+            "opponent": "Martin Luther",
+            "my_score": 67,
+            "opp_score": 64,
+            "outcome": "W",
+            "score": "67-64"
+          }
+        ]
       }
     },
     "baseball": {
