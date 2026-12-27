@@ -12,16 +12,15 @@ Outputs (all in docs/schedulers/):
   3. last_scan.json     : run telemetry (last_scan / last_updated / sports updated).
 
 Performance & Optimization Safeguards:
-  - Smart Off-Season Skipping:
-      * Upcoming: If today is > 14 days before season opening day and schedule-alt is empty,
-        skips scanning 150+ future calendar days day-by-day.
-      * Past Scores: If today < season opening day, past score scans are skipped entirely.
-      * Finished Seasons: If season ended > 14 days ago and prior scores exist, skips full
-        rescans and preserves last known final scores.
-  - Targeted Non-D1 (D2 / D3) Opponent Discovery:
-      * If St. Thomas's upcoming home opponent has 0-1 upcoming games from the primary D1/FCS feed,
-        performs a fast targeted scan across D3 & D2 division scoreboards for the next 21 days
-        so D3 opponents (e.g. St. Olaf, North Central) populate with upcoming games.
+  - Smart Off-Season & Finished Season Stoppers:
+      * Pre-Season: If today < season start, skips past scores completely.
+      * Finished / Off-Season: If today > season end + grace days, skips all past scoreboard
+        rescans (for Football, Volleyball, Men's & Women's Soccer) and immediately preserves
+        last known good scores.
+      * If today > season end, upcoming schedule scanning is skipped entirely.
+  - Deep D2 / D3 Opponent Resolution (Past Scores & Full Upcoming Schedules):
+      * When an in-season upcoming home opponent is identified (e.g. St. Olaf, Wis.-Superior),
+        resolves their schedule and past scores across D3/D2 feeds without redundant scans.
   - Active Rate Limiting & Transient Retries.
   - Atomic File Writes (.tmp + os.replace).
   - Dual Timestamps (last_scan vs last_updated).
@@ -51,7 +50,6 @@ MAX_GAMES = None                           # None = pull all upcoming games thro
 DELAY = 0.35                               # public API limit: ~3 requests/sec
 SEASON_END_GRACE_DAYS = 14                 # after this, don't rescan a finished season's scores
 SEASON_PRE_OPEN_SCAN_DAYS = 14             # don't deep-scan day-by-day until within 14 days of opening day
-LOWER_DIV_OPP_SCAN_DAYS = 21               # days forward to check D2/D3 feeds if opponent has no games in D1
 
 # Game states that mean "not finished" (scoreboard gameState values, upper-cased)
 NOT_FINAL_STATES = {
@@ -91,7 +89,7 @@ CONFIG_FALLBACK = SCRIPT_DIR / "config.txt"       # fallback if config_all.txt i
 
 # Complete Sport Matrix
 SPORTS = [
-    # Fall
+    # Fall (Out of season by late Dec)
     {"key": "football",           "name": "Football",           "path": "football",         "division": "fcs",
      "scan": "week", "weeks": range(1, 17), "start": (8, 25, 0), "end": (12, 10, 0), "alt_year_offset": 0},
     {"key": "volleyball",         "name": "Volleyball",         "path": "volleyball-women", "division": "d1",
@@ -101,7 +99,7 @@ SPORTS = [
     {"key": "womens_soccer",      "name": "Women's Soccer",     "path": "soccer-women",     "division": "d1",
      "scan": "date", "start": (8, 15, 0), "end": (12, 10, 0), "alt_year_offset": 0},
 
-    # Winter
+    # Winter (Active in-season)
     {"key": "mens_hockey",        "name": "Men's Hockey",       "path": "icehockey-men",    "division": "d1",
      "scan": "date", "start": (10, 1, 0), "end": (4, 15, 1), "alt_year_offset": 0},
     {"key": "womens_hockey",      "name": "Women's Hockey",     "path": "icehockey-women",  "division": "d1",
@@ -111,7 +109,7 @@ SPORTS = [
     {"key": "womens_basketball",  "name": "Women's Basketball", "path": "basketball-women", "division": "d1",
      "scan": "date", "start": (11, 1, 0), "end": (3, 31, 1), "alt_year_offset": 0},
 
-    # Spring / Diamond Sports
+    # Spring / Diamond Sports (Pre-season in Dec/Jan)
     {"key": "baseball",           "name": "Baseball",           "path": "baseball",         "division": "d1",
      "scan": "date", "start": (2, 1, 1),  "end": (6, 30, 1), "alt_year_offset": 1},
     {"key": "softball",           "name": "Softball",           "path": "softball",         "division": "d1",
@@ -533,18 +531,19 @@ def fetch_day(sport: Dict[str, Any], day: date, records: Dict[str, Any], divisio
     return True
 
 
-def scan_past_dates(sport: Dict[str, Any], season: int, today: date, records: Dict[str, Any]) -> int:
+def scan_past_dates(sport: Dict[str, Any], season: int, today: date, records: Dict[str, Any], division: Optional[str] = None) -> int:
     """Scan every daily scoreboard from season start through TODAY (final scores)."""
     start, end = scan_window(sport, season)
     day, last = start, min(today, end)
     total = (last - day).days + 1
-    logger.info("[%s] Scanning %d past day(s) (%s -> %s) for final scores...", sport["name"], total, day, last)
+    div_lbl = f" ({division})" if division else ""
+    logger.info("[%s] Scanning %d past day(s)%s (%s -> %s) for final scores...", sport["name"], total, div_lbl, day, last)
 
     failures = 0
     i = 0
     while day <= last:
         i += 1
-        if not fetch_day(sport, day, records):
+        if not fetch_day(sport, day, records, division=division):
             failures += 1
         if i % 25 == 0:
             logger.info("[%s]   ...%d/%d days checked", sport["name"], i, total)
@@ -561,6 +560,7 @@ def scan_upcoming_dates(
     override: Optional[str],
     first_day: date,
     active_dates: Optional[List[date]] = None,
+    division: Optional[str] = None,
 ) -> None:
     """Scan forward for upcoming games. Uses schedule-alt active dates if present, else falls back to day-by-day."""
     start, end = scan_window(sport, season)
@@ -582,7 +582,7 @@ def scan_upcoming_dates(
         logger.info("[%s] Scanning %d active game day(s) from calendar (%s -> %s)...",
                     sport["name"], len(target_dates), first_day, end)
         for day in target_dates:
-            fetch_day(sport, day, records)
+            fetch_day(sport, day, records, division=division)
             if is_enough(list(records.values()), today, limit, override):
                 break
         return
@@ -595,7 +595,7 @@ def scan_upcoming_dates(
     i = 0
     while day <= end:
         i += 1
-        fetch_day(sport, day, records)
+        fetch_day(sport, day, records, division=division)
         if is_enough(list(records.values()), today, limit, override):
             break
         if i % 25 == 0:
@@ -603,41 +603,63 @@ def scan_upcoming_dates(
         day += timedelta(days=1)
 
 
-def scan_lower_divisions_for_opponent(
+def resolve_lower_division_opponent(
     sport: Dict[str, Any],
     opp: Dict[str, Any],
     season: int,
     today: date,
     records: Dict[str, Any],
+    want_past: bool = True,
 ) -> None:
     """
-    Targeted scan across D3 and D2 scoreboards for the next N days when an upcoming
-    home opponent (e.g. St. Olaf, North Central) belongs to a lower division.
+    When an in-season opponent belongs to D3 or D2 (e.g. St. Olaf, Wis.-Superior),
+    pulls their past scores and remaining season games from their division.
     """
     if sport.get("scan") == "week" or sport.get("division") not in ("d1", "fcs"):
         return
 
     opp_matcher = matcher_for_team(opp)
     opp_name = opp.get("name") or "Opponent"
-    start_date = today
-    end_date = today + timedelta(days=LOWER_DIV_OPP_SCAN_DAYS)
+    year = season + sport["alt_year_offset"]
+    start, end = scan_window(sport, season)
 
-    logger.info("[%s] Opponent '%s' has limited/no D1 future games. Running targeted D3/D2 scan (%s -> %s)...",
-                sport["name"], opp_name, start_date, end_date)
+    logger.info("[%s] Resolving non-D1 opponent '%s' across D3/D2 feeds...", sport["name"], opp_name)
 
-    # Check D3 first (most likely for MIAC / UMAC St. Thomas local opponents), then D2
     for target_div in ("d3", "d2"):
-        day = start_date
-        found_any = False
-        while day <= end_date:
-            fetch_day(sport, day, records, division=target_div)
-            # Check if this day brought in an opponent game
-            if any(opp_matcher(t) for r in records.values() for t in r.get("teams", []) if r.get("gdate") == day):
-                found_any = True
-            day += timedelta(days=1)
-        if found_any:
-            logger.info("[%s] Successfully retrieved future schedule for '%s' from %s scoreboard.",
-                        sport["name"], opp_name, target_div.upper())
+        # 1. Try fast schedule-alt for this division
+        alt_path = f"/schedule-alt/{sport['path']}/{target_div}/{year}"
+        cal_dates: List[date] = []
+        try:
+            alt_data = get_json(alt_path)
+            if alt_data:
+                for rec in extract_games(alt_data):
+                    records[rec["id"]] = rec
+                cal_dates = extract_calendar_dates(alt_data)
+                logger.info("[%s] Loaded %s schedule-alt with %d calendar dates.", sport["name"], target_div.upper(), len(cal_dates))
+        except Exception as e:
+            logger.debug("[%s] %s schedule-alt failed: %s", sport["name"], target_div, e)
+
+        # 2. Check if we have past and future games now
+        opp_past = [r for r in records.values() if any(opp_matcher(t) for t in r["teams"])
+                    and (r["gdate"] is not None and r["gdate"] < today)]
+        opp_future = [r for r in records.values() if any(opp_matcher(t) for t in r["teams"])
+                      and (r["gdate"] is None or r["gdate"] >= today)]
+
+        # If schedule-alt didn't yield enough past/future, scan division scoreboards
+        if want_past and len(opp_past) == 0 and today >= start:
+            logger.info("[%s] Scanning %s past scoreboards for '%s'...", sport["name"], target_div.upper(), opp_name)
+            scan_past_dates(sport, season, today, records, division=target_div)
+
+        if len(opp_future) <= 2 and today <= end:
+            logger.info("[%s] Scanning %s upcoming scoreboards through %s for '%s'...",
+                        sport["name"], target_div.upper(), end, opp_name)
+            scan_upcoming_dates(sport, season, today, None, records, None,
+                                first_day=today, active_dates=cal_dates, division=target_div)
+
+        matched_games = [r for r in records.values() if any(opp_matcher(t) for t in r["teams"])]
+        if len(matched_games) >= 2:
+            logger.info("[%s] Found %d total games for '%s' in %s.",
+                        sport["name"], len(matched_games), opp_name, target_div.upper())
             break
 
 
@@ -675,10 +697,14 @@ def collect_sport(
     records: Dict[str, Any] = {}
     past_mode = "full"
     active_dates: List[date] = []
+    start, end = scan_window(sport, season)
+    is_season_finished = today > end
+    is_season_pre_start = today < start
+
     logger.info("Processing %s...", sport["name"])
 
-    # 1) schedule-alt (calendar & game discovery)
-    if not scan_only:
+    # 1) schedule-alt (calendar & game discovery) - skip if season has already ended
+    if not scan_only and not is_season_finished:
         year = season + sport["alt_year_offset"]
         path = f"/schedule-alt/{sport['path']}/{sport['division']}/{year}"
         try:
@@ -695,11 +721,10 @@ def collect_sport(
         except Exception as e:
             logger.warning("[%s] schedule-alt failed: %s", sport["name"], e)
 
-    # 2) Scoreboard scans
+    # 2) Scoreboard scans with hard stoppers for off-season & completed sports
     if sport.get("scan") == "week":
-        start, end = scan_window(sport, season)
-        if has_prior_scores and today > end + timedelta(days=SEASON_END_GRACE_DAYS):
-            logger.info("[%s] Season ended %s - keeping previously saved scores (skipping rescan).", sport["name"], end)
+        if is_season_finished and has_prior_scores:
+            logger.info("[%s] Season ended %s - keeping previously saved scores (skipping all rescans).", sport["name"], end)
             past_mode = "skipped"
         elif want_past or not is_enough(list(records.values()), today, limit, override):
             failures = scan_weeks(sport, season, today, limit, records, override, scan_all=want_past)
@@ -709,16 +734,15 @@ def collect_sport(
         if not want_past:
             past_mode = "skipped"
     else:
-        start, end = scan_window(sport, season)
         past_scanned = False
 
         if not want_past:
             past_mode = "skipped"
-        elif today < start:
+        elif is_season_pre_start:
             logger.info("[%s] Season starts %s - no past games yet (skipping score scan).", sport["name"], start)
             past_mode = "skipped"
-        elif has_prior_scores and today > end + timedelta(days=SEASON_END_GRACE_DAYS):
-            logger.info("[%s] Season ended %s - keeping previously saved scores (skipping rescan).", sport["name"], end)
+        elif is_season_finished and has_prior_scores:
+            logger.info("[%s] Season ended %s - keeping previously saved scores (skipping all rescans).", sport["name"], end)
             past_mode = "skipped"
         else:
             failures = scan_past_dates(sport, season, today, records)
@@ -727,23 +751,27 @@ def collect_sport(
                 past_mode = "partial"
                 logger.warning("[%s] %d day(s) failed to load - merging with previous scores.", sport["name"], failures)
 
-        if not is_enough(list(records.values()), today, limit, override):
+        # Scan upcoming only if season is still ongoing/upcoming
+        if not is_season_finished and not is_enough(list(records.values()), today, limit, override):
             first_day = today + timedelta(days=1) if past_scanned else today
             scan_upcoming_dates(sport, season, today, limit, records, override, first_day, active_dates)
 
-    # 3) Check opponent upcoming games; trigger targeted D3/D2 scan if needed
+    # 3) Check opponent: if sport is in season and home opponent has minimal D1 data, resolve across D3/D2
     recs = list(records.values())
-    opp = pick_opponent(recs, today, override, warn=True)
+    opp = pick_opponent(recs, today, override, warn=True) if not is_season_finished else None
+
     if opp is not None:
         opp_matcher = matcher_for_team(opp)
         opp_upcoming_count = sum(1 for r in recs if any(opp_matcher(t) for t in r["teams"])
                                  and (r["gdate"] is None or r["gdate"] >= today))
-        if opp_upcoming_count <= 1:
-            scan_lower_divisions_for_opponent(sport, opp, season, today, records)
+        opp_past_count = sum(1 for r in recs if any(opp_matcher(t) for t in r["teams"])
+                             and (r["gdate"] is not None and r["gdate"] < today))
+        if opp_upcoming_count <= 2 or (want_past and opp_past_count == 0):
+            resolve_lower_division_opponent(sport, opp, season, today, records, want_past=want_past)
             recs = list(records.values())
 
     # 4) Build outputs
-    st_upcoming = games_for(recs, is_st_thomas, today, limit)
+    st_upcoming = games_for(recs, is_st_thomas, today, limit) if not is_season_finished else []
     st_past = scores_for(recs, is_st_thomas, today)
 
     source = "config" if override else "auto"
@@ -780,7 +808,7 @@ def collect_sport(
         "opponent_upcoming": opp_upcoming_block,
         "opponent_past": opp_past_block,
         "past_mode": past_mode,
-        "success": bool(st_upcoming or st_past or recs),
+        "success": bool(st_upcoming or st_past or recs or is_season_finished),
     }
 
 
@@ -879,7 +907,8 @@ def write_payload(path: Path, existing: Dict[str, Any], body: Dict[str, Any], no
 
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "
+", encoding="utf-8")
     os.replace(tmp, path)
     return payload["last_updated"], changed
 
