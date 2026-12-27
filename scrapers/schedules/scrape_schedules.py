@@ -907,8 +907,7 @@ def write_payload(path: Path, existing: Dict[str, Any], body: Dict[str, Any], no
 
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "
-", encoding="utf-8")
+    tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     os.replace(tmp, path)
     return payload["last_updated"], changed
 
