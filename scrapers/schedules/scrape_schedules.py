@@ -18,6 +18,10 @@ Performance & Optimization Safeguards:
       * Past Scores: If today < season opening day, past score scans are skipped entirely.
       * Finished Seasons: If season ended > 14 days ago and prior scores exist, skips full
         rescans and preserves last known final scores.
+  - Targeted Non-D1 (D2 / D3) Opponent Discovery:
+      * If St. Thomas's upcoming home opponent has 0-1 upcoming games from the primary D1/FCS feed,
+        performs a fast targeted scan across D3 & D2 division scoreboards for the next 21 days
+        so D3 opponents (e.g. St. Olaf, North Central) populate with upcoming games.
   - Active Rate Limiting & Transient Retries.
   - Atomic File Writes (.tmp + os.replace).
   - Dual Timestamps (last_scan vs last_updated).
@@ -47,6 +51,7 @@ MAX_GAMES = None                           # None = pull all upcoming games thro
 DELAY = 0.35                               # public API limit: ~3 requests/sec
 SEASON_END_GRACE_DAYS = 14                 # after this, don't rescan a finished season's scores
 SEASON_PRE_OPEN_SCAN_DAYS = 14             # don't deep-scan day-by-day until within 14 days of opening day
+LOWER_DIV_OPP_SCAN_DAYS = 21               # days forward to check D2/D3 feeds if opponent has no games in D1
 
 # Game states that mean "not finished" (scoreboard gameState values, upper-cased)
 NOT_FINAL_STATES = {
@@ -513,13 +518,14 @@ def scan_window(sport: Dict[str, Any], season: int) -> Tuple[date, date]:
     return date(season + s[2], s[0], s[1]), date(season + e[2], e[0], e[1])
 
 
-def fetch_day(sport: Dict[str, Any], day: date, records: Dict[str, Any]) -> bool:
+def fetch_day(sport: Dict[str, Any], day: date, records: Dict[str, Any], division: Optional[str] = None) -> bool:
     """Load one daily scoreboard into `records`. Returns False only on a request failure."""
-    path = f"/scoreboard/{sport['path']}/{sport['division']}/{day:%Y/%m/%d}/all-conf"
+    div = division or sport["division"]
+    path = f"/scoreboard/{sport['path']}/{div}/{day:%Y/%m/%d}/all-conf"
     try:
         data = get_json(path)
     except Exception as e:
-        logger.debug("[%s] %s: failed (%s)", sport["name"], day, e)
+        logger.debug("[%s] %s (%s): failed (%s)", sport["name"], day, div, e)
         return False
     if data:
         for rec in extract_games(data):
@@ -595,6 +601,44 @@ def scan_upcoming_dates(
         if i % 25 == 0:
             logger.info("[%s]   ...%d/%d days checked", sport["name"], i, total)
         day += timedelta(days=1)
+
+
+def scan_lower_divisions_for_opponent(
+    sport: Dict[str, Any],
+    opp: Dict[str, Any],
+    season: int,
+    today: date,
+    records: Dict[str, Any],
+) -> None:
+    """
+    Targeted scan across D3 and D2 scoreboards for the next N days when an upcoming
+    home opponent (e.g. St. Olaf, North Central) belongs to a lower division.
+    """
+    if sport.get("scan") == "week" or sport.get("division") not in ("d1", "fcs"):
+        return
+
+    opp_matcher = matcher_for_team(opp)
+    opp_name = opp.get("name") or "Opponent"
+    start_date = today
+    end_date = today + timedelta(days=LOWER_DIV_OPP_SCAN_DAYS)
+
+    logger.info("[%s] Opponent '%s' has limited/no D1 future games. Running targeted D3/D2 scan (%s -> %s)...",
+                sport["name"], opp_name, start_date, end_date)
+
+    # Check D3 first (most likely for MIAC / UMAC St. Thomas local opponents), then D2
+    for target_div in ("d3", "d2"):
+        day = start_date
+        found_any = False
+        while day <= end_date:
+            fetch_day(sport, day, records, division=target_div)
+            # Check if this day brought in an opponent game
+            if any(opp_matcher(t) for r in records.values() for t in r.get("teams", []) if r.get("gdate") == day):
+                found_any = True
+            day += timedelta(days=1)
+        if found_any:
+            logger.info("[%s] Successfully retrieved future schedule for '%s' from %s scoreboard.",
+                        sport["name"], opp_name, target_div.upper())
+            break
 
 
 def scan_weeks(sport: Dict[str, Any], season: int, today: date, limit: Optional[int],
@@ -687,14 +731,22 @@ def collect_sport(
             first_day = today + timedelta(days=1) if past_scanned else today
             scan_upcoming_dates(sport, season, today, limit, records, override, first_day, active_dates)
 
+    # 3) Check opponent upcoming games; trigger targeted D3/D2 scan if needed
     recs = list(records.values())
+    opp = pick_opponent(recs, today, override, warn=True)
+    if opp is not None:
+        opp_matcher = matcher_for_team(opp)
+        opp_upcoming_count = sum(1 for r in recs if any(opp_matcher(t) for t in r["teams"])
+                                 and (r["gdate"] is None or r["gdate"] >= today))
+        if opp_upcoming_count <= 1:
+            scan_lower_divisions_for_opponent(sport, opp, season, today, records)
+            recs = list(records.values())
 
-    # 3) Build outputs
+    # 4) Build outputs
     st_upcoming = games_for(recs, is_st_thomas, today, limit)
     st_past = scores_for(recs, is_st_thomas, today)
 
     source = "config" if override else "auto"
-    opp = pick_opponent(recs, today, override, warn=True)
 
     if opp is None:
         note = (f"'{override}' was not found in the API data." if override
