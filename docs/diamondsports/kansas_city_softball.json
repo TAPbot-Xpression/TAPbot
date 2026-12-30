@@ -6,9 +6,9 @@
   "source": "https://kcroos.com/sports/softball/stats/2026",
   "source_roster": "https://kcroos.com/sports/softball/roster/print",
   "status": "ok",
-  "last_scan": "2026-12-29T17:10:20.458302+00:00",
-  "last_updated": "2026-12-18T15:15:23.994403+00:00",
-  "generated_at": "2026-12-18T15:15:23.994403+00:00",
+  "last_scan": "2026-12-30T04:41:19.800858+00:00",
+  "last_updated": "2026-12-30T04:41:19.800858+00:00",
+  "generated_at": "2026-12-30T04:41:19.800858+00:00",
   "players": [
     {
       "jersey_number": 0,
@@ -279,7 +279,7 @@
     },
     {
       "jersey_number": 22,
-      "player_name": "Ella Husak",
+      "player_name": "Ella Zoske",
       "position": "INF",
       "year": "JR",
       "batting_stats": {
@@ -557,7 +557,7 @@
     },
     {
       "number": "22",
-      "player": "Ella Husak",
+      "player": "Ella Zoske",
       "position": "INF",
       "year": "JR",
       "AVG": ".326",
@@ -871,7 +871,7 @@
     },
     {
       "number": "22",
-      "player": "Ella Husak",
+      "player": "Ella Zoske",
       "position": "INF",
       "year": "JR",
       "AVG": ".326",
@@ -1185,7 +1185,7 @@
     },
     "22": {
       "number": "22",
-      "player": "Ella Husak",
+      "player": "Ella Zoske",
       "position": "INF",
       "year": "JR",
       "AVG": ".326",
@@ -1499,7 +1499,7 @@
     },
     "22": {
       "number": "22",
-      "player": "Ella Husak",
+      "player": "Ella Zoske",
       "position": "INF",
       "year": "JR",
       "AVG": ".326",
