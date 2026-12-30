@@ -1,6 +1,6 @@
-name: Nightly Scrape All
+name: Scrape All Stats
 
-# Place this file at: .github/workflows/nightly.yml
+# Place this file at: .github/workflows/scrape_all.yml
 # Runs all scrapers sequentially every morning at 03:00 AM Central Time (09:00 UTC).
 # One schedule, one browser install, one commit at the end.
 
@@ -16,7 +16,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: nightly-scrape
+  group: scrape-all
   cancel-in-progress: false
 
 jobs:
