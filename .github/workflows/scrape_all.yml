@@ -64,6 +64,13 @@ jobs:
       # continue-on-error lets one failure skip nothing else. Each step has
       # an id so the final check can report failures, and its own timeout.
 
+      # ── 1. Soccer ────────────────────────────────────────────
+      - name: Scrape Soccer
+        id: soccer
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python scrapers/soccer/scrape_soccer.py
+      
       # ── 1. PFL Football ────────────────────────────────────────────
       - name: Scrape PFL Football
         id: football
@@ -147,13 +154,14 @@ jobs:
         run: |
           bad=""
           for r in \
-            "basketball=${{ steps.basketball.outcome }}" \
-            "hockey=${{ steps.hockey.outcome }}" \
+            "soccer=${{ steps.soccer.outcome }}" \
+            "football=${{ steps.football.outcome }}" \
             "volleyball=${{ steps.volleyball.outcome }}" \
+            "hockey=${{ steps.hockey.outcome }}" \
+            "basketball=${{ steps.basketball.outcome }}" \
             "diamond=${{ steps.diamond.outcome }}" \
             "standings=${{ steps.standings.outcome }}" \
-            "schedules=${{ steps.schedules.outcome }}" \
-            "football=${{ steps.football.outcome }}"; do
+            "schedules=${{ steps.schedules.outcome }}" ; do
             echo "$r"
             case "$r" in *=failure) bad=1 ;; esac
           done
