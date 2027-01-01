@@ -39,6 +39,11 @@
       --red:            #ef4444;
       --amber:          #f59e0b;
 
+      --live:           #10b981;
+      --stale:          #f59e0b;
+      --off:            #64748b;
+      --bad:            #ef4444;
+
       --radius:         12px;
       --radius-sm:      8px;
 
@@ -61,6 +66,11 @@
       --text:           #0f172a;
       --text-muted:     #475569;
       --text-faint:     #94a3b8;
+
+      --live:           #15803d;
+      --stale:          #b45309;
+      --off:            #64748b;
+      --bad:            #b91c1c;
 
       --gold-bg:        rgba(251, 191, 36, 0.22);
       --silver-bg:      rgba(148, 163, 184, 0.22);
@@ -192,6 +202,48 @@
       margin-top: 0.3rem;
       line-height: 1.4;
     }
+
+    /* ── Tally & Timestamp Pill Display ── */
+    .tally-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.65rem;
+      border-radius: 8px;
+      margin-top: 0.45rem;
+      white-space: nowrap;
+      width: fit-content;
+    }
+    .tally-pill i.tally-dot {
+      flex: 0 0 auto;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--text-faint);
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.05);
+    }
+    .tally-pill b { font-weight: 800; }
+    .tally-pill .tally-sep { color: var(--border-light); margin: 0 0.15rem; }
+    .tally-pill .tally-data { color: var(--text-muted); }
+    .tally-pill .tally-scan-text { color: var(--text-muted); }
+    .tally-pill[data-state="live"]  i.tally-dot { background: var(--live); box-shadow: 0 0 8px var(--live); animation: pulseDot 2.4s ease-in-out infinite; }
+    .tally-pill[data-state="stale"] i.tally-dot { background: var(--stale); box-shadow: 0 0 8px var(--stale); }
+    .tally-pill[data-state="off"]   i.tally-dot { background: var(--off); }
+    .tally-pill[data-state="bad"]   i.tally-dot { background: var(--bad); box-shadow: 0 0 8px var(--bad); }
+
+    .tally-pill[data-state="live"]  .tally-scan-text { color: var(--live); }
+    .tally-pill[data-state="stale"] .tally-scan-text { color: var(--stale); }
+    .tally-pill[data-state="off"]   .tally-scan-text { color: var(--off); }
+    .tally-pill[data-state="bad"]   .tally-scan-text { color: var(--bad); }
+
+    @keyframes pulseDot { 50% { opacity: 0.45; } }
 
     .header-right-controls { display: flex; flex-direction: column; align-items: flex-end; gap: 0.65rem; flex-shrink: 0; }
     .top-toolbar { display: flex; align-items: center; gap: 0.5rem; }
@@ -849,6 +901,14 @@
       <span class="wordmark-eyebrow" id="eyebrowText">Tommie Athletic Productions Broadcast Operations Tool · 2026-27 Season</span>
       <h1 id="pageTitle">NCHC Men's Hockey Stats</h1>
       <div class="meta" id="metaBar">Loading data…</div>
+      <div class="tally-pill" id="tallyHeaderPill" data-state="live" title="Data freshness telemetry">
+        <i class="tally-dot"></i>
+        <span id="tallyHeaderText">
+          <span class="tally-scan-text">Last Scan: <b>—</b></span>
+          <span class="tally-sep">|</span>
+          <span class="tally-data">Last Data Update: <b>—</b></span>
+        </span>
+      </div>
     </div>
 
     <div class="header-right-controls">
@@ -957,9 +1017,9 @@
       <div class="search-row">
         <div class="search-input-wrap">
           <span class="search-icon">#</span>
-          <input id="playerSearch" type="text" placeholder="00" autocomplete="off" aria-label="Player jersey number or name" />
+          <input id="playerSearch" type="text" placeholder="00 or Name" autocomplete="off" aria-label="Player jersey number or name" />
         </div>
-        <span class="search-hint">Enter a jersey # or click any player name in the table below to open Spotlight</span>
+        <span class="search-hint">Enter a jersey # / name or click any player in the table below to open Spotlight</span>
       </div>
     </section>
 
@@ -1064,13 +1124,13 @@
         { id: 'ohio_state_whockey',       name: 'Ohio State Buckeyes',      shortName: 'Ohio State',        color: '#dc2626', textColor: '#ffffff', acronym: 'OSU',  statsSiteUrl: 'https://ohiostatebuckeyes.com/sports/womens-ice-hockey/stats/2026-27', rosterSiteUrl: 'https://ohiostatebuckeyes.com/sports/womens-ice-hockey/roster/print' },
         { id: 'st_cloud_state_whockey',   name: 'St. Cloud State Huskies',  shortName: 'St. Cloud State',   color: '#a6192e', textColor: '#ffffff', acronym: 'SCSU', statsSiteUrl: 'https://scsuhuskies.com/sports/womens-ice-hockey/stats/2026-27', rosterSiteUrl: 'https://scsuhuskies.com/sports/womens-ice-hockey/roster/print' },
         { id: 'st_thomas_whockey',        name: 'St. Thomas Tommies',       shortName: 'St. Thomas',        color: '#8b5cf6', textColor: '#ffffff', acronym: 'UST',  statsSiteUrl: 'https://tommiesports.com/sports/whockey/stats/2026-27',        rosterSiteUrl: 'https://tommiesports.com/sports/whockey/roster/print' },
-        { id: 'wisconsin_whockey',        name: 'Wisconsin Badgers',        shortName: 'Wisconsin',         color: '#c5050c', textColor: '#ffffff', acronym: 'WIS',  statsSiteUrl: 'https://uwbadgers.com/sports/womens-ice-hockey/stats/2026-27', rosterSiteUrl: 'https://uwbadgers.com/sports/womens-ice-hockey/roster/print' },
+        { id: 'wisconsin_whockey',        name: 'Wisconsin Badgers',        shortName: 'Wisconsin',         color: '#c5050c', textColor: '#ffffff', acronym: 'WIS',  statsSiteUrl: 'https://uwbadgers.com/sports/womens-ice-hockey/stats/2026-27', rosterSiteUrl: 'https://uwbadgers.com/sports/womens-ice-hockey/roster?print=true' },
         { id: 'non_conf_whockey',         name: 'Non-Conf Opponent',        shortName: 'Non-Conf',          color: '#94a3b8', textColor: '#0b1220', acronym: 'NC',   nonConf: true, statsSiteUrl: '', rosterSiteUrl: '' }
       ]
     }
   };
 
-  // ── Stat Definitions ────────────────────────────────────────────────────────
+  // ── Team Stats Definitions (All Teams & Compare) ────────────────────────────
   const TEAM_STATS = [
     { key: 'goals_per_game',         group: 'Scoring & Offense', label: 'Goals / Game',           short: 'G/G',     dir: 'high', type: 'num', dec: 2 },
     { key: 'goals_against_per_game', group: 'Scoring & Offense', label: 'Goals Against / Game',   short: 'GA/G',    dir: 'low',  type: 'num', dec: 2 },
@@ -1138,6 +1198,101 @@
   let PLAYER_RANKS = {};
   let PLAYER_LOAD_TOKEN = 0;
 
+  // ── Timestamp Extraction Helpers ────────────────────────────────────────────
+  const SCAN_KEYS    = ['last_scan', 'generated_at', 'updated_at', 'scraped_at', 'timestamp', 'updated', 'as_of'];
+  const UPDATED_KEYS = ['last_updated', 'last_update', 'updated_at', 'generated_at', 'scraped_at', 'timestamp', 'updated', 'as_of'];
+
+  function pickStamp(o, keys) {
+    if (!o || typeof o !== 'object') return null;
+    for (const k of keys) {
+      if (o[k]) {
+        const t = Date.parse(o[k]);
+        if (!isNaN(t)) return { t, key: k, iso: o[k] };
+      }
+    }
+    return null;
+  }
+
+  function getTimestamps(obj) {
+    if (Array.isArray(obj)) obj = obj[0];
+    if (!obj || typeof obj !== 'object') return { scan: null, updated: null, scanIso: null, updatedIso: null };
+    let scan = pickStamp(obj, SCAN_KEYS);
+    let updated = pickStamp(obj, UPDATED_KEYS);
+    if (!scan || !updated) {
+      for (const v of Object.values(obj)) {
+        if (v && typeof v === 'object' && !Array.isArray(v)) {
+          if (!scan) scan = pickStamp(v, SCAN_KEYS);
+          if (!updated) updated = pickStamp(v, UPDATED_KEYS);
+          if (scan && updated) break;
+        }
+      }
+    }
+    return {
+      scan: scan ? scan.t : null,
+      updated: updated ? updated.t : null,
+      scanIso: scan ? scan.iso : null,
+      updatedIso: updated ? updated.iso : null
+    };
+  }
+
+  function resolveBestTimestamps(teamsList) {
+    if (!teamsList || !teamsList.length) return { scan: null, updated: null, scanIso: null, updatedIso: null };
+    const list = teamsList.map(t => {
+      const ts = getTimestamps(t.json || t);
+      return {
+        scan: ts.scan,
+        updated: ts.updated,
+        scanIso: ts.scanIso,
+        updatedIso: ts.updatedIso,
+        updVal: ts.updated || 0,
+        scanVal: ts.scan || 0
+      };
+    }).filter(x => x.scanVal > 0 || x.updVal > 0);
+
+    if (!list.length) return { scan: null, updated: null, scanIso: null, updatedIso: null };
+
+    // Sort primarily by updated desc, secondary by scan desc
+    list.sort((a, b) => (b.updVal - a.updVal) || (b.scanVal - a.scanVal));
+
+    const maxUpdated = list[0].updVal;
+    const windowMs = 3 * 60 * 1000; // 3 minute window
+    // Filter candidates within 3 min window of the top updated stamp
+    const topCandidates = list.filter(item => (maxUpdated - item.updVal) <= windowMs);
+    // Among these candidates, pick the one with the latest scan (or latest update)
+    topCandidates.sort((a, b) => (b.scanVal - a.scanVal) || (b.updVal - a.updVal));
+    return topCandidates[0];
+  }
+
+  function updateHeaderTimestamps(stamps) {
+    const pill = document.getElementById('tallyHeaderPill');
+    const textEl = document.getElementById('tallyHeaderText');
+    if (!pill || !textEl) return;
+
+    if (!stamps || (!stamps.scan && !stamps.updated)) {
+      pill.setAttribute('data-state', 'bad');
+      textEl.innerHTML = `<span class="tally-scan-text">Last Scan: <b>—</b></span><span class="tally-sep">|</span><span class="tally-data">Last Data Update: <b>—</b></span>`;
+      return;
+    }
+
+    const now = Date.now();
+    const scanTime = stamps.scan || stamps.updated;
+    const scanAgeHours = (now - scanTime) / 3600000;
+
+    let state = 'live';
+    if (scanAgeHours <= 26) state = 'live';
+    else if (scanAgeHours <= 48) state = 'stale';
+    else state = 'bad';
+
+    pill.setAttribute('data-state', state);
+
+    const scanFmt = fmtTime(stamps.scanIso || stamps.scan);
+    const updFmt  = fmtTime(stamps.updatedIso || stamps.updated);
+
+    textEl.innerHTML = `<span class="tally-scan-text">Last Scan: <b>${esc(scanFmt)}</b></span>` +
+                       `<span class="tally-sep">|</span>` +
+                       `<span class="tally-data">Last Data Update: <b>${esc(updFmt)}</b></span>`;
+  }
+
   // ── Helpers ─────────────────────────────────────────────────────────────────
   function esc(str) {
     return String(str === undefined || str === null ? '' : str)
@@ -1160,7 +1315,7 @@
   }
 
   function fmt(stat, raw) {
-    if (isMissing(raw)) return { main: '—', sub: '', missing: true };
+    if (isMissing(raw)) return { main: '—', missing: true };
     const s = String(raw).trim();
     const v = sortVal(stat, s);
     if (v === null) return { main: s };
@@ -1230,6 +1385,11 @@
     document.getElementById('btnViewTable').classList.toggle('active', v === 'table');
     document.getElementById('btnViewCompare').classList.toggle('active', v === 'compare');
     document.getElementById('btnViewPlayers').classList.toggle('active', v === 'players');
+
+    if (v === 'table' || v === 'compare') {
+      const best = resolveBestTimestamps(loadedTeams());
+      updateHeaderTimestamps(best);
+    }
 
     if (v === 'compare') renderCompare();
     if (v === 'players') {
@@ -1602,6 +1762,12 @@
       const data = await res.json();
       if (token !== PLAYER_LOAD_TOKEN) return;
 
+      // Update Player View Header Timestamps to this specific team
+      if (view === 'players') {
+        const teamTs = getTimestamps(data);
+        updateHeaderTimestamps(teamTs);
+      }
+
       const teamDisplayName = (isNonConf && data.team && data.team !== 'Non-Conf')
         ? `${data.team} (Non-Conf)`
         : (data.team || team.name);
@@ -1883,6 +2049,10 @@
     if (!ids.includes(cmpB) || cmpB === cmpA) cmpB = confFirst.find(id => id !== cmpA) || ids.find(id => id !== cmpA);
 
     renderTeamTable();
+    if (view === 'table' || view === 'compare') {
+      const best = resolveBestTimestamps(loadedTeams());
+      updateHeaderTimestamps(best);
+    }
     if (view === 'compare') renderCompare();
     if (view === 'players') {
       renderPlayerTeamPills();
@@ -1893,11 +2063,9 @@
   function renderMetaAndStatus() {
     const ids = confIds();
     const cfg = TEAMS_CONFIG[CURRENT_DIVISION];
-    let updList = loadedTeams().map(t => t.json.last_updated || t.json.generated_at).filter(Boolean).sort();
-    let upd = updList.length ? updList[updList.length - 1] : null;
 
     document.getElementById('metaBar').textContent =
-      `${ids.length} ${cfg.conferenceLabel} teams${DATA[cfg.teams.find(t=>t.nonConf).id] ? ' + non-conference opponent' : ''} · Updated: ${fmtTime(upd)}`;
+      `${ids.length} ${cfg.conferenceLabel} teams${DATA[cfg.teams.find(t=>t.nonConf).id] ? ' + non-conference opponent' : ''}`;
 
     const dot = document.getElementById('statusDot');
     const txt = document.getElementById('statusText');
