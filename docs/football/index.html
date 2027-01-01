@@ -40,6 +40,11 @@
       --red:            #ef4444;
       --amber:          #f59e0b;
 
+      --live:           #10b981;
+      --stale:          #f59e0b;
+      --off:            #64748b;
+      --bad:            #ef4444;
+
       --radius:         12px;
       --radius-sm:      8px;
 
@@ -63,6 +68,11 @@
       --text:           #0f172a;
       --text-muted:     #475569;
       --text-faint:     #94a3b8;
+
+      --live:           #15803d;
+      --stale:          #b45309;
+      --off:            #64748b;
+      --bad:            #b91c1c;
 
       --gold-bg:        rgba(251, 191, 36, 0.22);
       --silver-bg:      rgba(148, 163, 184, 0.22);
@@ -147,6 +157,48 @@
       margin-top: 0.3rem;
       line-height: 1.4;
     }
+
+    /* ── Tally & Timestamp Pill Display ── */
+    .tally-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.65rem;
+      border-radius: 8px;
+      margin-top: 0.45rem;
+      white-space: nowrap;
+      width: fit-content;
+    }
+    .tally-pill i.tally-dot {
+      flex: 0 0 auto;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--text-faint);
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.05);
+    }
+    .tally-pill b { font-weight: 800; }
+    .tally-pill .tally-sep { color: var(--border-light); margin: 0 0.15rem; }
+    .tally-pill .tally-data { color: var(--text-muted); }
+    .tally-pill .tally-scan-text { color: var(--text-muted); }
+    .tally-pill[data-state="live"]  i.tally-dot { background: var(--live); box-shadow: 0 0 8px var(--live); animation: pulseDot 2.4s ease-in-out infinite; }
+    .tally-pill[data-state="stale"] i.tally-dot { background: var(--stale); box-shadow: 0 0 8px var(--stale); }
+    .tally-pill[data-state="off"]   i.tally-dot { background: var(--off); }
+    .tally-pill[data-state="bad"]   i.tally-dot { background: var(--bad); box-shadow: 0 0 8px var(--bad); }
+
+    .tally-pill[data-state="live"]  .tally-scan-text { color: var(--live); }
+    .tally-pill[data-state="stale"] .tally-scan-text { color: var(--stale); }
+    .tally-pill[data-state="off"]   .tally-scan-text { color: var(--off); }
+    .tally-pill[data-state="bad"]   .tally-scan-text { color: var(--bad); }
+
+    @keyframes pulseDot { 50% { opacity: 0.45; } }
 
     .header-right-controls { display: flex; flex-direction: column; align-items: flex-end; gap: 0.65rem; flex-shrink: 0; }
     .top-toolbar { display: flex; align-items: center; gap: 0.5rem; }
@@ -625,6 +677,14 @@
       <span class="wordmark-eyebrow">Tommie Athletic Productions Broadcast Operations Tool · 2026 Season</span>
       <h1>Pioneer Football League Team Stats</h1>
       <div class="meta" id="metaBar">Loading data…</div>
+      <div class="tally-pill" id="tallyHeaderPill" data-state="live" title="Data freshness telemetry">
+        <i class="tally-dot"></i>
+        <span id="tallyHeaderText">
+          <span class="tally-scan-text">Last Scan: <b>—</b></span>
+          <span class="tally-sep">|</span>
+          <span class="tally-data">Last Data Update: <b>—</b></span>
+        </span>
+      </div>
     </div>
 
     <div class="header-right-controls">
@@ -744,8 +804,8 @@
     { key: 'third_down_pct',   group: 'Possession',       label: '3rd Down %',            short: '3rd %',     dir: 'high', type: 'pct' },
     { key: 'fourth_down_pct',  group: 'Possession',       label: '4th Down %',            short: '4th %',     dir: 'high', type: 'pct' },
     { key: 'fumbles_lost',     group: 'Fumbles & Sacks',  label: 'Fumbles-Lost',          short: 'Fum-Lost',  dir: 'low',  type: 'pair',  part: 1, note: 'Shown as fumbles-lost. Ranked by fumbles lost (fewer is better).' },
-    { key: 'sacks_yds_lost',   group: 'Fumbles & Sacks',  label: 'Sacks-Yards (Defense)', short: 'Sacks-Yds', dir: 'high', type: 'pair',  part: 0, note: 'Sacks made by the team\u2019s defense and yards lost by opponents. Matches the Sacks-YDS total in the site\u2019s defensive table. Ranked by sacks (more is better).' },
-    { key: 'rz_att_scores',    group: 'Red Zone',         label: 'Red Zone Scores',       short: 'RZ Scores', dir: 'high', type: 'ratio', note: 'Scores-attempts. Ranked by conversion rate. The sites label this row \u201cAttempts-Scores\u201d but the first number is scores.' },
+    { key: 'sacks_yds_lost',   group: 'Fumbles & Sacks',  label: 'Sacks-Yards (Defense)', short: 'Sacks-Yds', dir: 'high', type: 'pair',  part: 0, note: 'Sacks made by the team’s defense and yards lost by opponents. Matches the Sacks-YDS total in the site’s defensive table. Ranked by sacks (more is better).' },
+    { key: 'rz_att_scores',    group: 'Red Zone',         label: 'Red Zone Scores',       short: 'RZ Scores', dir: 'high', type: 'ratio', note: 'Scores-attempts. Ranked by conversion rate. The sites label this row “Attempts-Scores” but the first number is scores.' },
     { key: 'rz_td',            group: 'Red Zone',         label: 'Red Zone TDs',          short: 'RZ TD',     dir: 'high', type: 'ratio', note: 'Touchdowns-attempts. Ranked by conversion rate.' }
   ];
   const STAT_BY_KEY = Object.fromEntries(STATS.map(s => [s.key, s]));
@@ -758,13 +818,105 @@
   // ── State ───────────────────────────────────────────────────────────────────
   let DATA = {};              // id -> { ...team, json }
   let FAILED = [];            // names of PFL teams whose JSON could not be loaded
-  let LAST_SCAN = null;         // docs/football/last_scan.json
+  let LAST_SCAN = null;       // docs/football/last_scan.json
   let view = 'table';
-  let sortKey = 'ppg';          // 'team' or a stat key
+  let sortKey = 'ppg';        // 'team' or a stat key
   let sortAsc = false;
   let cmpA = 'st_thomas';
   let cmpB = 'butler';
-  let lbKey = null;             // stat key currently shown in the leaderboard
+  let lbKey = null;           // stat key currently shown in the leaderboard
+
+  // ── Timestamp Extraction Helpers ────────────────────────────────────────────
+  const SCAN_KEYS    = ['last_scan', 'generated_at', 'updated_at', 'scraped_at', 'timestamp', 'updated', 'as_of'];
+  const UPDATED_KEYS = ['last_updated', 'last_update', 'updated_at', 'generated_at', 'scraped_at', 'timestamp', 'updated', 'as_of'];
+
+  function pickStamp(o, keys) {
+    if (!o || typeof o !== 'object') return null;
+    for (const k of keys) {
+      if (o[k]) {
+        const t = Date.parse(o[k]);
+        if (!isNaN(t)) return { t, key: k, iso: o[k] };
+      }
+    }
+    return null;
+  }
+
+  function getTimestamps(obj) {
+    if (Array.isArray(obj)) obj = obj[0];
+    if (!obj || typeof obj !== 'object') return { scan: null, updated: null, scanIso: null, updatedIso: null };
+    let scan = pickStamp(obj, SCAN_KEYS);
+    let updated = pickStamp(obj, UPDATED_KEYS);
+    if (!scan || !updated) {
+      for (const v of Object.values(obj)) {
+        if (v && typeof v === 'object' && !Array.isArray(v)) {
+          if (!scan) scan = pickStamp(v, SCAN_KEYS);
+          if (!updated) updated = pickStamp(v, UPDATED_KEYS);
+          if (scan && updated) break;
+        }
+      }
+    }
+    return {
+      scan: scan ? scan.t : null,
+      updated: updated ? updated.t : null,
+      scanIso: scan ? scan.iso : null,
+      updatedIso: updated ? updated.iso : null
+    };
+  }
+
+  function resolveBestTimestamps(teamsList) {
+    if (!teamsList || !teamsList.length) return { scan: null, updated: null, scanIso: null, updatedIso: null };
+    const list = teamsList.map(t => {
+      const ts = getTimestamps(t.json || t);
+      return {
+        scan: ts.scan,
+        updated: ts.updated,
+        scanIso: ts.scanIso,
+        updatedIso: ts.updatedIso,
+        updVal: ts.updated || 0,
+        scanVal: ts.scan || 0
+      };
+    }).filter(x => x.scanVal > 0 || x.updVal > 0);
+
+    if (!list.length) return { scan: null, updated: null, scanIso: null, updatedIso: null };
+
+    list.sort((a, b) => (b.updVal - a.updVal) || (b.scanVal - a.scanVal));
+
+    const maxUpdated = list[0].updVal;
+    const windowMs = 3 * 60 * 1000;
+    const topCandidates = list.filter(item => (maxUpdated - item.updVal) <= windowMs);
+    topCandidates.sort((a, b) => (b.scanVal - a.scanVal) || (b.updVal - a.updVal));
+    return topCandidates[0];
+  }
+
+  function updateHeaderTimestamps(stamps) {
+    const pill = document.getElementById('tallyHeaderPill');
+    const textEl = document.getElementById('tallyHeaderText');
+    if (!pill || !textEl) return;
+
+    if (!stamps || (!stamps.scan && !stamps.updated)) {
+      pill.setAttribute('data-state', 'bad');
+      textEl.innerHTML = `<span class="tally-scan-text">Last Scan: <b>—</b></span><span class="tally-sep">|</span><span class="tally-data">Last Data Update: <b>—</b></span>`;
+      return;
+    }
+
+    const now = Date.now();
+    const scanTime = stamps.scan || stamps.updated;
+    const scanAgeHours = (now - scanTime) / 3600000;
+
+    let state = 'live';
+    if (scanAgeHours <= 26) state = 'live';
+    else if (scanAgeHours <= 48) state = 'stale';
+    else state = 'bad';
+
+    pill.setAttribute('data-state', state);
+
+    const scanFmt = fmtTime(stamps.scanIso || stamps.scan);
+    const updFmt  = fmtTime(stamps.updatedIso || stamps.updated);
+
+    textEl.innerHTML = `<span class="tally-scan-text">Last Scan: <b>${esc(scanFmt)}</b></span>` +
+                       `<span class="tally-sep">|</span>` +
+                       `<span class="tally-data">Last Data Update: <b>${esc(updFmt)}</b></span>`;
+  }
 
   // ── Helpers ─────────────────────────────────────────────────────────────────
   function esc(str) {
@@ -1119,21 +1271,15 @@
       const res = await fetch(`last_scan.json?t=${stamp}`, { cache: 'no-store' });
       if (res.ok) LAST_SCAN = await res.json();
     } catch (e) {}
+
+    const best = resolveBestTimestamps(loadedTeams().concat(LAST_SCAN ? [{ json: LAST_SCAN }] : []));
+    updateHeaderTimestamps(best);
   }
 
   function renderMetaAndStatus() {
     const ids = pflIds();
-    let scan = LAST_SCAN && LAST_SCAN.last_scan, upd = LAST_SCAN && LAST_SCAN.last_updated;
-    if (!scan) {
-      const s = loadedTeams().map(t => t.json.last_scan).filter(Boolean).sort();
-      scan = s.length ? s[s.length - 1] : null;
-    }
-    if (!upd) {
-      const u = loadedTeams().map(t => t.json.last_updated).filter(Boolean).sort();
-      upd = u.length ? u[u.length - 1] : null;
-    }
     document.getElementById('metaBar').textContent =
-      `${ids.length} PFL team${ids.length === 1 ? '' : 's'}${DATA['non_conf_football'] ? ' + non-conference opponent' : ''} · Last checked ${fmtTime(scan)} · Stats last changed ${fmtTime(upd)}`;
+      `${ids.length} PFL team${ids.length === 1 ? '' : 's'}${DATA['non_conf_football'] ? ' + non-conference opponent' : ''}`;
 
     const partial = loadedTeams().filter(t => t.json.team_stats_status && t.json.team_stats_status !== 'ok');
     const dot = document.getElementById('statusDot');
