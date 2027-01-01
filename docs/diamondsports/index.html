@@ -35,6 +35,11 @@
       --red:            #ef4444;
       --amber:          #f59e0b;
 
+      --live:           #10b981;
+      --stale:          #f59e0b;
+      --off:            #64748b;
+      --bad:            #ef4444;
+
       --radius:         12px;
       --radius-sm:      8px;
 
@@ -58,6 +63,11 @@
       --text:           #0f172a;
       --text-muted:     #475569;
       --text-faint:     #94a3b8;
+
+      --live:           #15803d;
+      --stale:          #b45309;
+      --off:            #64748b;
+      --bad:            #b91c1c;
 
       --gold-bg:        rgba(251, 191, 36, 0.22);
       --silver-bg:      rgba(148, 163, 184, 0.22);
@@ -235,6 +245,48 @@
       line-height: 1.4;
     }
 
+    /* ── Tally & Timestamp Pill Display ── */
+    .tally-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.65rem;
+      border-radius: 8px;
+      margin-top: 0.45rem;
+      white-space: nowrap;
+      width: fit-content;
+    }
+    .tally-pill i.tally-dot {
+      flex: 0 0 auto;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--text-faint);
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.05);
+    }
+    .tally-pill b { font-weight: 800; }
+    .tally-pill .tally-sep { color: var(--border-light); margin: 0 0.15rem; }
+    .tally-pill .tally-data { color: var(--text-muted); }
+    .tally-pill .tally-scan-text { color: var(--text-muted); }
+    .tally-pill[data-state="live"]  i.tally-dot { background: var(--live); box-shadow: 0 0 8px var(--live); animation: pulseDot 2.4s ease-in-out infinite; }
+    .tally-pill[data-state="stale"] i.tally-dot { background: var(--stale); box-shadow: 0 0 8px var(--stale); }
+    .tally-pill[data-state="off"]   i.tally-dot { background: var(--off); }
+    .tally-pill[data-state="bad"]   i.tally-dot { background: var(--bad); box-shadow: 0 0 8px var(--bad); }
+
+    .tally-pill[data-state="live"]  .tally-scan-text { color: var(--live); }
+    .tally-pill[data-state="stale"] .tally-scan-text { color: var(--stale); }
+    .tally-pill[data-state="off"]   .tally-scan-text { color: var(--off); }
+    .tally-pill[data-state="bad"]   .tally-scan-text { color: var(--bad); }
+
+    @keyframes pulseDot { 50% { opacity: 0.45; } }
+
     /* ── Header Right Controls (Sport + Theme Switcher) ──────────────────────── */
     .header-right-controls {
       display: flex;
@@ -339,7 +391,7 @@
     .div-btn.active {
       background: linear-gradient(135deg, var(--team-primary) 0%, var(--surface-3) 100%);
       border-color: var(--team-accent);
-      color: #ffffff; /* Explicit white text across all modes */
+      color: #ffffff;
       box-shadow: 0 0 18px var(--team-glow), inset 0 1px 1px rgba(255,255,255,0.2);
       transform: scale(1.02);
     }
@@ -383,9 +435,9 @@
       align-items: center;
       padding: 0.25rem 0.55rem;
       border-radius: 6px;
-      background: var(--surface-3);          /* grey background */
+      background: var(--surface-3);
       border: 1px solid var(--border-light);
-      color: #10b981;                        /* green text */
+      color: #10b981;
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.75rem;
       font-weight: 700;
@@ -402,7 +454,6 @@
       box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
     }
 
-    /* Darker green in light mode so it stays readable on the light grey */
     [data-color-mode="light"] .excel-download-btn { color: #065f46; }
     [data-color-mode="light"] .excel-download-btn:hover,
     [data-color-mode="light"] .excel-download-btn:focus-visible { color: #ffffff; }
@@ -500,7 +551,7 @@
       font-family: 'JetBrains Mono', monospace;
       font-size: 1.45rem;
       font-weight: 700;
-      width: 130px;
+      width: 140px;
       padding: 0.5rem 0.85rem 0.5rem 2.35rem;
       text-align: center;
       transition: all 0.2s;
@@ -603,7 +654,7 @@
       font-size: 1.65rem;
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: #ffffff; /* Explicit crisp white text across all modes */
+      color: #ffffff;
     }
 
     .spotlight-sub {
@@ -956,7 +1007,7 @@
       text-decoration: underline;
     }
 
-    /* ── Responsive ──────────────────────────────────────────────────────────── */
+    /* ── Responsive ─────────────────────────────────────────────────────────── */
     @media (max-width: 980px) {
       .table-card-header { flex-wrap: wrap; }
       .table-card-header .toggle-group-wrap { width: 100%; }
@@ -988,6 +1039,14 @@
       <span class="wordmark-eyebrow" id="eyebrowText">Tommie Athletic Productions Broadcast Operations Tool · 2026-27 Season</span>
       <h1 id="pageTitle">Summit League Baseball Season Stats</h1>
       <div class="meta" id="metaBar">Loading data…</div>
+      <div class="tally-pill" id="tallyHeaderPill" data-state="live" title="Data freshness telemetry">
+        <i class="tally-dot"></i>
+        <span id="tallyHeaderText">
+          <span class="tally-scan-text">Last Scan: <b>—</b></span>
+          <span class="tally-sep">|</span>
+          <span class="tally-data">Last Data Update: <b>—</b></span>
+        </span>
+      </div>
     </div>
 
     <!-- Right Controls: Theme Toggle & Prominent Sport Switcher -->
@@ -1034,21 +1093,19 @@
         <span class="search-icon">#</span>
         <input
           id="playerSearch"
-          type="number"
-          min="0"
-          max="99"
-          placeholder="00"
+          type="text"
+          placeholder="00 or Name"
           autocomplete="off"
-          aria-label="Player jersey number"
+          aria-label="Player jersey number or name"
         />
       </div>
-      <span class="search-hint">Enter a jersey number or click any player's name in the table below</span>
+      <span class="search-hint">Enter a jersey number / name or click any player's name in the table below</span>
     </div>
   </section>
 
   <!-- Not Found Banner -->
   <div class="not-found" id="notFound">
-    No player found with that jersey number on this roster.
+    No player found with that jersey number or name on this roster.
   </div>
 
   <!-- Player Spotlight Card (Batting + Pitching) -->
@@ -1324,6 +1381,80 @@
   let RANKS = { batting: {}, pitching: {} };
   let LOAD_TOKEN = 0;
 
+  // ── Timestamp Extraction Helpers ────────────────────────────────────────────
+  const SCAN_KEYS    = ['last_scan', 'generated_at', 'updated_at', 'scraped_at', 'timestamp', 'updated', 'as_of'];
+  const UPDATED_KEYS = ['last_updated', 'last_update', 'updated_at', 'generated_at', 'scraped_at', 'timestamp', 'updated', 'as_of'];
+
+  function pickStamp(o, keys) {
+    if (!o || typeof o !== 'object') return null;
+    for (const k of keys) {
+      if (o[k]) {
+        const t = Date.parse(o[k]);
+        if (!isNaN(t)) return { t, key: k, iso: o[k] };
+      }
+    }
+    return null;
+  }
+
+  function getTimestamps(obj) {
+    if (Array.isArray(obj)) obj = obj[0];
+    if (!obj || typeof obj !== 'object') return { scan: null, updated: null, scanIso: null, updatedIso: null };
+    let scan = pickStamp(obj, SCAN_KEYS);
+    let updated = pickStamp(obj, UPDATED_KEYS);
+    if (!scan || !updated) {
+      for (const v of Object.values(obj)) {
+        if (v && typeof v === 'object' && !Array.isArray(v)) {
+          if (!scan) scan = pickStamp(v, SCAN_KEYS);
+          if (!updated) updated = pickStamp(v, UPDATED_KEYS);
+          if (scan && updated) break;
+        }
+      }
+    }
+    return {
+      scan: scan ? scan.t : null,
+      updated: updated ? updated.t : null,
+      scanIso: scan ? scan.iso : null,
+      updatedIso: updated ? updated.iso : null
+    };
+  }
+
+  function fmtTime(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (isNaN(d)) return '—';
+    return d.toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+  }
+
+  function updateHeaderTimestamps(stamps) {
+    const pill = document.getElementById('tallyHeaderPill');
+    const textEl = document.getElementById('tallyHeaderText');
+    if (!pill || !textEl) return;
+
+    if (!stamps || (!stamps.scan && !stamps.updated)) {
+      pill.setAttribute('data-state', 'bad');
+      textEl.innerHTML = `<span class="tally-scan-text">Last Scan: <b>—</b></span><span class="tally-sep">|</span><span class="tally-data">Last Data Update: <b>—</b></span>`;
+      return;
+    }
+
+    const now = Date.now();
+    const scanTime = stamps.scan || stamps.updated;
+    const scanAgeHours = (now - scanTime) / 3600000;
+
+    let state = 'live';
+    if (scanAgeHours <= 26) state = 'live';
+    else if (scanAgeHours <= 48) state = 'stale';
+    else state = 'bad';
+
+    pill.setAttribute('data-state', state);
+
+    const scanFmt = fmtTime(stamps.scanIso || stamps.scan);
+    const updFmt  = fmtTime(stamps.updatedIso || stamps.updated);
+
+    textEl.innerHTML = `<span class="tally-scan-text">Last Scan: <b>${esc(scanFmt)}</b></span>` +
+                       `<span class="tally-sep">|</span>` +
+                       `<span class="tally-data">Last Data Update: <b>${esc(updFmt)}</b></span>`;
+  }
+
   // ── Color Mode (Dark / Light) ───────────────────────────────────────────────
   function toggleColorMode() {
     const htmlEl = document.documentElement;
@@ -1553,6 +1684,10 @@
       if (token !== LOAD_TOKEN) return;
       RAW_DATA = data;
 
+      // Update Header Timestamps for the selected team
+      const teamTs = getTimestamps(RAW_DATA);
+      updateHeaderTimestamps(teamTs);
+
       // Dynamically update the Excel download button name based on team last_updated
       updateExcelDownloadLink(CURRENT_SPORT, RAW_DATA);
 
@@ -1613,7 +1748,6 @@
 
       calculateRanks();
 
-      const updatedTime = RAW_DATA.last_updated || RAW_DATA.generated_at ? new Date(RAW_DATA.last_updated || RAW_DATA.generated_at).toLocaleString() : 'Live';
       const status = RAW_DATA.status || 'ok';
       const formattedTitle = getDisplayTeamName(team, RAW_DATA);
 
@@ -1651,7 +1785,7 @@
           document.getElementById('statusDot').className = 'status-dot warn';
           document.getElementById('statusText').textContent = '0 Players';
           document.getElementById('metaBar').innerHTML =
-            `<strong>${esc(formattedTitle)}</strong> · Updated: ${updatedTime}`;
+            `<strong>${esc(formattedTitle)}</strong> · No player stats available`;
           showTablePanel(`
             <span class="empty-title">Couldn't read stats for ${esc(formattedTitle)}</span>
             ${esc(RAW_DATA.message || "Make sure the link is the opponent's stats page.")}
@@ -1660,10 +1794,10 @@
         }
 
         document.getElementById('metaBar').innerHTML =
-          `<strong>${esc(formattedTitle)}</strong> · ${TEAMS_CONFIG[CURRENT_SPORT].sportLabel} Stats · Updated: ${updatedTime}`;
+          `<strong>${esc(formattedTitle)}</strong> · ${TEAMS_CONFIG[CURRENT_SPORT].sportLabel} Stats`;
       } else {
         document.getElementById('metaBar').innerHTML =
-          `<strong>${esc(team.name)}</strong> · Updated: ${updatedTime}`;
+          `<strong>${esc(team.name)}</strong> · ${TEAMS_CONFIG[CURRENT_SPORT].sportLabel} Stats`;
       }
 
       const totalCount = BATTING_PLAYERS.length + PITCHING_PLAYERS.length;
@@ -1726,12 +1860,12 @@
     }
 
     body.innerHTML = sorted.map(r => {
-      const isHL = searchNum && String(r.number) === String(searchNum);
+      const isHL = searchNum && (String(r.number) === String(searchNum) || (r.player && r.player.toLowerCase().includes(searchNum.toLowerCase())));
       return `<tr class="${isHL ? 'row-highlight' : ''}" data-num="${esc(r.number)}">
         <td class="col-jersey">${esc(r.number) || '—'}</td>
         <td class="col-pos">${esc(r.position) || '—'}</td>
         <td class="col-yr">${esc(r.year) || '—'}</td>
-        <td class="col-player" title="Click to view player spotlight" onclick="displayPlayerCardByNumber('${esc(r.number)}')">${esc(r.player)}</td>
+        <td class="col-player" title="Click to view player spotlight" onclick="displayPlayerCardByNumber('${esc(r.number || r.player)}')">${esc(r.player)}</td>
         ${cols.map(c => `<td>${esc(r[c.key]) || '—'}</td>`).join('')}
       </tr>`;
     }).join('');
@@ -1750,19 +1884,19 @@
   }
 
   // ── Render Player Spotlight Card ───────────────────────────────────────────
-  function renderPlayerSpotlight(num) {
+  function renderPlayerSpotlight(numOrName) {
     const notFound = document.getElementById('notFound');
     const card     = document.getElementById('spotlightCard');
 
-    if (!num) {
+    if (!numOrName) {
       card.style.display = 'none';
       notFound.style.display = 'none';
       highlightRow('');
       return;
     }
 
-    const hittingPlayer = BATTING_PLAYERS.find(p => String(p.number) === String(num));
-    const pitchingPlayer = PITCHING_PLAYERS.find(p => String(p.number) === String(num));
+    const hittingPlayer = BATTING_PLAYERS.find(p => String(p.number) === String(numOrName) || (p.player && p.player.toLowerCase().includes(numOrName.toLowerCase())));
+    const pitchingPlayer = PITCHING_PLAYERS.find(p => String(p.number) === String(numOrName) || (p.player && p.player.toLowerCase().includes(numOrName.toLowerCase())));
 
     if (!hittingPlayer && !pitchingPlayer) {
       card.style.display = 'none';
@@ -1824,13 +1958,13 @@
       pSection.style.display = 'none';
     }
 
-    highlightRow(num);
+    highlightRow(pObj.number);
   }
 
   // ── Click on Player Name ───────────────────────────────────────────────────
-  function displayPlayerCardByNumber(num) {
-    if (!num) return;
-    searchNum = String(num);
+  function displayPlayerCardByNumber(numOrName) {
+    if (!numOrName) return;
+    searchNum = String(numOrName);
     document.getElementById('playerSearch').value = searchNum;
     renderPlayerSpotlight(searchNum);
 
