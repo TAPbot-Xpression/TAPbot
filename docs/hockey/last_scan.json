@@ -1,10 +1,10 @@
 {
   "sport": "hockey",
-  "last_scan": "2027-01-01T17:18:22.143818+00:00",
-  "last_updated": "2027-01-01T17:17:39.155248+00:00",
+  "last_scan": "2027-01-01T20:08:06.157513+00:00",
+  "last_updated": "2027-01-01T20:07:57.845931+00:00",
   "teams_updated": [
-    "bemidji_state_whockey",
-    "colorado_college_mhockey"
+    "non_conf_whockey",
+    "st_thomas_whockey"
   ],
   "game_log_targets": {
     "men": {
