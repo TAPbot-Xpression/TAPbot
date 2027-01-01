@@ -42,6 +42,11 @@
       --red:            #ef4444;
       --amber:          #f59e0b;
 
+      --live:           #10b981;
+      --stale:          #f59e0b;
+      --off:            #64748b;
+      --bad:            #ef4444;
+
       --badge-ok-bg:    rgba(16, 185, 129, 0.15);
       --badge-ok-txt:   #34d399;
       --badge-stale-bg: rgba(245, 158, 11, 0.15);
@@ -65,6 +70,11 @@
       --text:           #0f172a;
       --text-muted:     #475569;
       --text-faint:     #94a3b8;
+
+      --live:           #15803d;
+      --stale:          #b45309;
+      --off:            #64748b;
+      --bad:            #b91c1c;
 
       --team-light:     #7c3aed;
       --ust-highlight:  rgba(139, 92, 246, 0.12);
@@ -182,6 +192,48 @@
     .meta .meta-sep {
       color: var(--border-light);
     }
+
+    /* ── Tally & Timestamp Pill Display (Synced with Hub Colors) ── */
+    .tally-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.65rem;
+      border-radius: 8px;
+      margin-top: 0.45rem;
+      white-space: nowrap;
+      width: fit-content;
+    }
+    .tally-pill i.tally-dot {
+      flex: 0 0 auto;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--text-faint);
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.05);
+    }
+    .tally-pill b { font-weight: 800; }
+    .tally-pill .tally-sep { color: var(--border-light); margin: 0 0.15rem; }
+    .tally-pill .tally-data { color: var(--text-muted); }
+    .tally-pill .tally-scan-text { color: var(--text-muted); }
+    .tally-pill[data-state="live"]  i.tally-dot { background: var(--live); box-shadow: 0 0 8px var(--live); animation: pulseDot 2.4s ease-in-out infinite; }
+    .tally-pill[data-state="stale"] i.tally-dot { background: var(--stale); box-shadow: 0 0 8px var(--stale); }
+    .tally-pill[data-state="off"]   i.tally-dot { background: var(--off); }
+    .tally-pill[data-state="bad"]   i.tally-dot { background: var(--bad); box-shadow: 0 0 8px var(--bad); }
+
+    .tally-pill[data-state="live"]  .tally-scan-text { color: var(--live); }
+    .tally-pill[data-state="stale"] .tally-scan-text { color: var(--stale); }
+    .tally-pill[data-state="off"]   .tally-scan-text { color: var(--off); }
+    .tally-pill[data-state="bad"]   .tally-scan-text { color: var(--bad); }
+
+    @keyframes pulseDot { 50% { opacity: 0.45; } }
 
     /* ── Header Right Controls (Theme Switcher) ──────────────────────────────── */
     .header-right-controls {
@@ -610,8 +662,13 @@
       <div class="wordmark">
         <span class="wordmark-eyebrow" id="eyebrowText">Tommie Athletic Productions Broadcast Operations Tool · 2026-27 Season</span>
         <h1 id="pageTitle">Standings &amp; Polls</h1>
-        <div class="meta" id="last-generated-time">
-          <span>Loading feed timestamps…</span>
+        <div class="tally-pill" id="tallyHeaderPill" data-state="live" title="Data freshness telemetry">
+          <i class="tally-dot"></i>
+          <span id="tallyHeaderText">
+            <span class="tally-scan-text">Last Scan: <b>—</b></span>
+            <span class="tally-sep">|</span>
+            <span class="tally-data">Last Data Update: <b>—</b></span>
+          </span>
         </div>
       </div>
 
@@ -715,6 +772,36 @@
       return isNaN(t) ? null : t;
     }
 
+    function updateHeaderTimestamps(scanTime, dataTime) {
+      const pill = document.getElementById('tallyHeaderPill');
+      const textEl = document.getElementById('tallyHeaderText');
+      if (!pill || !textEl) return;
+
+      if (!scanTime && !dataTime) {
+        pill.setAttribute('data-state', 'bad');
+        textEl.innerHTML = `<span class="tally-scan-text">Last Scan: <b>—</b></span><span class="tally-sep">|</span><span class="tally-data">Last Data Update: <b>—</b></span>`;
+        return;
+      }
+
+      const now = Date.now();
+      const primaryTime = scanTime || dataTime;
+      const scanAgeHours = (now - primaryTime) / 3600000;
+
+      let state = 'live';
+      if (scanAgeHours <= 26) state = 'live';
+      else if (scanAgeHours <= 48) state = 'stale';
+      else state = 'bad';
+
+      pill.setAttribute('data-state', state);
+
+      const scanAgoStr = scanTime ? ago(now - scanTime) : '—';
+      const dataAgoStr = dataTime ? ago(now - dataTime) : '—';
+
+      textEl.innerHTML = `<span class="tally-scan-text">Last Scan: <b>${scanAgoStr}</b></span>` +
+                         `<span class="tally-sep">|</span>` +
+                         `<span class="tally-data">Last Data Update: <b>${dataAgoStr}</b></span>`;
+    }
+
     // ── Date Formatter (e.g. "November 30, 2026" or "2026-11-30" -> "Nov. 30") ─
     function formatPollDate(raw) {
       if (!raw) return "";
@@ -729,7 +816,6 @@
         oct: "Oct.", nov: "Nov.", dec: "Dec."
       };
 
-      // Match patterns like "November 30, 2026" or "Nov 30"
       const wordMatch = str.match(/^([a-zA-Z]+)\.?\s+(\d{1,2})(?:,?\s*\d{4})?/);
       if (wordMatch) {
         const monKey = wordMatch[1].toLowerCase();
@@ -738,7 +824,6 @@
         return `${shortMon} ${day}`;
       }
 
-      // Match ISO patterns like "2026-11-30"
       const isoMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
       if (isoMatch) {
         const monthIndex = parseInt(isoMatch[2], 10) - 1;
@@ -747,7 +832,6 @@
         return `${monthNames[monthIndex] || ''} ${day}`.trim();
       }
 
-      // Fallback: parse through JS Date if valid
       const parsed = Date.parse(str);
       if (!isNaN(parsed)) {
         const d = new Date(parsed);
@@ -775,7 +859,6 @@
 
     async function loadData() {
       const grid = document.getElementById("sports-grid");
-      const metaTime = document.getElementById("last-generated-time");
 
       try {
         const res = await fetch("data.json?_=" + Date.now());
@@ -787,19 +870,7 @@
         const scanTime = parseIso(data.last_scan || data.generated_at);
         const dataTime = parseIso(data.last_updated || data.generated_at);
 
-        if (scanTime || dataTime) {
-          const scanAgoStr = scanTime ? ago(Date.now() - scanTime) : '—';
-          const dataAgoStr = dataTime ? ago(Date.now() - dataTime) : '—';
-
-          metaTime.innerHTML = `
-            <span>Last Scan: <b>${scanAgoStr}</b></span>
-            <span class="meta-sep">·</span>
-            <span>Last Data Update: <b>${dataAgoStr}</b></span>
-          `;
-        } else {
-          metaTime.textContent = "Feed loaded";
-        }
-
+        updateHeaderTimestamps(scanTime, dataTime);
         renderGrid();
       } catch (err) {
         grid.innerHTML = `
@@ -811,7 +882,7 @@
             </div>
           </div>
         `;
-        metaTime.textContent = "Connection error";
+        updateHeaderTimestamps(null, null);
       }
     }
 
@@ -935,7 +1006,6 @@
                   let trendClass  = "trend-same";
                   let trendSymbol = r.trend || "=";
 
-                  // Normalize trend so arrow and value stay side-by-side cleanly
                   const rawTrendStr = String(r.trend || '').trim();
                   const cleanDelta  = rawTrendStr.replace(/^[▲▼+=]/, '').trim();
 
