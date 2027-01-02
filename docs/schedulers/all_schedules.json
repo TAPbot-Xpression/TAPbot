@@ -1,8 +1,8 @@
 {
-  "last_scan": "2027-01-01T20:57:59.273544+00:00",
-  "last_updated": "2026-12-31T17:15:54.560857+00:00",
-  "updated_at": "2026-12-31T17:15:54.560857+00:00",
-  "generated_at": "2026-12-31T17:15:54.560857+00:00",
+  "last_scan": "2027-01-02T06:07:05.143033+00:00",
+  "last_updated": "2027-01-02T06:07:05.143033+00:00",
+  "updated_at": "2027-01-02T06:07:05.143033+00:00",
+  "generated_at": "2027-01-02T06:07:05.143033+00:00",
   "team": "St. Thomas (MN)",
   "sports": {
     "football": {
@@ -55,14 +55,8 @@
     },
     "mens_hockey": {
       "name": "Men's Hockey",
-      "game_count": 16,
+      "game_count": 15,
       "games": [
-        {
-          "game_id": "6643185",
-          "date": "Jan. 1",
-          "home_away": "AT",
-          "opponent": "{SUP}1{}Providence"
-        },
         {
           "game_id": "6643186",
           "date": "Jan. 2",
@@ -157,14 +151,8 @@
       "opponent_schedule": {
         "team": "St. Cloud State",
         "source": "auto",
-        "game_count": 16,
+        "game_count": 15,
         "games": [
-          {
-            "game_id": "6643580",
-            "date": "Jan. 1",
-            "home_away": "VS",
-            "opponent": "Alas. Fairbanks"
-          },
           {
             "game_id": "6643581",
             "date": "Jan. 2",
@@ -260,14 +248,8 @@
     },
     "womens_hockey": {
       "name": "Women's Hockey",
-      "game_count": 16,
+      "game_count": 15,
       "games": [
-        {
-          "game_id": "6641339",
-          "date": "Jan. 1",
-          "home_away": "AT",
-          "opponent": "Providence"
-        },
         {
           "game_id": "6641340",
           "date": "Jan. 2",

@@ -2,9 +2,9 @@
   "team": "South Dakota State",
   "slug": "south_dakota_state_women",
   "gender": "women",
-  "last_scan": "2027-01-01T20:51:46.586594+00:00",
-  "last_updated": "2027-01-01T20:51:46.586594+00:00",
-  "generated_at": "2027-01-01T20:51:46.586594+00:00",
+  "last_scan": "2027-01-02T06:00:34.307096+00:00",
+  "last_updated": "2027-01-02T06:00:34.307096+00:00",
+  "generated_at": "2027-01-02T06:00:34.307096+00:00",
   "team_stats_status": "ok",
   "team_stats_missing": [],
   "team_stats": {
@@ -26,7 +26,7 @@
     "stl_per_game": "5.6",
     "blk_per_game": "4.4"
   },
-  "conference_team_stats_status": "no_games",
+  "conference_team_stats_status": "selector_not_found",
   "conference_team_stats_missing": [
     "ppg",
     "opp_ppg",
